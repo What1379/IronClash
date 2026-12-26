@@ -1,14 +1,22 @@
 # IRON CLASH — skill-based arena fighter
 
-Single-player vs CPU (3 difficulties) and private online 1v1 with room codes.
+Play the CPU (1v1, or 2v2 with a CPU partner), or play online: **Quick Match** against anyone, or private rooms with friends, in **1v1** or **2v2**.
 
-## Playing with a friend
-1. Open the game from the server's address (e.g. `https://your-game.onrender.com`).
-2. Tap **CREATE ROOM**. You get a 5-character code plus an invite link.
-3. Send the **invite link** (tapping it joins automatically) or just the **code** (your friend types it under JOIN).
-4. The fight starts as soon as they join. Best of 3 rounds, with a rematch button at the end.
+## Install it (anyone can)
+IRON CLASH is an installable web app: no app store needed. Open the game's address, then:
+- **iPad / iPhone:** in Safari tap **Share → Add to Home Screen**.
+- **Android:** Chrome menu **⋮ → Install app**.
+- **Windows / Mac / Chromebook:** in Chrome or Edge click the install icon in the address bar (or the **⬇ INSTALL** button on the menu).
 
-If you open `public/index.html` straight from your files instead, single-player works offline. For online play a server address box appears; paste the hosted server URL there.
+Installed, it opens full screen like a normal app, and CPU fights work offline.
+
+## Playing online
+- **Quick Match**: choose 1 VS 1 or 2 VS 2 and press ⚡ QUICK MATCH to be paired with whoever else is searching. A 2v2 search that has found at least 2 people fills the rest with CPUs after 15 seconds.
+- **Rooms**: press **CREATE ROOM** for a 5-character code and invite link. Up to 4 players can join, pick a team by tapping an empty slot, and the host presses **START**. Empty 2v2 slots become CPU fighters.
+- **Friends**: open **👥 FRIENDS** to see your 6-character friend code. Add friends by their code, see who's online, and press **INVITE**. They get a pop-up with a **JOIN** button.
+- If someone leaves a 2v2, a CPU takes over their fighter. If the host leaves, the room closes.
+
+If you open `public/index.html` straight from your files instead, CPU modes work offline. For online play a server address box appears; paste the hosted server URL there.
 
 ## Fighting system
 - **Jab**: fast, short. Landing one opens a chain window: Jab → Jab → Heavy.
@@ -25,16 +33,16 @@ Keys: `A`/`D` move · `J` jab · `K` heavy · `U` uppercut · `I` kick · `L`/`S
 
 ## Leaderboard
 - Pick a fighter name on the main menu. It's remembered on that device, along with a private player ID.
-- Only **online** matches count, and only when both players' games report the same winner. Playing yourself in two tabs doesn't count.
+- Only **online 1v1** matches count, and only when both players' games report the same winner. Playing yourself in two tabs doesn't count.
 - Players are ranked by Elo rating (start 1000, K=32). Beating a higher-rated player earns more points.
 - `GET /api/leaderboard` returns the top 50.
 
-**Keeping scores on Render:** on the free plan the server's disk is wiped on every redeploy and whenever it falls asleep, so a file-based leaderboard would keep resetting. To keep scores permanently, use a free Postgres database:
+**Keeping scores and friends on Render:** on the free plan the server's disk is wiped on every redeploy and whenever it falls asleep, so a file-based leaderboard would keep resetting. To keep scores permanently, use a free Postgres database:
 1. Create a free database at [neon.tech](https://neon.tech) (or any Postgres) and copy its connection string.
 2. In Render → your service → **Environment**, add `DATABASE_URL` = that connection string.
-3. Redeploy. The server creates its table automatically and logs `Leaderboard: Postgres`.
+3. Redeploy. The server creates its table automatically and logs `Players: Postgres`.
 
-Without `DATABASE_URL`, scores go to `leaderboard.json` (set `DATA_DIR` to put it on a persistent disk).
+Without `DATABASE_URL`, scores and friend lists go to `leaderboard.json` (set `DATA_DIR` to put it on a persistent disk).
 
 ## Host the server
 Deploy this folder to any Node.js host that supports WebSockets (Render, Railway, Fly.io…):
@@ -51,4 +59,6 @@ npm start
 Open `http://localhost:3000`. To test online on one machine, open two browser tabs. Other devices on your Wi-Fi can join via `http://<your-computer's-LAN-IP>:3000`.
 
 ## Netcode notes
-Each player simulates their own fighter. Hits are resolved on the **defender's** device, so parries and dodges are judged where they were pressed, and results are sent back to the attacker. Player 1 (the room host) decides round results and the timer. There is no anti-cheat; this is meant for friendly matches.
+Each player's device runs their own fighter; the host's device also runs any CPU fighters. Hits are resolved on the **defender's** device, so parries and dodges are judged where they were pressed, and the result is broadcast to everyone. The host decides round results and the timer. There is no anti-cheat; this is meant for friendly matches.
+
+In 2v2 you can only block or parry the rival you're facing (you face the nearest one), so attacks from behind always land.

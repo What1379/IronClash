@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
+<meta name="description" content="Skill-based arena fighter. Play the CPU, friends, or 2v2 online.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iron Clash">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>IRON CLASH</title>
 <style>
 :root{--teal:#2ef2d8;--teal2:#0fa3a0;--red:#ff4766;--red2:#b3173a;--gold:#ffd25a;--ink:#eaf2ff;--mute:#8b9bb8;--line:rgba(140,170,220,.18)}
@@ -20,7 +28,9 @@ button{font:inherit;cursor:pointer}
 .plate .row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 .plate.r .row{flex-direction:row-reverse}
 .tag{font-weight:900;font-style:italic;letter-spacing:.14em;font-size:13px;text-shadow:0 2px 8px #000}
-.plate.l .tag{color:var(--teal)}.plate.r .tag{color:var(--red)}
+.plate .unit+.unit{margin-top:9px}
+.plate .unit.out{opacity:.4}
+.plate.two .hp{height:13px}.plate.two .tag{font-size:11px}.plate.two .st{height:4px;margin-top:3px}
 .pips{display:flex;gap:7px}
 .pips i{width:11px;height:11px;transform:rotate(45deg);border:2px solid #ffffff55;background:#0008}
 .pips i.on{background:var(--gold);border-color:#fff;box-shadow:0 0 10px var(--gold)}
@@ -28,8 +38,6 @@ button{font:inherit;cursor:pointer}
 .hp>div{position:absolute;top:0;bottom:0;left:0;width:100%}
 .plate.r .hp>div{left:auto;right:0}
 .hp .chip{background:#fff;opacity:.8}
-.plate.l .hp .fill{background:linear-gradient(180deg,#a8fff2,var(--teal) 45%,var(--teal2))}
-.plate.r .hp .fill{background:linear-gradient(180deg,#ffc0cb,var(--red) 45%,var(--red2))}
 .hp.low .fill{animation:pulse .45s infinite alternate}
 @keyframes pulse{to{filter:brightness(1.7)}}
 .st{height:6px;margin-top:5px;background:#0b1020cc;transform:skewX(-18deg);overflow:hidden;width:78%;position:relative}
@@ -108,6 +116,29 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
 .board tr.you td{background:#0f3b4466;color:#fff}
 .board td.name{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text;-webkit-user-select:text}
 .board tr.gap td{text-align:center;color:var(--mute);border-top:0;padding:2px}
+.seg button:disabled{opacity:.6;cursor:default}
+.btn.mini{padding:6px 10px;font-size:11px;border-radius:9px;flex:none}
+.btn.ghost{background:transparent}
+.row3{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.row3 .btn{padding:11px 6px;font-size:13px;position:relative}
+.badge{position:absolute;top:-6px;right:-6px;background:#16c784;color:#02140c;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:10px;display:grid;place-items:center;padding:0 5px}
+.frow{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--line)}
+.frow .fname{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .fstat{font-size:12px;color:var(--mute);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:#4a5570;flex:none}
+.dot.on{background:#16c784;box-shadow:0 0 8px #16c784}
+.flist{max-height:min(40vh,340px);overflow:auto;margin-top:10px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.team{display:flex;flex-direction:column;gap:6px}
+.teamName{font-size:11px;letter-spacing:.25em;font-weight:900;color:var(--teal)}
+.team.t1 .teamName{color:var(--red)}
+.slot{border:1px dashed var(--line);background:#0a1124;color:var(--mute);border-radius:10px;padding:11px 10px;font-weight:700;font-size:13px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.taken{border-style:solid;color:#fff;cursor:default}
+.slot.me{border-color:var(--teal);background:#0f3b4466}
+.mycode{font-size:clamp(34px,10vw,48px);font-weight:900;letter-spacing:.2em;font-family:ui-monospace,Menlo,Consolas,monospace;user-select:text;-webkit-user-select:text}
+#toast{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:10px;background:#111a33f5;border:1px solid var(--teal);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 20px 60px #000c;max-width:calc(100vw - 32px);font-weight:700;font-size:14px}
+#toast span{flex:1;min-width:0}
+ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .result{text-align:center}
 .result .logo{font-size:clamp(50px,13vw,92px)}
 .score{font-size:30px;font-weight:900;letter-spacing:.2em;margin:10px 0 18px}
@@ -119,17 +150,9 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
 
 <div id="hud" hidden>
  <div class="top">
-  <div class="plate l">
-   <div class="row"><span class="tag" id="n1">YOU</span><span class="pips" id="pips1"><i></i><i></i></span></div>
-   <div class="hp" id="hpb1"><div class="chip" id="chip1"></div><div class="fill" id="hp1"></div></div>
-   <div class="st" id="stb1"><div id="st1"></div></div>
-  </div>
+  <div class="plate l" id="plateL"></div>
   <div class="clock"><div id="roundLabel">ROUND 1</div><div id="timer">60</div><div id="ping"></div><button id="quit">QUIT</button></div>
-  <div class="plate r">
-   <div class="row"><span class="tag" id="n2">RIVAL</span><span class="pips" id="pips2"><i></i><i></i></span></div>
-   <div class="hp" id="hpb2"><div class="chip" id="chip2"></div><div class="fill" id="hp2"></div></div>
-   <div class="st" id="stb2"><div id="st2"></div></div>
-  </div>
+  <div class="plate r" id="plateR"></div>
  </div>
  <div id="banner"><div class="big" id="bigText"></div><div class="sub" id="subText"></div></div>
  <div class="combo" id="combo1"><b></b><span></span></div>
@@ -144,6 +167,8 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
  </div>
 </div>
 
+<div id="toast" hidden><span id="toastText"></span><button class="btn mini" id="toastJoin" style="background:var(--teal);color:#03201d;border:0">JOIN</button><button class="btn mini ghost" id="toastClose">✕</button></div>
+
 <div id="overlay">
  <div class="card" id="scrMain">
   <h1 class="logo">IRON<br><span>CLASH</span></h1>
@@ -153,9 +178,13 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
   <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
   <div class="stat" id="myStat"></div>
 
-  <div class="sec">PLAY A FRIEND</div>
+  <div class="sec">PLAY ONLINE</div>
   <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
-  <button class="btn blue" id="create" style="width:100%;padding:15px;font-size:16px;font-weight:900">CREATE ROOM</button>
+  <div class="seg" id="fmtSeg"><button class="btn sel" data-f="1v1">1 VS 1</button><button class="btn" data-f="2v2">2 VS 2</button></div>
+  <button class="btn blue" id="quick" style="width:100%;padding:15px;font-size:16px;font-weight:900;margin-top:8px">⚡ QUICK MATCH</button>
+  <div class="row2" style="margin-top:8px">
+   <button class="btn" id="create">CREATE ROOM</button>
+  </div>
   <div class="row2" style="margin-top:8px">
    <input class="field" id="codeInput" placeholder="CODE" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
    <button class="btn" id="join" style="flex:0 0 110px">JOIN</button>
@@ -164,8 +193,12 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
 
   <div class="sec">VS COMPUTER</div>
   <div class="seg" id="diff"><button class="btn" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">CONTENDER</button><button class="btn" data-d="2">ELITE</button></div>
-  <button class="btn go" id="playCpu" style="margin-top:10px">FIGHT CPU</button>
-  <button class="btn" id="openBoard" style="width:100%;margin-top:10px">🏆 LEADERBOARD</button>
+  <div class="row2" style="margin-top:10px"><button class="btn go" id="playCpu">FIGHT CPU</button><button class="btn go" id="playCpu2" style="flex:0 0 38%;font-size:14px">2v2 + CPU ALLY</button></div>
+  <div class="row3">
+   <button class="btn" id="openFriends">👥 FRIENDS<span class="badge" id="friendsBadge" hidden>0</span></button>
+   <button class="btn" id="openBoard">🏆 RANKS</button>
+   <button class="btn" id="installBtn" hidden>⬇ INSTALL</button>
+  </div>
 
   <details>
    <summary>HOW TO FIGHT</summary>
@@ -181,19 +214,49 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
     <b>Dodge</b><span>Quick invincible dash, backwards or through your rival. Dodge an attack to power up your next hit (PUNISH ×1.6).</span>
     <b>Counter</b><span>Hit a rival while they're winding up or recovering for ×1.3 damage.</span>
     <b>Stamina</b><span>Every action costs some. Empty it and you're exhausted and slow until it recovers.</span>
+    <b>2 vs 2</b><span>Four fighters at once. You can only block attacks from the rival you're facing, so team up and hit from both sides. A team wins the round when both rivals are down.</span>
    </div>
    <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
   </details>
  </div>
 
  <div class="card" id="scrLobby" hidden>
-  <div class="sec" style="margin-top:0;text-align:center">YOUR ROOM CODE</div>
+  <div class="sec" style="margin-top:0;text-align:center">ROOM CODE</div>
   <div class="code" id="codeBig">-----</div>
   <div class="link" id="linkText"></div>
   <div class="row2"><button class="btn sel" id="copyLink">COPY INVITE LINK</button><button class="btn" id="copyCode">COPY CODE</button></div>
   <button class="btn blue" id="shareBtn" style="width:100%;margin-top:8px" hidden>SHARE…</button>
-  <div class="wait"><i></i><span id="lobbyNote">Waiting for your friend to join…</span></div>
-  <button class="btn" id="cancelLobby" style="width:100%;margin-top:18px">CANCEL</button>
+  <div class="seg" id="lobbyFmt" style="margin-top:16px"><button class="btn" data-f="1v1">1 VS 1</button><button class="btn" data-f="2v2">2 VS 2</button></div>
+  <div class="teams" id="lobbySlots"></div>
+  <div id="lobbyFriendsWrap" hidden><div class="sec" style="margin-top:12px">INVITE FRIENDS</div><div id="lobbyFriends"></div></div>
+  <div class="note" id="lobbyNote"></div>
+  <button class="btn go" id="startMatch" style="margin-top:6px" hidden>START MATCH</button>
+  <button class="btn" id="cancelLobby" style="width:100%;margin-top:8px">LEAVE ROOM</button>
+ </div>
+
+ <div class="card" id="scrQueue" hidden style="text-align:center">
+  <div class="sec" style="margin-top:0" id="queueTitle">FINDING A MATCH</div>
+  <div class="wait" style="margin:22px 0"><i></i><span>Searching…</span></div>
+  <div class="note" id="queueNote"></div>
+  <button class="btn" id="cancelQueue" style="width:100%;margin-top:14px">CANCEL</button>
+ </div>
+
+ <div class="card" id="scrFriends" hidden>
+  <h1 class="logo" style="font-size:clamp(36px,9vw,56px)">FRIE<span>NDS</span></h1>
+  <div class="sec">YOUR FRIEND CODE</div>
+  <div class="row2" style="align-items:center"><div class="mycode" id="myCode">——————</div><button class="btn" id="copyMyCode" style="flex:0 0 auto">COPY</button></div>
+  <div class="sec">ADD A FRIEND</div>
+  <div class="row2"><input class="field" id="friendInput" placeholder="FRIEND CODE" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="addFriend" style="flex:0 0 100px">ADD</button></div>
+  <div class="note" id="friendNote"></div>
+  <div class="flist" id="friendList"></div>
+  <button class="btn" id="closeFriends" style="width:100%;margin-top:14px">BACK</button>
+ </div>
+
+ <div class="card" id="scrInstall" hidden>
+  <h1 class="logo" style="font-size:clamp(36px,9vw,56px)">INSTALL <span>APP</span></h1>
+  <p class="note" style="font-size:14px">Install IRON CLASH so it opens full screen from your home screen or desktop. CPU fights work offline once it's installed.</p>
+  <ol class="steps" id="installSteps"></ol>
+  <button class="btn" id="closeInstall" style="width:100%;margin-top:10px">BACK</button>
  </div>
 
  <div class="card" id="scrBoard" hidden>
@@ -239,7 +302,9 @@ const PARRY_WIN=.15, PARRY_LOCK=.5, ROUND_TIME=60, WINS=2;
 const DODGE={dur:.34,i0:.02,i1:.24,cost:20,speed:560};
 const TEAMS={
  a:{main:'#1fe0cc',dark:'#07524f',glow:'#2ef2d8',skin:'#e3aa86',skinD:'#a8704f',hair:'#171b26',glove:'#28ecd6'},
- b:{main:'#ff4766',dark:'#5e0c1f',glow:'#ff4766',skin:'#b98262',skinD:'#73462f',hair:'#2a1512',glove:'#ff5876'}
+ a2:{main:'#4aa8ff',dark:'#0b3566',glow:'#5cb4ff',skin:'#f0c39e',skinD:'#b07a55',hair:'#3b2a1a',glove:'#5ab0ff'},
+ b:{main:'#ff4766',dark:'#5e0c1f',glow:'#ff4766',skin:'#b98262',skinD:'#73462f',hair:'#2a1512',glove:'#ff5876'},
+ b2:{main:'#ff9a2e',dark:'#6b3305',glow:'#ffa53d',skin:'#8f5c40',skinD:'#5a3624',hair:'#120c0a',glove:'#ffab45'}
 };
 const AI_LV=[
  {name:'ROOKIE',   react:.45,parry:0,  dodge:.12,block:.35,punish:.35,aggro:.35,chain:.25,think:.55,chainDelay:.12},
@@ -249,8 +314,9 @@ const AI_LV=[
 const NOIN=Object.freeze({left:false,right:false,guard:false,jabP:false,heavyP:false,upperP:false,kickP:false,dodgeP:false,guardP:false});
 
 // ---------------------------------------------------------------- state
-let mode='demo', difficulty=1, me=null, foe=null, aiA=null, aiB=null, atkSeq=0;
-let match={round:1,wins:{1:0,2:0},phase:'intro',phaseT:0,time:ROUND_TIME};
+// roster: who is in the match. owner 'local' = this device runs that fighter (you, or CPUs offline/as host).
+let mode='demo', fmt='1v1', difficulty=1, fighters=[], roster=[], me=null, atkSeq=0;
+let match={round:1,wins:{0:0,1:0},phase:'intro',phaseT:0,time:ROUND_TIME};
 let parts=[],rings=[],floats=[],camFlashes=[],excite=0,flashA=0,shakeA=0,stopT=0,slowT=0,slowScale=1;
 const cam={x:500,s:1};
 const wx=x=>(x-cam.x)*cam.s+W/2, wy=y=>floorY+y*cam.s;
@@ -267,8 +333,15 @@ function resize(){
 addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- fighters
-function makeFighter(no,team){
- return{no,team,x:no===1?370:630,vx:0,face:no===1?1:-1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
+// Slots: 1v1 uses 0 (left team) and 1 (right team); 2v2 uses 0,1 (left) and 2,3 (right).
+const sideOf=slot=>fmt==='1v1'?slot:(slot<2?0:1);
+const mySlot=()=>mode==='online'?net.you:0;
+function makeFighter(r){
+ const side=sideOf(r.slot),mates=roster.filter(q=>sideOf(q.slot)===side),i=mates.indexOf(r);
+ const x=fmt==='1v1'?(side?630:370):(side?600+i*100:400-i*100);
+ const team=(side===sideOf(mySlot())?'a':'b')+(i?'2':'');
+ return{slot:r.slot,side,team,name:r.name,owner:r.owner,ai:r.ai!=null?makeAI(r.ai):null,resolved:{},netKey:'',netT:0,
+  x,vx:0,face:side?-1:1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
   state:'idle',t:0,move:null,su:0,atkId:0,hasHit:false,seenActive:false,canChain:false,chain:0,buf:null,
   parryT:0,parryLock:0,parryFx:0,counterT:0,regen:0,exhausted:false,combo:0,stunT:0,flash:0,
   dodgeDir:0,walk:0,win:false,tiredT:0,pose:null,ghosts:[],ghostT:0,trail:[],tx:null};
@@ -310,7 +383,21 @@ function free(f,inp,dt){
   if(f.state!=='walk')setState(f,'walk');
  }else if(f.state!=='idle')setState(f,'idle');
 }
-function stepFighter(f,inp,dt,o){
+function nearestFoe(f){
+ let best=null,bd=1e9;
+ for(const o of fighters){if(o.side===f.side)continue;const d=Math.abs(o.x-f.x)+(o.state==='ko'?1e4:0);if(d<bd){bd=d;best=o}}
+ return best;
+}
+// CPUs in 2v2 spread out: if their partner is already on the nearest rival, they take the other one.
+function pickTarget(f){
+ const foes=fighters.filter(o=>o.side!==f.side&&o.state!=='ko').sort((a,b)=>Math.abs(a.x-f.x)-Math.abs(b.x-f.x));
+ if(foes.length<2)return foes[0]||null;
+ const mate=fighters.find(o=>o!==f&&o.side===f.side&&o.state!=='ko'),mateOn=mate&&(mate.target||nearestFoe(mate));
+ if(mateOn===foes[0]&&Math.abs(foes[1].x-f.x)-Math.abs(foes[0].x-f.x)<260)return foes[1];
+ return foes[0];
+}
+function stepFighter(f,inp,dt){
+ const o=f.target&&f.target.state!=='ko'?f.target:nearestFoe(f);
  f.t+=dt;
  f.flash=Math.max(0,f.flash-dt);f.parryT=Math.max(0,f.parryT-dt);f.parryLock=Math.max(0,f.parryLock-dt);
  f.parryFx=Math.max(0,f.parryFx-dt);f.counterT=Math.max(0,f.counterT-dt);f.tiredT-=dt;
@@ -321,7 +408,7 @@ function stepFighter(f,inp,dt,o){
  if(inp.dodgeP)f.buf={a:'dodge',life:.16};
  if(f.buf&&(f.buf.life-=dt)<=0)f.buf=null;
  const freeS=f.state==='idle'||f.state==='walk'||f.state==='block';
- if(freeS)f.face=o.x>=f.x?1:-1;
+ if(freeS&&o)f.face=o.x>=f.x?1:-1;
  f.regen-=dt;
  if(freeS&&f.regen<=0)f.st=Math.min(100,f.st+(f.state==='block'?8:26)*dt);
  if(f.exhausted&&f.st>=40)f.exhausted=false;
@@ -349,14 +436,24 @@ function stepFighter(f,inp,dt,o){
  f.x+=f.vx*dt;f.vx*=Math.exp(-dt*9);if(Math.abs(f.vx)<3)f.vx=0;
  f.x=clamp(f.x,WL,WR);
 }
-function separate(both){
- if([me.state,foe.state].some(s=>s==='dodge'||s==='ko'||s==='down'))return;
- const d=foe.x-me.x,min=64,ad=Math.abs(d);
- if(ad>=min)return;
- const sg=d===0?(me.no===1?1:-1):Math.sign(d),over=min-ad;
- if(both){me.x-=sg*over/2;foe.x+=sg*over/2}else me.x-=sg*over;
- me.x=clamp(me.x,WL,WR);foe.x=clamp(foe.x,WL,WR);
- if(both&&Math.abs(foe.x-me.x)<min){if(me.x<=WL||me.x>=WR)foe.x=me.x+sg*min;else me.x=foe.x-sg*min}
+// Rivals can't overlap; teammates can pass each other. Online, only the fighters this device runs get pushed.
+function separate(){
+ for(let i=0;i<fighters.length;i++)for(let j=i+1;j<fighters.length;j++){
+  const a=fighters[i],b=fighters[j];
+  if([a.state,b.state].some(s=>s==='dodge'||s==='ko'||s==='down'))continue;
+  const la=a.owner==='local',lb=b.owner==='local';if(!la&&!lb)continue;
+  if(a.side===b.side){
+   // teammates can pass through each other but drift apart instead of standing in one spot
+   const d=b.x-a.x,ad=Math.abs(d);
+   if(ad<44){const push=(44-ad)*.12*(d?Math.sign(d):(a.slot<b.slot?1:-1));if(la)a.x=clamp(a.x-push,WL,WR);if(lb)b.x=clamp(b.x+push,WL,WR)}
+   continue;
+  }
+  const d=b.x-a.x,min=64,ad=Math.abs(d);if(ad>=min)continue;
+  const sg=d===0?(a.side===0?1:-1):Math.sign(d),over=min-ad;
+  if(la&&lb){a.x-=sg*over/2;b.x+=sg*over/2}else if(la)a.x-=sg*over;else b.x+=sg*over;
+  a.x=clamp(a.x,WL,WR);b.x=clamp(b.x,WL,WR);
+  if(la&&lb&&Math.abs(b.x-a.x)<min){if(a.x<=WL||a.x>=WR)b.x=a.x+sg*min;else a.x=b.x-sg*min}
+ }
 }
 
 // ---------------------------------------------------------------- combat resolution
@@ -401,23 +498,25 @@ function applyAttacker(a,res){
  if(res.r==='block')a.vx-=a.face*60;
  if(res.r==='parry'){setState(a,'stagger',.6);a.chain=0;a.buf=null;a.canChain=false;a.vx=-a.face*160}
 }
-function checkHits(a,d){
- if(phase(a)!=='active'||a.hasHit||!inRange(a,d))return;
- const res=resolveHit(a,d);if(!res)return;
- applyAttacker(a,res);fxRes(a,d,res);
-}
-// Online: the opponent's attack is checked against my fighter on my machine, then the result is sent back.
-function checkRemote(){
- const a=foe;if(a.state!=='attack'||a.hasHit)return;
- const m=MOVES[a.move],end=a.su+m.active;let check=false;
- if(a.t>=a.su&&a.t<=end){check=true;a.seenActive=true}
- else if(a.t>end&&!a.seenActive&&a.t<end+.15){check=true;a.seenActive=true}
- if(!check||!inRange(a,me))return;
- const res=resolveHit(a,me);if(!res)return;
- a.hasHit=true;
- if(res.r==='parry')setState(a,'stagger',.6);
- send({type:'res',id:a.atkId,res});
- fxRes(a,me,res);
+// Every attack is checked against each rival this device runs, and each attack can hit a given rival once.
+// The defender's device decides the outcome and tells everyone, so parries and dodges are judged where they were pressed.
+function checkHits(){
+ for(const a of fighters){
+  if(a.state!=='attack')continue;
+  const m=MOVES[a.move],end=a.su+m.active+(a.owner==='local'?0:net.grace);
+  if(a.t<a.su||a.t>end)continue;
+  for(const d of fighters){
+   if(d.side===a.side||d.owner!=='local')continue;
+   const key=a.slot+':'+a.atkId;
+   if(d.resolved[key]||!inRange(a,d))continue;
+   d.resolved[key]=1;
+   const res=resolveHit(a,d);if(!res)continue;
+   if(a.owner==='local')applyAttacker(a,res);
+   else{a.hasHit=true;if(res.r==='parry')setState(a,'stagger',.6)}
+   if(mode==='online')send({type:'res',a:a.slot,d:d.slot,id:a.atkId,res});
+   fxRes(a,d,res);
+  }
+ }
 }
 
 // ---------------------------------------------------------------- AI
@@ -432,7 +531,8 @@ function aiThink(ai,f,o,dt){
   else{inp.kickP=true;inp.left=inp.right=false;if(n==='round')go(tw);else if(n==='sweep')go(-tw)}
  };
  // read incoming attacks after a human-like reaction delay
- if(o.state==='attack'&&o.atkId!==ai.seen){ai.seen=o.atkId;ai.react=L.react*rnd(.8,1.3)}
+ const oKey=o.slot+':'+o.atkId;
+ if(o.state==='attack'&&oKey!==ai.seen){ai.seen=oKey;ai.react=L.react*rnd(.8,1.3)}
  if(ai.react>0){
   ai.react-=dt;
   if(ai.react<=0&&o.state==='attack'&&oph!=='recovery'&&dist<MOVES[o.move].range+50&&freeS){
@@ -517,6 +617,7 @@ function fxRes(a,d,res){
    const col=res.tag?'#ffd25a':'#fff1c9';
    sparks(hx,hy,a.face,heavy?26:14,col);ring(hx,hy,heavy?75:42,res.tag?'#ffd25a':'#ffffff');
    d.flash=.12;floater(d.x,-205,String(Math.round(res.dmg)),res.tag?'#ffd25a':'#ffffff',heavy?30:22);
+   if(res.ko&&fmt==='2v2'&&sideAliveExcept(d))floater(d.x,-300,'K.O.!','#ff4766',30);
    if(res.tag)floater(d.x,-240,res.tag+'!','#ffd25a',20);
    else if(res.low)floater(d.x,-240,'LOW!','#7cc4ff',20);
    if(res.kd&&!res.ko){dust(d.x-a.face*40,14);shake(9);floater(d.x,-270,'DOWN!','#ffffff',18)}
@@ -615,7 +716,7 @@ function targetPose(f){
    b.ff[0]+=s*14;b.rf[0]-=s*14;b.ff[1]-=Math.max(0,c)*7;b.rf[1]-=Math.max(0,-c)*7;b.hip[1]+=Math.abs(s)*2;
    break}
   default:{
-   b=clonePose(POSES.idle);const br=Math.sin(now*3.4+f.no)*2.2;
+   b=clonePose(POSES.idle);const br=Math.sin(now*3.4+f.slot)*2.2;
    b.chest[1]+=br;b.head[1]+=br;b.fh[1]+=br*1.4;b.rh[1]+=br*1.2;b.hip[1]+=br*.5;
   }
  }
@@ -711,7 +812,7 @@ function drawFighter(f,opt={}){
  if(!tint){
   ctx.fillStyle=T.hair;ctx.beginPath();ctx.arc(hd[0]-1,hd[1]-2,18,Math.PI*.92,Math.PI*2.02);ctx.quadraticCurveTo(hd[0]+2,hd[1]-9,hd[0]-10,hd[1]-4);ctx.closePath();ctx.fill();
   // headband with tails that trail behind
-  const sway=Math.sin(now*9+f.no)*4,lag=-f.vx*.02;
+  const sway=Math.sin(now*9+f.slot)*4,lag=-f.vx*.02;
   ctx.strokeStyle=T.main;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(hd[0]-16,hd[1]-5);ctx.lineTo(hd[0]+16,hd[1]-9);ctx.stroke();
   ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(hd[0]-16,hd[1]-5);ctx.quadraticCurveTo(hd[0]-28,hd[1]-2+sway,hd[0]-40+lag,hd[1]+4+sway*1.5);
   ctx.moveTo(hd[0]-16,hd[1]-4);ctx.quadraticCurveTo(hd[0]-26,hd[1]+5-sway,hd[0]-36+lag,hd[1]+14-sway);ctx.stroke();
@@ -744,7 +845,7 @@ function drawTrail(f){
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
 }
 function hash(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
-function jumboText(){return mode==='demo'?'TONIGHT · MAIN EVENT':`ROUND ${match.round}    ${match.wins[me.no]} — ${match.wins[foe.no]}`}
+function jumboText(){return mode==='demo'?'TONIGHT · MAIN EVENT':`ROUND ${match.round}    ${match.wins[me.side]} — ${match.wins[1-me.side]}`}
 function drawArena(t){
  const s=cam.s,fy=floorY,par=k=>W/2-(cam.x-500)*s*k;
  let g=ctx.createLinearGradient(0,0,0,fy);g.addColorStop(0,'#020309');g.addColorStop(.6,'#0a0f26');g.addColorStop(1,'#170c2b');
@@ -811,9 +912,9 @@ function drawArena(t){
  ctx.save();ctx.translate(vx,fy+8*s);ctx.scale(1,.2);
  ctx.lineWidth=6*s;ctx.strokeStyle='rgba(46,242,216,.25)';ctx.beginPath();ctx.arc(0,0,250*s,0,6.3);ctx.stroke();
  ctx.strokeStyle='rgba(255,71,102,.18)';ctx.beginPath();ctx.arc(0,0,205*s,0,6.3);ctx.stroke();ctx.restore();
- for(const f of [me,foe]){
+ for(const f of fighters){
   const x=wx(f.x);ctx.save();ctx.translate(x,fy);ctx.scale(1,.25);
-  const gg=ctx.createRadialGradient(0,0,0,0,0,130*s);gg.addColorStop(0,f.team==='a'?'rgba(46,242,216,.18)':'rgba(255,71,102,.18)');gg.addColorStop(1,'rgba(0,0,0,0)');
+  const gg=ctx.createRadialGradient(0,0,0,0,0,130*s);gg.addColorStop(0,f.side===me.side?'rgba(46,242,216,.18)':'rgba(255,71,102,.18)');gg.addColorStop(1,'rgba(0,0,0,0)');
   ctx.fillStyle=gg;ctx.fillRect(-130*s,-130*s,260*s,260*s);ctx.restore();
  }
  ctx.globalCompositeOperation='source-over';
@@ -852,6 +953,7 @@ function drawFx(){
  }
  ctx.globalAlpha=1;
 }
+function sideAliveExcept(d){return fighters.some(f=>f!==d&&f.side===d.side&&f.hp>0)}
 function render(now){
  const t=now/1000;
  ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -859,12 +961,14 @@ function render(now){
  if(shakeA>0)ctx.translate(rnd(-1,1)*shakeA,rnd(-1,1)*shakeA);
  drawArena(t);
  ctx.save();ctx.beginPath();ctx.rect(-50,floorY,W+100,H);ctx.clip();
- for(const f of [foe,me])drawFighter(f,{reflect:true,alpha:.14});
+ for(const f of fighters)drawFighter(f,{reflect:true,alpha:.14});
  ctx.restore();
- drawShadow(foe);drawShadow(me);
- for(const f of [me,foe])for(const g of f.ghosts)drawFighter(g,{tint:TEAMS[g.team].glow,alpha:g.life/.22*.35,blend:'lighter'});
- drawTrail(me);drawTrail(foe);
- for(const f of me.state==='attack'?[foe,me]:[me,foe])drawFighter(f);
+ fighters.forEach(drawShadow);
+ for(const f of fighters)for(const g of f.ghosts)drawFighter(g,{tint:TEAMS[g.team].glow,alpha:g.life/.22*.35,blend:'lighter'});
+ fighters.forEach(drawTrail);
+ // attackers and your own fighter are drawn on top
+ [...fighters].sort((a,b)=>(a.state==='attack')-(b.state==='attack')||(a===me)-(b===me)).forEach(f=>drawFighter(f));
+ if(mode!=='demo'&&(fmt==='2v2'||mode==='online'))drawTags();
  drawFx();
  drawBeams(t);
  ctx.restore();
@@ -875,9 +979,22 @@ function render(now){
  }
  if(flashA>0){ctx.fillStyle=`rgba(255,255,255,${flashA})`;ctx.fillRect(0,0,W,H)}
 }
+// Name tags over heads so you can tell four fighters apart; yours says YOU with a pointer.
+function drawTags(){
+ const s=cam.s;ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const f of fighters){
+  if(f.state==='ko'||!f.pose)continue;
+  const isMe=f===me,x=wx(f.x+f.pose.head[0]*f.face),y=wy(f.pose.head[1]-36),label=isMe?'YOU':f.name.toUpperCase();
+  ctx.font=`italic 900 ${(isMe?13:11)*s}px system-ui,sans-serif`;ctx.lineWidth=3*s;ctx.strokeStyle='rgba(0,0,0,.75)';
+  ctx.strokeText(label,x,y);ctx.fillStyle=TEAMS[f.team].glow;ctx.fillText(label,x,y);
+  if(isMe){ctx.beginPath();ctx.moveTo(x-6*s,y+9*s);ctx.lineTo(x+6*s,y+9*s);ctx.lineTo(x,y+16*s);ctx.closePath();ctx.fill()}
+ }
+}
 function updateCam(dt,snap){
- const mid=(me.x+foe.x)/2,dist=Math.abs(me.x-foe.x),base=H/620;
- const ts=clamp(W/(dist+560),base*.85,base*1.08),half=W/2/ts;
+ const live=fighters.filter(f=>f.state!=='ko'),set=live.length?live:fighters;
+ let mn=1e9,mx=-1e9;for(const f of set){mn=Math.min(mn,f.x);mx=Math.max(mx,f.x)}
+ const mid=(mn+mx)/2,dist=mx-mn,base=H/620;
+ const ts=clamp(W/(dist+560),base*.8,base*1.08),half=W/2/ts;
  const tx=half*2>=1160?500:clamp(mid,-80+half,1080-half),k=snap?1:1-Math.exp(-dt*2.5);
  cam.s=lerp(cam.s,ts,k);cam.x=lerp(cam.x,tx,k);
 }
@@ -891,21 +1008,36 @@ function banner(big,sub,dur){
 }
 function showCombo(a,n,tag){
  if(mode==='demo')return;
- const i=a===me?0:1,el=$('combo'+(i+1));
+ const i=a.side===me.side?0:1,el=$('combo'+(i+1));
  el.querySelector('b').textContent=n+' HITS';el.querySelector('span').textContent=tag||'COMBO';el.classList.add('on');
  clearTimeout(comboTimers[i]);comboTimers[i]=setTimeout(()=>el.classList.remove('on'),1100);
 }
+// Your team is always on the left panel, the rivals on the right.
+function buildHUD(){
+ for(const [el,side] of [[$('plateL'),me.side],[$('plateR'),1-me.side]]){
+  el.innerHTML='';el.classList.toggle('two',fmt==='2v2');
+  fighters.filter(f=>f.side===side).forEach((f,i)=>{
+   const T=TEAMS[f.team],u=document.createElement('div');u.className='unit';
+   u.innerHTML='<div class="row"><span class="tag"></span>'+(i===0?'<span class="pips"><i></i><i></i></span>':'')+'</div><div class="hp"><div class="chip"></div><div class="fill"></div></div><div class="st"><div></div></div>';
+   const tag=u.querySelector('.tag');
+   tag.textContent=(f===me&&(fmt==='2v2'||mode==='online')?f.name+' · YOU':f.name).toUpperCase();tag.style.color=T.glow;
+   u.querySelector('.fill').style.background=`linear-gradient(180deg,#ffffffaa,${T.main} 45%,${T.dark})`;
+   f.ui={unit:u,hp:u.querySelector('.fill'),chip:u.querySelector('.chip'),hpb:u.querySelector('.hp'),st:u.querySelector('.st>div'),stb:u.querySelector('.st'),pips:u.querySelector('.pips')};
+   el.appendChild(u);
+  });
+ }
+}
 function updateHUD(dt){
- [[me,1],[foe,2]].forEach(([f,i])=>{
+ for(const f of fighters){
+  if(!f.ui)continue;
   if(f.hp<f.lastHp)f.chipDelay=.55;
   f.lastHp=f.hp;
   if(f.chipDelay>0)f.chipDelay-=dt;else f.chip=Math.max(f.hp,f.chip-60*dt);
   if(f.chip<f.hp)f.chip=f.hp;
-  $('hp'+i).style.width=f.hp+'%';$('chip'+i).style.width=f.chip+'%';$('st'+i).style.width=f.st+'%';
-  $('hpb'+i).classList.toggle('low',f.hp<25);$('stb'+i).classList.toggle('tired',f.exhausted);
-  const pips=$('pips'+i).children,w=match.wins[f.no]||0;
-  for(let k=0;k<pips.length;k++)pips[k].classList.toggle('on',k<w);
- });
+  f.ui.hp.style.width=f.hp+'%';f.ui.chip.style.width=f.chip+'%';f.ui.st.style.width=f.st+'%';
+  f.ui.hpb.classList.toggle('low',f.hp>0&&f.hp<25);f.ui.stb.classList.toggle('tired',f.exhausted);f.ui.unit.classList.toggle('out',f.state==='ko');
+  if(f.ui.pips){const w=match.wins[f.side]||0,p=f.ui.pips.children;for(let k=0;k<p.length;k++)p[k].classList.toggle('on',k<w)}
+ }
  $('timer').textContent=Math.ceil(match.time);
 }
 
@@ -949,46 +1081,49 @@ function readInput(){
 }
 
 // ---------------------------------------------------------------- match flow
-const isAuth=()=>mode!=='online'||net.no===1;
+const isAuth=()=>mode!=='online'||net.isHost;
+const sideAlive=s=>fighters.some(f=>f.side===s&&f.hp>0);
 function startMatch(){
- match={round:1,wins:{1:0,2:0},phase:'intro',phaseT:0,time:ROUND_TIME};
- net.meReady=net.oppReady=false;
+ match={round:1,wins:{0:0,1:0},phase:'intro',phaseT:0,time:ROUND_TIME};
  if(mode==='online'){net.matchNo++;net.rated=null}
  if(mode!=='demo'){showScreen(null);$('hud').hidden=false}
- if(mode==='online'&&net.no===1)send({type:'round',n:1,wins:match.wins});
+ if(mode==='online'&&net.isHost)send({type:'round',n:1,wins:match.wins});
  startRound();
 }
 function startRound(){
- const myNo=mode==='online'?net.no:1;
- me=makeFighter(myNo,'a');foe=makeFighter(3-myNo,'b');
+ fighters=roster.map(makeFighter);me=fighters.find(f=>f.slot===mySlot());
  match.phase='intro';match.phaseT=0;match.time=ROUND_TIME;
  parts=[];rings=[];floats=[];stopT=0;slowT=0;
  updateCam(0,true);
  if(mode!=='demo'){
-  const fin=match.wins[1]===WINS-1&&match.wins[2]===WINS-1;
+  buildHUD();
+  const fin=match.wins[0]===WINS-1&&match.wins[1]===WINS-1;
   $('roundLabel').textContent=fin?'FINAL ROUND':'ROUND '+match.round;
-  banner(fin?'FINAL ROUND':'ROUND '+match.round,'',1.2);sfx('bell');
+  banner(fin?'FINAL ROUND':'ROUND '+match.round,fmt==='2v2'&&match.round===1?'2 VS 2':'',1.2);sfx('bell');
  }
 }
+// A side wins the round when every rival is knocked out, or with more total health at the buzzer.
 function decideRound(){
- const a=me.no,b=foe.no;let w=0,how='KO';
- if(me.hp<=0&&foe.hp<=0)w=0;
- else if(foe.hp<=0)w=a;
- else if(me.hp<=0)w=b;
- else{how='TIME';w=me.hp>foe.hp?a:foe.hp>me.hp?b:0}
- if(w)match.wins[w]++;
+ const a=sideAlive(0),b=sideAlive(1);let w=-1,how='KO';
+ if(!a&&!b)w=-1;
+ else if(!b)w=0;
+ else if(!a)w=1;
+ else{how='TIME';const hp=s=>fighters.filter(f=>f.side===s).reduce((t,f)=>t+f.hp,0);w=hp(0)>hp(1)?0:hp(1)>hp(0)?1:-1}
+ if(w>=0)match.wins[w]++;
  if(mode==='online')send({type:'roundEnd',w,wins:match.wins,how});
  applyRoundEnd(w,match.wins,how);
 }
 function applyRoundEnd(w,wins,how){
  match.phase='end';match.phaseT=0;match.wins=wins;
- if(w===me.no)me.win=true;else if(w===foe.no)foe.win=true;
+ for(const f of fighters)if(f.side===w&&f.state!=='ko')f.win=true;
  if(how==='KO'){slowmo(.3,1);flashA=.5;shake(14);sfx('ko');excite=1}
- if(mode!=='demo')banner(how==='KO'?'K.O.':'TIME',w===0?'DRAW':w===me.no?'ROUND WON':'ROUND LOST',2.2);
+ if(mode!=='demo')banner(how==='KO'?'K.O.':'TIME',w<0?'DRAW':w===me.side?'ROUND WON':'ROUND LOST',2.2);
 }
 function nextRound(){
- const w=match.wins,champ=w[1]>=WINS?1:w[2]>=WINS?2:0;
- if(champ){finishMatch(champ);return}
+ const w=match.wins;let champ=w[0]>=WINS?0:w[1]>=WINS?1:-1;
+ // Drawn rounds don't count, so stop after 5 rounds: most round wins takes it, otherwise it's a draw.
+ if(champ<0&&match.round>=5){finishMatch(w[0]>w[1]?0:w[1]>w[0]?1:-1);return}
+ if(champ>=0){finishMatch(champ);return}
  match.round++;
  if(mode==='online')send({type:'round',n:match.round,wins:w});
  startRound();
@@ -1001,32 +1136,42 @@ function finishMatch(w){
 }
 function showResult(w){
  $('hud').hidden=true;showScreen('scrResult');
- const won=w===me.no;
- $('resTitle').innerHTML=won?'<span>VICTORY</span>':'DEFEAT';
- $('resScore').textContent=`${match.wins[me.no]} — ${match.wins[foe.no]}`;
- $('resNote').textContent=mode==='online'?'Hit rematch. The next match starts once you\'re both ready.':won?'Clean work. Try a higher difficulty?':'Watch for the orange glow, then parry it.';
- $('rematch').hidden=false;$('rematch').textContent='REMATCH';$('rematch').disabled=false;
+ const won=w===me.side;
+ $('resTitle').innerHTML=w<0?'DRAW':won?'<span>VICTORY</span>':'DEFEAT';
+ $('resScore').textContent=`${match.wins[me.side]} — ${match.wins[1-me.side]}`;
+ let msg;
+ if(mode==='online')msg=net.isHost?'Press rematch to play again with the same players.':'Waiting for the host to start a rematch…';
+ else msg=won?'Clean work. Try a higher difficulty?':'Watch for the glowing wind-ups, then parry them.';
+ $('resNote').textContent=msg;
+ const canRematch=mode!=='online'||net.isHost;
+ $('rematch').disabled=!canRematch;$('rematch').textContent=canRematch?'REMATCH':'WAITING FOR HOST…';
  if(mode==='online')showRated();
 }
 function sim(dt){
  match.phaseT+=dt;
  if(match.phase==='intro'&&match.phaseT>=1.5){match.phase='fight';if(mode!=='demo'){banner('FIGHT!','',.6);sfx('bell')}}
- const live=match.phase==='fight',ip=readInput(),pin=live?ip:NOIN;
- if(mode==='online'){
-  stepFighter(me,pin,dt,foe);stepPuppet(foe,dt);separate(false);
-  if(live)checkRemote();
-  netTick();
- }else{
-  const ia=mode==='demo'?(live?aiThink(aiA,me,foe,dt):NOIN):pin,ib=live?aiThink(aiB,foe,me,dt):NOIN;
-  stepFighter(me,ia,dt,foe);stepFighter(foe,ib,dt,me);separate(true);
-  if(live){checkHits(me,foe);checkHits(foe,me)}
+ const live=match.phase==='fight',ip=readInput();
+ for(const f of fighters){
+  if(f.owner!=='local'){stepPuppet(f,dt);continue}
+  let inp=NOIN;
+  if(live){
+   if(f===me&&mode!=='demo')inp=ip;
+   else if(f.ai){
+    if((f.targetT=(f.targetT||0)-dt)<=0||!f.target||f.target.state==='ko'){f.target=pickTarget(f);f.targetT=1}
+    const o=f.target;if(o&&o.state!=='ko')inp=aiThink(f.ai,f,o,dt);
+   }
+  }
+  stepFighter(f,inp,dt);
  }
+ separate();
+ if(live)checkHits();
+ if(mode==='online')netTick();
  if(live){
   match.time=Math.max(0,match.time-dt);
-  if(isAuth()&&(me.hp<=0||foe.hp<=0||match.time<=0))decideRound();
+  if(isAuth()&&(!sideAlive(0)||!sideAlive(1)||match.time<=0))decideRound();
  }
  if(match.phase==='end'&&match.phaseT>2.8&&isAuth())nextRound();
- updateVisual(me,dt);updateVisual(foe,dt);
+ for(const f of fighters)updateVisual(f,dt);
  for(const q of parts){q.life-=dt;q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.g&&q.y>0){q.y=0;q.vy*=-.3;q.vx*=.6}}
  parts=parts.filter(q=>q.life>0);if(parts.length>700)parts.splice(0,parts.length-700);
  for(const r of rings)r.life-=dt;rings=rings.filter(r=>r.life>0);
@@ -1036,24 +1181,31 @@ function sim(dt){
 }
 
 // ---------------------------------------------------------------- online
-const net={sock:null,url:'',code:'',no:1,rtt:0,lastSend:0,lastKey:'',meReady:false,oppReady:false,matchNo:0,rated:null,rival:''};
+const net={sock:null,url:'',rtt:0,code:'',you:0,host:0,isHost:false,quick:false,lobby:null,matchNo:0,rated:null,friends:[],myCode:'',grace:0};
 function send(m){if(mode==='online'&&net.sock&&net.sock.connected)net.sock.emit('m',m)}
+const connected=()=>!!(net.sock&&net.sock.connected);
+// Each player sends snapshots of the fighters their game runs: their own, plus CPUs if they're the host.
 function netTick(){
- if(!net.sock||!net.sock.connected)return;
- const now=performance.now(),key=me.state+'|'+me.atkId+'|'+me.win,changed=key!==net.lastKey;
- if(!changed&&now-net.lastSend<33)return;
- net.lastKey=key;net.lastSend=now;
- const snap={x:Math.round(me.x*10)/10,hp:me.hp,st:Math.round(me.st),s:me.state,t:me.t,m:me.move,su:me.su,id:me.atkId,f:me.face,sn:me.stunT,
-  pc:me.counterT>0?1:0,ex:me.exhausted?1:0,dd:me.dodgeDir,pf:me.parryFx,pt:me.parryT>0?1:0,w:me.win?1:0};
- (changed?net.sock:net.sock.volatile).emit('s',snap);
+ if(!connected())return;
+ const now=performance.now();
+ for(const f of fighters){
+  if(f.owner!=='local')continue;
+  const key=f.state+'|'+f.atkId+'|'+f.win,changed=key!==f.netKey;
+  if(!changed&&now-f.netT<33)continue;
+  f.netKey=key;f.netT=now;
+  const snap={k:f.slot,x:Math.round(f.x*10)/10,hp:f.hp,st:Math.round(f.st),s:f.state,t:f.t,m:f.move,su:f.su,id:f.atkId,f:f.face,sn:f.stunT,
+   pc:f.counterT>0?1:0,ex:f.exhausted?1:0,dd:f.dodgeDir,pf:f.parryFx,pt:f.parryT>0?1:0,w:f.win?1:0};
+  (changed?net.sock:net.sock.volatile).emit('s',snap);
+ }
 }
 function onSnap(d){
- if(mode!=='online'||!foe)return;
- const f=foe;
+ if(mode!=='online')return;
+ const f=fighters[d.k];
+ if(!f||f.owner==='local')return;
  f.tx=d.x;f.hp=d.hp;f.st=d.st;f.face=d.f;f.exhausted=!!d.ex;f.counterT=d.pc?1:0;f.dodgeDir=d.dd;
  f.parryFx=Math.max(f.parryFx,d.pf||0);f.parryT=d.pt?PARRY_WIN:0;f.win=!!d.w;f.stunT=d.sn;
  if(d.s==='attack'){
-  if(d.id!==f.atkId){f.atkId=d.id;f.state='attack';f.move=d.m;f.su=d.su;f.t=d.t;f.hasHit=false;f.seenActive=false;f.trail=[]}
+  if(d.id!==f.atkId){f.atkId=d.id;f.state='attack';f.move=d.m;f.su=d.su;f.t=d.t;f.hasHit=false;f.trail=[]}
  }else if(d.s!==f.state){f.state=d.s;f.t=d.t}
 }
 function stepPuppet(f,dt){
@@ -1065,19 +1217,38 @@ function stepPuppet(f,dt){
 function onMsg(m){
  if(!m||mode!=='online')return;
  switch(m.type){
-  case 'round':if(m.n===1){net.meReady=net.oppReady=false;net.matchNo++;net.rated=null}match={round:m.n,wins:m.wins,phase:'intro',phaseT:0,time:ROUND_TIME};showScreen(null);$('hud').hidden=false;startRound();break;
-  case 'res':
-   if(m.id===me.atkId)applyAttacker(me,m.res);
-   fxRes(me,foe,m.res);
+  case 'round':
+   if(m.n===1){net.matchNo++;net.rated=null}
+   match={round:m.n,wins:m.wins,phase:'intro',phaseT:0,time:ROUND_TIME};showScreen(null);$('hud').hidden=false;startRound();
    break;
+  case 'res':{
+   const A=fighters[m.a],D=fighters[m.d];if(!A||!D)break;
+   if(A.owner==='local'&&A.atkId===m.id)applyAttacker(A,m.res);
+   fxRes(A,D,m.res);
+   break}
   case 'roundEnd':applyRoundEnd(m.w,m.wins,m.how);break;
   case 'over':match.phase='over';match.wins=m.wins;reportResult(m.w);showResult(m.w);break;
-  case 'rematch':
-   net.oppReady=true;
-   if(net.no===1&&net.meReady)startMatch();
-   else if(!net.meReady)$('resNote').textContent='Your rival wants a rematch!';
-   break;
  }
+}
+function onStart(d){
+ mode='online';fmt=d.fmt;net.code=d.code;net.you=d.you;net.host=d.host;net.isHost=d.you===d.host;net.quick=!!d.quick;net.lobby=null;
+ // The host's game runs the CPU fighters; everyone else sees them as remote players.
+ roster=d.slots.map(s=>({slot:s.slot,name:s.slot===d.you?myName():s.name,human:!s.bot,owner:s.slot===d.you||(s.bot&&net.isHost)?'local':'remote',ai:s.bot&&net.isHost?1:null}));
+ showScreen(null);$('hud').hidden=false;hideToast();
+ if(net.isHost)startMatch();
+ else{match={round:1,wins:{0:0,1:0},phase:'wait',phaseT:0,time:ROUND_TIME};startRound();match.phase='wait';banner('GET READY','',1)}
+}
+// In 2v2 a CPU takes over for anyone who leaves; in 1v1 the match ends.
+function onPlayerLeft(d){
+ if(mode!=='online')return;
+ if(fmt==='1v1'){leaveRoom();showMenu();note(`${d.name} left the match.`,true);return}
+ const r=roster.find(r=>r.slot===d.slot);if(!r)return;
+ r.human=false;r.name=d.name+' (CPU)';
+ if(net.isHost){r.owner='local';r.ai=1}
+ const f=fighters[d.slot];
+ if(f){f.name=r.name;if(net.isHost){f.owner='local';f.ai=makeAI(1);f.tx=null}}
+ if(!$('hud').hidden)buildHUD();
+ floater(f?f.x:500,-260,d.name.toUpperCase()+' LEFT','#ffd25a',16);
 }
 function serverURL(){
  if(/^https?:$/.test(location.protocol))return location.origin;
@@ -1096,41 +1267,52 @@ function loadIO(url){
 async function connect(){
  const url=serverURL();
  if(!url)throw new Error('Enter the game server address first.');
- if(net.sock&&net.url===url&&net.sock.connected)return net.sock;
+ if(net.sock&&net.url===url){if(!net.sock.connected)await waitConnect(net.sock);return net.sock}
  if(net.sock){net.sock.disconnect();net.sock=null}
  await loadIO(url);
- try{localStorage.setItem('ic_server',url)}catch(err){}
+ store('ic_server',url);
  const s=io(url,{transports:['websocket','polling'],timeout:8000});
  net.sock=s;net.url=url;
  s.on('connect',hello);
- s.on('paired',d=>{net.no=d.player;net.code=d.code;net.rival=d.rival||'';startOnline()});
- s.on('rated',r=>{net.rated=r;showStat(r);if(mode==='online'&&!$('scrResult').hidden)showRated()});
+ s.on('start',onStart);
+ s.on('lobby',d=>{net.lobby=d;net.code=d.code;if(mode!=='online')showLobby()});
+ s.on('queue',onQueue);
  s.on('m',onMsg);
  s.on('s',onSnap);
- s.on('opponentLeft',()=>{if(mode==='online'){showMenu();note('Your rival left the match.',true)}});
- s.on('roomExpired',()=>{if(!$('scrLobby').hidden){showScreen('scrMain');note('Your room expired. Create a new one.',true)}});
- s.on('disconnect',()=>{if(mode==='online'){showMenu();note('Lost connection to the server.',true)}});
- await new Promise((res,rej)=>{
+ s.on('playerLeft',onPlayerLeft);
+ s.on('hostLeft',d=>{if(mode==='online'||!$('scrLobby').hidden){net.lobby=null;showMenu();note(`${d.name} (the host) left, so the room closed.`,true)}});
+ s.on('roomExpired',()=>{if(!$('scrLobby').hidden){net.lobby=null;showScreen('scrMain');note('Your room expired. Create a new one.',true)}});
+ s.on('friends',list=>{net.friends=list;renderFriends()});
+ s.on('invited',showInvite);
+ s.on('rated',r=>{net.rated=r;showStat(r);if(mode==='online'&&!$('scrResult').hidden)showRated()});
+ s.on('disconnect',()=>{
+  net.friends.forEach(f=>{f.online=false;f.status='offline'});renderFriends();
+  if(mode==='online'||!$('scrLobby').hidden||!$('scrQueue').hidden){net.lobby=null;showMenu();note('Lost connection to the server.',true)}
+ });
+ await waitConnect(s);
+ return s;
+}
+function waitConnect(s){
+ return new Promise((res,rej)=>{
   if(s.connected)return res();
   const to=setTimeout(()=>rej(new Error("Couldn't connect to the game server.")),9000);
   s.once('connect',()=>{clearTimeout(to);res()});
  });
- return s;
 }
 setInterval(()=>{
- if(mode!=='online'||!net.sock||!net.sock.connected){$('ping').textContent='';return}
+ if(mode!=='online'||!connected()){$('ping').textContent='';return}
  const t0=performance.now();
- net.sock.emit('latency',()=>{net.rtt=performance.now()-t0;$('ping').textContent=Math.round(net.rtt)+' ms'});
+ net.sock.emit('latency',()=>{net.rtt=performance.now()-t0;net.grace=Math.min(.1,net.rtt/2000);$('ping').textContent=Math.round(net.rtt)+' ms'});
 },2000);
 function inviteLink(){return net.url+'/?room='+net.code}
+const emitAck=(ev,...args)=>new Promise(res=>net.sock.emit(ev,...args,res));
 async function createRoom(){
  note('Connecting…');
  try{
-  const s=await connect();
-  s.emit('create',r=>{
-   if(!r||r.error)return note((r&&r.error)||"Couldn't create a room.",true);
-   net.code=r.code;note('');showLobby();
-  });
+  await connect();
+  const r=await emitAck('create',onlineFmt);
+  if(!r||r.error)return note((r&&r.error)||"Couldn't create a room.",true);
+  note('');
  }catch(err){note(err.message,true)}
 }
 async function joinRoom(code){
@@ -1138,24 +1320,78 @@ async function joinRoom(code){
  if(code.length!==5)return note('Room codes are 5 characters.',true);
  note('Joining '+code+'…');
  try{
-  const s=await connect();
-  s.emit('join',code,r=>{
-   if(!r||r.error)return note((r&&r.error)||"Couldn't join that room.",true);
-   net.code=r.code;note('Joined! Get ready…');
-  });
+  await connect();
+  const r=await emitAck('join',code);
+  if(!r||r.error){showScreen('scrMain');return note((r&&r.error)||"Couldn't join that room.",true)}
+  note('');hideToast();
+ }catch(err){showScreen('scrMain');note(err.message,true)}
+}
+function leaveRoom(){if(connected())net.sock.emit('leave');net.lobby=null}
+
+// ---------------------------------------------------------------- lobby (rooms made by a player)
+function showLobby(){showScreen('scrLobby');renderLobby()}
+function slotSide(slot,f){return f==='1v1'?slot:(slot<2?0:1)}
+function renderLobby(){
+ const L=net.lobby;if(!L)return;
+ const host=L.you===L.host,cap=L.fmt==='2v2'?4:2;
+ $('codeBig').textContent=L.code;$('linkText').textContent=inviteLink();
+ $('shareBtn').hidden=!navigator.share;
+ for(const b of $('lobbyFmt').children){b.classList.toggle('sel',b.dataset.f===L.fmt);b.disabled=!host}
+ const wrap=$('lobbySlots');wrap.innerHTML='';
+ for(const side of [0,1]){
+  const col=document.createElement('div');col.className='team t'+side;
+  col.innerHTML=`<div class="teamName">TEAM ${side?'B':'A'}</div>`;
+  for(let s=0;s<cap;s++){
+   if(slotSide(s,L.fmt)!==side)continue;
+   const p=L.players.find(p=>p.slot===s),b=document.createElement('button');b.className='slot';
+   if(p){b.textContent=p.name+(p.slot===L.you?' (you)':'')+(p.slot===L.host?' ★':'');b.classList.add('taken');if(p.slot===L.you)b.classList.add('me');b.disabled=true}
+   else{b.textContent=L.fmt==='2v2'?'Empty · CPU fills in':'Empty';b.onclick=()=>net.sock.emit('switchSlot',s);b.title='Move here'}
+   col.appendChild(b);
+  }
+  wrap.appendChild(col);
+ }
+ const n=L.players.length;
+ $('startMatch').hidden=!host;$('startMatch').disabled=n<2;
+ $('lobbyNote').textContent=host?(n<2?'Send the code or invite a friend. You need at least one friend to start.':`${n} player${n>1?'s':''} ready.`+(L.fmt==='2v2'&&n<4?' Empty spots become CPU fighters.':'')+' Press start when ready.'):'Waiting for the host to start…';
+ renderLobbyFriends();
+}
+function renderLobbyFriends(){
+ const box=$('lobbyFriends');box.innerHTML='';
+ const L=net.lobby;if(!L)return;
+ const list=net.friends.filter(f=>f.online&&f.status!=='playing');
+ $('lobbyFriendsWrap').hidden=!list.length;
+ for(const f of list){
+  const row=document.createElement('div');row.className='frow';
+  row.innerHTML='<i class="dot on"></i><span class="fname"></span><span class="fstat"></span>';
+  row.querySelector('.fname').textContent=f.name;row.querySelector('.fstat').textContent=statusText(f);
+  const b=document.createElement('button');b.className='btn mini';b.textContent='INVITE';
+  b.onclick=async()=>{b.disabled=true;const r=await emitAck('invite',f.code);b.textContent=r&&r.ok?'SENT ✓':'FAILED';if(r&&r.error)$('lobbyNote').textContent=r.error};
+  row.appendChild(b);box.appendChild(row);
+ }
+}
+
+// ---------------------------------------------------------------- quick match
+let onlineFmt='1v1';
+async function quickMatch(){
+ note('Connecting…');
+ try{
+  await connect();
+  await emitAck('quick',onlineFmt);
+  note('');showScreen('scrQueue');
+  $('queueTitle').textContent='FINDING A '+onlineFmt.toUpperCase().replace('V',' VS ')+' MATCH';
+  $('queueNote').textContent='Looking for players…';
  }catch(err){note(err.message,true)}
 }
-function startOnline(){
- mode='online';
- $('n1').textContent=myName().toUpperCase();$('n2').textContent=(net.rival||'RIVAL').toUpperCase();
- showScreen(null);$('hud').hidden=false;
- if(net.no===1)startMatch();
- else{match={round:1,wins:{1:0,2:0},phase:'wait',phaseT:0,time:ROUND_TIME};startRound();match.phase='wait';banner('GET READY','',1)}
+function onQueue(d){
+ if($('scrQueue').hidden)return;
+ let msg=`${d.n} of ${d.need} players found.`;
+ if(d.fmt==='2v2'&&d.n>=2&&d.fillIn!=null)msg+=` Starting with CPU teammates in ${d.fillIn}s if nobody else joins.`;
+ else if(d.n<2)msg+=' Waiting for someone else to search. Invite a friend to play too!';
+ $('queueNote').textContent=msg;
 }
-function leaveRoom(){if(net.sock&&net.sock.connected)net.sock.emit('leave')}
 
 // ---------------------------------------------------------------- leaderboard
-// The player id is a random secret kept in this browser; it ties your rating to you across matches.
+// The player id is a random secret kept in this browser; it ties your rating and friends to you.
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(err){return null}}
 const pid=(()=>{
  let id=store('ic_pid');
@@ -1168,8 +1404,8 @@ const pid=(()=>{
 })();
 const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
 function myName(){return cleanName($('nameInput').value)||'Fighter'}
-function hello(){if(net.sock&&net.sock.connected)net.sock.emit('hello',{id:pid,name:myName()},r=>{if(r)showStat(r)})}
-function reportResult(w){if(net.sock&&net.sock.connected)net.sock.emit('matchResult',{n:net.matchNo,w})}
+function hello(){if(connected())net.sock.emit('hello',{id:pid,name:myName()},r=>{if(r){showStat(r);net.myCode=r.code||'';$('myCode').textContent=net.myCode||'——————'}})}
+function reportResult(w){if(connected()&&fmt==='1v1')net.sock.emit('matchResult',{n:net.matchNo,w})}
 function showStat(r){
  $('myStat').innerHTML='';
  if(!r||!(r.wins+r.losses))return;
@@ -1191,7 +1427,7 @@ async function openBoard(from){
   const res=await fetch(url+'/api/leaderboard?me='+encodeURIComponent(pid));
   if(!res.ok)throw new Error();
   const data=await res.json();
-  if(!data.top.length){nt.textContent='No ranked matches yet. Win an online match to claim #1!';return}
+  if(!data.top.length){nt.textContent='No ranked matches yet. Win an online 1v1 to claim #1!';return}
   const table=document.createElement('table');
   table.innerHTML='<thead><tr><th>#</th><th>FIGHTER</th><th class="num">RATING</th><th class="num">W–L</th></tr></thead>';
   const tb=document.createElement('tbody');
@@ -1206,23 +1442,94 @@ async function openBoard(from){
   table.append(tb);body.append(table);
   const meRow=data.top.find(p=>p.you)||data.mine;
   if(meRow)showStat(meRow);
-  nt.textContent=`${data.total} ranked fighter${data.total===1?'':'s'}. Only online matches count.`;
+  nt.textContent=`${data.total} ranked fighter${data.total===1?'':'s'}. Only online 1v1 matches count.`;
  }catch(err){nt.textContent="Couldn't load the leaderboard. Check your connection.";nt.classList.add('err')}
+}
+
+// ---------------------------------------------------------------- friends
+const statusText=f=>!f.online?'Offline':{playing:'In a match',lobby:'In a room',queue:'Searching for a match',menu:'Online'}[f.status]||'Online';
+function renderFriends(){
+ const n=net.friends.filter(f=>f.online).length;
+ $('friendsBadge').textContent=n;$('friendsBadge').hidden=!n;
+ if(!$('scrLobby').hidden)renderLobbyFriends();
+ const box=$('friendList');box.innerHTML='';
+ if(!net.friends.length){box.innerHTML='<div class="note">No friends yet. Share your friend code, or add theirs above.</div>';return}
+ for(const f of net.friends){
+  const row=document.createElement('div');row.className='frow';
+  row.innerHTML=`<i class="dot${f.online?' on':''}"></i><span class="fname"></span><span class="fstat"></span>`;
+  row.querySelector('.fname').textContent=f.name;row.querySelector('.fstat').textContent=statusText(f);
+  if(f.online&&f.status!=='playing'){
+   const b=document.createElement('button');b.className='btn mini';b.textContent='INVITE';
+   b.onclick=()=>inviteFriend(f,b);row.appendChild(b);
+  }
+  const x=document.createElement('button');x.className='btn mini ghost';x.textContent='✕';x.title='Remove friend';
+  x.onclick=()=>{if(x.dataset.sure){net.sock.emit('friendRemove',f.code)}else{x.dataset.sure=1;x.textContent='REMOVE?'}};
+  row.appendChild(x);box.appendChild(row);
+ }
+}
+// Inviting from the friends list opens a room in the selected format first, if you're not already in one.
+async function inviteFriend(f,btn){
+ btn.disabled=true;$('friendNote').classList.remove('err');
+ try{
+  if(!net.lobby){await connect();const r=await emitAck('create',onlineFmt);if(!r||r.error)throw new Error((r&&r.error)||"Couldn't create a room.")}
+  const r=await emitAck('invite',f.code);
+  if(!r||r.error)throw new Error((r&&r.error)||'Invite failed.');
+  showLobby();$('lobbyNote').textContent=`Invite sent to ${f.name}. Waiting for them to join…`;
+ }catch(err){btn.disabled=false;$('friendNote').textContent=err.message;$('friendNote').classList.add('err')}
+}
+async function addFriend(){
+ const code=$('friendInput').value.trim().toUpperCase(),nt=$('friendNote');nt.classList.remove('err');
+ if(code.length!==6){nt.textContent='Friend codes are 6 characters.';nt.classList.add('err');return}
+ try{
+  await connect();
+  const r=await emitAck('friendAdd',code);
+  if(!r||r.error){nt.textContent=(r&&r.error)||"Couldn't add that friend.";nt.classList.add('err');return}
+  nt.textContent=`${r.name} added!`;$('friendInput').value='';
+ }catch(err){nt.textContent=err.message;nt.classList.add('err')}
+}
+let toastTimer=0;
+function showInvite(d){
+ if(mode==='online'&&!$('hud').hidden)return; // don't interrupt a fight
+ $('toastText').textContent=`${d.from} invited you to a ${d.fmt.replace('v',' vs ')} room`;
+ $('toast').hidden=false;$('toastJoin').onclick=()=>{hideToast();if(!$('scrQueue').hidden)net.sock.emit('quickCancel');joinRoom(d.room)};
+ clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,30000);sfx('bell');
+}
+function hideToast(){$('toast').hidden=true}
+
+// ---------------------------------------------------------------- install as an app
+let installPrompt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev;$('installBtn').hidden=false});
+addEventListener('appinstalled',()=>{installPrompt=null;$('installBtn').hidden=true});
+async function install(){
+ if(installPrompt){installPrompt.prompt();await installPrompt.userChoice.catch(()=>{});installPrompt=null;$('installBtn').hidden=true;return}
+ $('installSteps').innerHTML=isIOS
+  ?'<li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Launch IRON CLASH from your home screen. It opens full screen like an app.</li>'
+  :'<li>In <b>Chrome</b> or <b>Edge</b>, click the install icon in the address bar (a screen with a down arrow), or open the ⋮ menu and choose <b>Install IRON CLASH</b>.</li><li>On <b>Android</b>, open the ⋮ menu and tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>In <b>Safari on Mac</b>, choose <b>File → Add to Dock</b>.</li>';
+ showScreen('scrInstall');
 }
 
 // ---------------------------------------------------------------- menus
 function showScreen(id){
- for(const s of ['scrMain','scrLobby','scrResult','scrBoard'])$(s).hidden=s!==id;
+ for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall'])$(s).hidden=s!==id;
  $('overlay').hidden=!id;
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
-function startDemo(){mode='demo';aiA=makeAI(2);aiB=makeAI(1);startMatch()}
+function startDemo(){
+ mode='demo';fmt='1v1';
+ roster=[{slot:0,name:'Blue',owner:'local',ai:2},{slot:1,name:'Red',owner:'local',ai:1}];
+ startMatch();
+}
 function showMenu(){$('hud').hidden=true;showScreen('scrMain');startDemo()}
 function quit(){if(mode==='online')leaveRoom();showMenu();note('')}
-function showLobby(){
- showScreen('scrLobby');
- $('codeBig').textContent=net.code;$('linkText').textContent=inviteLink();
- $('shareBtn').hidden=!navigator.share;$('lobbyNote').textContent='Waiting for your friend to join…';
+function startCpu(format){
+ mode='cpu';fmt=format;
+ const lvl=difficulty,name=AI_LV[lvl].name;
+ roster=format==='1v1'
+  ?[{slot:0,name:myName(),owner:'local',human:true},{slot:1,name:'CPU · '+name,owner:'local',ai:lvl}]
+  :[{slot:0,name:myName(),owner:'local',human:true},{slot:1,name:'Partner',owner:'local',ai:Math.max(1,lvl)},{slot:2,name:'CPU 1 · '+name,owner:'local',ai:lvl},{slot:3,name:'CPU 2 · '+name,owner:'local',ai:lvl}];
+ startMatch();
 }
 async function copyText(t){
  try{await navigator.clipboard.writeText(t);return true}
@@ -1232,47 +1539,61 @@ async function copyText(t){
   ta.remove();return ok;
  }
 }
-$('diff').addEventListener('click',ev=>{
- const b=ev.target.closest('[data-d]');if(!b)return;
- difficulty=+b.dataset.d;for(const x of $('diff').children)x.classList.toggle('sel',x===b);
-});
-$('playCpu').onclick=()=>{
- mode='cpu';aiB=makeAI(difficulty);
- $('n1').textContent=myName().toUpperCase();$('n2').textContent='CPU · '+AI_LV[difficulty].name;
- startMatch();
-};
+function segment(id,attr,onPick){
+ $(id).addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b||b.disabled)return;
+  for(const x of $(id).children)x.classList.toggle('sel',x===b);
+  onPick(b.dataset[attr]);
+ });
+}
+segment('diff','d',v=>{difficulty=+v});
+segment('fmtSeg','f',v=>{onlineFmt=v;store('ic_fmt',v)});
+segment('lobbyFmt','f',v=>{net.sock.emit('setFmt',v)});
+$('playCpu').onclick=()=>startCpu('1v1');
+$('playCpu2').onclick=()=>startCpu('2v2');
+$('quick').onclick=quickMatch;
+$('cancelQueue').onclick=()=>{if(connected())net.sock.emit('quickCancel');showScreen('scrMain')};
 $('create').onclick=createRoom;
 $('join').onclick=()=>joinRoom($('codeInput').value);
 $('codeInput').addEventListener('input',ev=>{ev.target.value=ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
 $('codeInput').addEventListener('keydown',ev=>{if(ev.key==='Enter')joinRoom(ev.target.value)});
-$('copyLink').onclick=async()=>{$('lobbyNote').textContent=await copyText(inviteLink())?'Invite link copied. Send it to your friend!':'Copy failed. Select the link above instead.'};
-$('copyCode').onclick=async()=>{$('lobbyNote').textContent=await copyText(net.code)?'Code copied. Your friend enters it under JOIN.':'Copy failed. Read the code out to them.'};
+$('copyLink').onclick=async()=>{$('lobbyNote').textContent=await copyText(inviteLink())?'Invite link copied. Send it to your friends!':'Copy failed. Select the link above instead.'};
+$('copyCode').onclick=async()=>{$('lobbyNote').textContent=await copyText(net.code)?'Code copied. Friends enter it under JOIN.':'Copy failed. Read the code out to them.'};
 $('shareBtn').onclick=()=>{navigator.share({title:'IRON CLASH',text:`Fight me in IRON CLASH! Room code: ${net.code}`,url:inviteLink()}).catch(()=>{})};
+$('startMatch').onclick=async()=>{const r=await emitAck('start');if(r&&r.error)$('lobbyNote').textContent=r.error};
 $('cancelLobby').onclick=()=>{leaveRoom();showScreen('scrMain');note('')};
 $('quit').onclick=quit;
 $('toMenu').onclick=quit;
 $('openBoard').onclick=()=>openBoard('scrMain');
 $('resBoard').onclick=()=>openBoard('scrResult');
 $('closeBoard').onclick=()=>showScreen(boardFrom);
+$('openFriends').onclick=()=>{showScreen('scrFriends');$('friendNote').textContent='';renderFriends();connect().catch(err=>{$('friendNote').textContent=err.message;$('friendNote').classList.add('err')})};
+$('closeFriends').onclick=()=>showScreen('scrMain');
+$('addFriend').onclick=addFriend;
+$('friendInput').addEventListener('input',ev=>{ev.target.value=ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+$('friendInput').addEventListener('keydown',ev=>{if(ev.key==='Enter')addFriend()});
+$('copyMyCode').onclick=async()=>{if(net.myCode)$('friendNote').textContent=await copyText(net.myCode)?'Friend code copied!':'Copy failed.'};
+$('toastClose').onclick=hideToast;
+$('installBtn').onclick=install;
+$('closeInstall').onclick=()=>showScreen('scrMain');
 $('nameInput').addEventListener('change',()=>{const v=cleanName($('nameInput').value);$('nameInput').value=v;store('ic_name',v);hello()});
-$('rematch').onclick=()=>{
- if(mode==='online'){
-  net.meReady=true;send({type:'rematch'});
-  $('rematch').disabled=true;$('rematch').textContent='WAITING FOR RIVAL…';
-  if(net.no===1&&net.oppReady)startMatch();
- }else startMatch();
-};
+$('rematch').onclick=()=>{if(mode!=='online'||net.isHost)startMatch()};
 
 // ---------------------------------------------------------------- boot
 if(!/^https?:$/.test(location.protocol)){
  $('serverWrap').hidden=false;
- try{$('serverInput').value=localStorage.getItem('ic_server')||''}catch(err){}
+ $('serverInput').value=store('ic_server')||'';
 }
 if(isTouch){$('pad').hidden=false;$('keys').hidden=true}
 $('nameInput').value=store('ic_name')||'';
-if(serverURL())fetch(serverURL()+'/api/leaderboard?me='+encodeURIComponent(pid)).then(r=>r.json()).then(d=>showStat(d.top.find(p=>p.you)||d.mine)).catch(()=>{});
+onlineFmt=store('ic_fmt')==='2v2'?'2v2':'1v1';
+for(const b of $('fmtSeg').children)b.classList.toggle('sel',b.dataset.f===onlineFmt);
+$('installBtn').hidden=isStandalone()||!(isIOS||installPrompt);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 resize();
 startDemo();
+// Connect straight away (when we know the server) so friends can see you online and invite you.
+if(serverURL())connect().catch(()=>{});
 const roomParam=new URLSearchParams(location.search).get('room');
 if(roomParam){
  $('codeInput').value=roomParam.toUpperCase();
