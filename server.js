@@ -91,6 +91,8 @@ function cleanLook(raw) {
   if (raw && typeof raw === "object") for (const k of LOOK_KEYS) if (typeof raw[k] === "string" && /^[a-z0-9_]{1,24}$/.test(raw[k])) out[k] = raw[k];
   return out;
 }
+const POWER_IDS = ["fireball", "shock", "bolt", "tele"];
+const cleanPower = v => (POWER_IDS.includes(v) ? v : "fireball");
 function getOrCreate(pid, name) {
   let p = players.get(pid);
   if (!p) {
@@ -232,7 +234,7 @@ function broadcastLobby(room) {
   const list = [...room.players.values()].map(p => ({ slot: p.slot, name: p.name }));
   for (const p of room.players.values()) {
     const s = io.sockets.sockets.get(p.sid);
-    if (s) s.emit("lobby", { code: room.code, fmt: room.fmt, you: p.slot, host: host ? host.slot : 0, players: list });
+    if (s) s.emit("lobby", { code: room.code, fmt: room.fmt, powers: !!room.powers, you: p.slot, host: host ? host.slot : 0, players: list });
   }
 }
 // Empty slots are filled with CPU fighters, which the host's game runs.
@@ -245,15 +247,15 @@ function startRoom(room) {
   let bots = 0;
   for (let i = 0; i < CAP[room.fmt]; i++) {
     const p = bySlot[i];
-    if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true }); continue; }
-    const sock = io.sockets.sockets.get(p.sid), look = sock ? sock.data.look : {};
-    slots.push(room.ranked ? { slot: i, name: p.name, look, mmr: (players.get(p.pid) || {}).mmr || 0 } : { slot: i, name: p.name, look });
+    if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true, power: POWER_IDS[Math.floor(Math.random() * POWER_IDS.length)] }); continue; }
+    const sock = io.sockets.sockets.get(p.sid), look = sock ? sock.data.look : {}, power = sock ? sock.data.power : "fireball";
+    slots.push(room.ranked ? { slot: i, name: p.name, look, power, mmr: (players.get(p.pid) || {}).mmr || 0 } : { slot: i, name: p.name, look, power });
   }
   const hostSlot = room.players.get(room.host).slot;
   for (const p of room.players.values()) {
     const s = io.sockets.sockets.get(p.sid);
     if (!s) continue;
-    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, you: p.slot, host: hostSlot, slots });
+    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, powers: !!room.powers && !room.quick, you: p.slot, host: hostSlot, slots });
     setStatus(s, "playing");
   }
 }
@@ -368,6 +370,7 @@ io.on("connection", socket => {
     socket.data.pid = pid;
     socket.data.name = name;
     socket.data.look = cleanLook(info && info.look);
+    socket.data.power = cleanPower(info && info.power);
     let stats = null;
     if (pid) {
       const p = getOrCreate(pid, name);
@@ -460,6 +463,14 @@ io.on("connection", socket => {
       used.add(p.slot);
     }
     room.fmt = fmt;
+    broadcastLobby(room);
+  });
+
+  // Powers mode is a room option the host can switch on in the lobby (Quick Match and Ranked are always classic).
+  socket.on("setPowers", on => {
+    const room = rooms.get(socket.data.room);
+    if (!room || room.host !== socket.id || room.started || room.quick) return;
+    room.powers = !!on;
     broadcastLobby(room);
   });
 

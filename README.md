@@ -18,6 +18,17 @@ Installed, it opens full screen like a normal app, and CPU fights work offline.
 
 If you open `public/index.html` straight from your files instead, CPU modes work offline. For online play a server address box appears; paste the hosted server URL there.
 
+## Powers mode
+An option for CPU fights (CLASSIC / ⚡ POWERS MODE on the menu) and private rooms (the host picks it in the lobby). Quick Match and Ranked stay classic.
+A purple power meter fills over time, when you land hits and when you get hit. When it glows, press `O` (or ⚡ POWER) to use your chosen power:
+
+| Power | Meter | Counter it by |
+|---|---|---|
+| 🔥 Fireball | 30% | ducking, dodging or blocking. Parry it to send it back |
+| 🌋 Shockwave | 45% | dodging or parrying (it goes under guard and knocks down) |
+| ⚡ Lightning | 55% | stepping away or dodging (it can't be blocked or parried) |
+| 🌀 Teleport Strike | 50% | parrying or dodging (it hits from behind, so guard won't work) |
+
 ## Ranked
 Ranks go Bronze → Silver → Gold → Platinum → Diamond → Champion → Grand Champion (each I–III) → **Supersonic Legend**, based on a hidden MMR that starts at 0.
 - **Find Ranked Match** pairs you with a real player near your MMR.
@@ -37,10 +48,11 @@ Ranks go Bronze → Silver → Gold → Platinum → Diamond → Champion → Gr
 - **Guard** (hold): blocks, but blocked hits drain stamina. Empty stamina = guard break.
 - **Parry** (tap guard as a hit lands): attacker is staggered. Spamming locks you out briefly.
 - **Dodge**: invincible dash (back, or through the rival with a direction held). Dodging an attack arms a ×1.6 PUNISH.
+- **Duck** (hold `S`/`↓`): crouch under high attacks (jab, heavy, roundhouse, fireball) and punish ×1.6. Kicks, sweeps and uppercuts still hit, and an uppercut on a ducking rival is a counter hit.
 - **Counter hit**: hit someone during their wind-up or recovery for ×1.3.
 - Stamina gates everything; combos scale down damage.
 
-Keys: `A`/`D` move · `J` jab · `K` heavy · `U` uppercut · `I` kick · `L`/`Shift` guard · `Space` dodge. Touch controls appear on phones/tablets.
+Keys: `A`/`D` move · `S` duck · `J` jab · `K` heavy · `U` uppercut · `I` kick · `L`/`Shift` guard · `Space` dodge · `O` power (Powers mode). Touch controls appear on phones/tablets.
 
 ## Leaderboard
 - Pick a fighter name on the main menu. It's remembered on that device, along with a private player ID.
