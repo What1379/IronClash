@@ -139,6 +139,22 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
 #toast{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:10px;background:#111a33f5;border:1px solid var(--teal);border-radius:14px;padding:10px 12px 10px 16px;box-shadow:0 20px 60px #000c;max-width:calc(100vw - 32px);font-weight:700;font-size:14px}
 #toast span{flex:1;min-width:0}
 ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
+.rk{display:flex;align-items:center;gap:12px;text-align:left}
+.rk svg{flex:none;filter:drop-shadow(0 4px 10px #0009)}
+.rkTxt{flex:1;min-width:0}
+.rkTxt b{display:block;font-style:italic;font-weight:900;letter-spacing:.08em;font-size:15px}
+.rkTxt span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.rkBar{height:6px;background:#0b1020;border:1px solid #ffffff14;border-radius:4px;overflow:hidden;margin-top:6px}
+.rkBar>div{height:100%;border-radius:4px}
+.rk.big b{font-size:24px}.rk.big span{font-size:13px}
+#myRank{margin-top:10px}
+.btn.rankedBtn{width:100%;padding:15px;font-size:16px;font-weight:900;border:0;color:#2a1600;background:linear-gradient(90deg,#ffb52e,#ffe08a)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;margin-top:14px;text-align:center}
+.ladder div{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--mute);line-height:1.3}
+.ladder div.cur{color:#fff}
+.ladder svg{display:block;margin:0 auto 3px}
+.board td.rk2{white-space:nowrap}.board td.rk2 svg{vertical-align:middle;margin-right:6px}
+#resRank{display:flex;justify-content:center;margin:2px 0 10px}#resRank:empty{display:none}
 .result{text-align:center}
 .result .logo{font-size:clamp(50px,13vw,92px)}
 .score{font-size:30px;font-weight:900;letter-spacing:.2em;margin:10px 0 18px}
@@ -176,9 +192,12 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 
   <div class="sec">YOUR FIGHTER NAME</div>
   <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
-  <div class="stat" id="myStat"></div>
+  <div id="myRank"></div>
 
-  <div class="sec">PLAY ONLINE</div>
+  <div class="sec">RANKED</div>
+  <button class="btn rankedBtn" id="openRanked">🏅 RANKED</button>
+
+  <div class="sec">CASUAL ONLINE</div>
   <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
   <div class="seg" id="fmtSeg"><button class="btn sel" data-f="1v1">1 VS 1</button><button class="btn" data-f="2v2">2 VS 2</button></div>
   <button class="btn blue" id="quick" style="width:100%;padding:15px;font-size:16px;font-weight:900;margin-top:8px">⚡ QUICK MATCH</button>
@@ -234,11 +253,23 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <button class="btn" id="cancelLobby" style="width:100%;margin-top:8px">LEAVE ROOM</button>
  </div>
 
+ <div class="card" id="scrRanked" hidden>
+  <h1 class="logo" style="font-size:clamp(36px,9vw,56px)">RAN<span>KED</span></h1>
+  <div class="tagline" style="margin-bottom:16px">1 VS 1 · CLIMB THE LADDER</div>
+  <div id="rankBig"></div>
+  <button class="btn rankedBtn" id="rankedFind" style="margin-top:16px">FIND RANKED MATCH</button>
+  <button class="btn go" id="rankedBotBtn" style="margin-top:8px">RANKED VS BOT</button>
+  <div class="note" id="rankedNote">Bots match your rank: low ranks face clumsy bots, high ranks face brutal ones. Every ranked game counts, and leaving one early is a loss.</div>
+  <div class="ladder" id="ladder"></div>
+  <button class="btn" id="closeRanked" style="width:100%;margin-top:16px">BACK</button>
+ </div>
+
  <div class="card" id="scrQueue" hidden style="text-align:center">
   <div class="sec" style="margin-top:0" id="queueTitle">FINDING A MATCH</div>
   <div class="wait" style="margin:22px 0"><i></i><span>Searching…</span></div>
   <div class="note" id="queueNote"></div>
-  <button class="btn" id="cancelQueue" style="width:100%;margin-top:14px">CANCEL</button>
+  <button class="btn go" id="queueBot" style="margin-top:14px" hidden>PLAY A RANKED BOT INSTEAD</button>
+  <button class="btn" id="cancelQueue" style="width:100%;margin-top:8px">CANCEL</button>
  </div>
 
  <div class="card" id="scrFriends" hidden>
@@ -270,6 +301,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div class="card result" id="scrResult" hidden>
   <h1 class="logo" id="resTitle">VICTORY</h1>
   <div class="score" id="resScore">2 — 0</div>
+  <div id="resRank"></div>
   <div class="note" id="resNote" style="margin:-6px 0 14px"></div>
   <button class="btn go" id="rematch">REMATCH</button>
   <button class="btn" id="resBoard" style="width:100%;margin-top:8px">🏆 LEADERBOARD</button>
@@ -520,7 +552,7 @@ function checkHits(){
 }
 
 // ---------------------------------------------------------------- AI
-function makeAI(lv){return{L:AI_LV[lv],seen:0,react:-1,guardT:0,dir:0,dirT:0,thinkT:0,vulnSeen:false,punishT:-1,chainFor:0,chainGo:false,chainT:0}}
+function makeAI(lv){return{L:typeof lv==='object'?lv:AI_LV[lv],seen:0,react:-1,guardT:0,dir:0,dirT:0,thinkT:0,vulnSeen:false,punishT:-1,chainFor:0,chainGo:false,chainT:0}}
 function aiThink(ai,f,o,dt){
  const L=ai.L,inp={left:false,right:false,guard:false,jabP:false,heavyP:false,upperP:false,kickP:false,dodgeP:false,guardP:false};
  const dist=Math.abs(o.x-f.x),tw=o.x>f.x?1:-1,oph=phase(o),freeS=f.state==='idle'||f.state==='walk'||f.state==='block';
@@ -1099,7 +1131,7 @@ function startRound(){
   buildHUD();
   const fin=match.wins[0]===WINS-1&&match.wins[1]===WINS-1;
   $('roundLabel').textContent=fin?'FINAL ROUND':'ROUND '+match.round;
-  banner(fin?'FINAL ROUND':'ROUND '+match.round,fmt==='2v2'&&match.round===1?'2 VS 2':'',1.2);sfx('bell');
+  banner(fin?'FINAL ROUND':'ROUND '+match.round,match.round===1?(rankedGame?'RANKED':fmt==='2v2'?'2 VS 2':''):'',1.2);sfx('bell');
  }
 }
 // A side wins the round when every rival is knocked out, or with more total health at the buzzer.
@@ -1132,6 +1164,8 @@ function finishMatch(w){
  match.phase='over';match.phaseT=0;
  if(mode==='demo'){startMatch();return}
  if(mode==='online'){send({type:'over',w,wins:match.wins});reportResult(w)}
+ if(rankedGame&&rankedGame.type==='bot'&&!rankedGame.done&&connected())net.sock.emit('rankedBotResult',{token:rankedGame.token,result:w<0?'draw':w===me.side?'win':'loss'});
+ if(rankedGame)rankedGame.done=true;
  showResult(w);
 }
 function showResult(w){
@@ -1140,12 +1174,14 @@ function showResult(w){
  $('resTitle').innerHTML=w<0?'DRAW':won?'<span>VICTORY</span>':'DEFEAT';
  $('resScore').textContent=`${match.wins[me.side]} — ${match.wins[1-me.side]}`;
  let msg;
- if(mode==='online')msg=net.isHost?'Press rematch to play again with the same players.':'Waiting for the host to start a rematch…';
+ if(rankedGame)msg='Updating your rank…';
+ else if(mode==='online')msg=net.isHost?'Press rematch to play again with the same players.':'Waiting for the host to start a rematch…';
  else msg=won?'Clean work. Try a higher difficulty?':'Watch for the glowing wind-ups, then parry them.';
- $('resNote').textContent=msg;
- const canRematch=mode!=='online'||net.isHost;
- $('rematch').disabled=!canRematch;$('rematch').textContent=canRematch?'REMATCH':'WAITING FOR HOST…';
- if(mode==='online')showRated();
+ $('resNote').textContent=msg;$('resRank').innerHTML='';
+ const canRematch=!!rankedGame||mode!=='online'||net.isHost;
+ $('rematch').disabled=!canRematch;
+ $('rematch').textContent=rankedGame?(rankedGame.type==='bot'?'NEXT RANKED BOT':'FIND ANOTHER RANKED MATCH'):canRematch?'REMATCH':'WAITING FOR HOST…';
+ if(rankedGame)showRated();
 }
 function sim(dt){
  match.phaseT+=dt;
@@ -1227,11 +1263,13 @@ function onMsg(m){
    fxRes(A,D,m.res);
    break}
   case 'roundEnd':applyRoundEnd(m.w,m.wins,m.how);break;
-  case 'over':match.phase='over';match.wins=m.wins;reportResult(m.w);showResult(m.w);break;
+  case 'over':match.phase='over';match.wins=m.wins;reportResult(m.w);if(rankedGame)rankedGame.done=true;showResult(m.w);break;
  }
 }
 function onStart(d){
  mode='online';fmt=d.fmt;net.code=d.code;net.you=d.you;net.host=d.host;net.isHost=d.you===d.host;net.quick=!!d.quick;net.lobby=null;
+ net.ranked=!!d.ranked;rankedGame=d.ranked?{type:'online',done:false}:null;net.rated=null;
+ if(d.ranked)d.slots.forEach(s=>{if(s.slot!==d.you&&s.mmr!=null)s.name+=' · '+rankOf(s.mmr).name});
  // The host's game runs the CPU fighters; everyone else sees them as remote players.
  roster=d.slots.map(s=>({slot:s.slot,name:s.slot===d.you?myName():s.name,human:!s.bot,owner:s.slot===d.you||(s.bot&&net.isHost)?'local':'remote',ai:s.bot&&net.isHost?1:null}));
  showScreen(null);$('hud').hidden=false;hideToast();
@@ -1241,7 +1279,7 @@ function onStart(d){
 // In 2v2 a CPU takes over for anyone who leaves; in 1v1 the match ends.
 function onPlayerLeft(d){
  if(mode!=='online')return;
- if(fmt==='1v1'){leaveRoom();showMenu();note(`${d.name} left the match.`,true);return}
+ if(fmt==='1v1'){const forfeit=rankedGame&&!rankedGame.done;leaveRoom();showMenu();note(forfeit?`${d.name} left, so you win by forfeit.`:`${d.name} left the match.`,!forfeit);return}
  const r=roster.find(r=>r.slot===d.slot);if(!r)return;
  r.human=false;r.name=d.name+' (CPU)';
  if(net.isHost){r.owner='local';r.ai=1}
@@ -1284,7 +1322,7 @@ async function connect(){
  s.on('roomExpired',()=>{if(!$('scrLobby').hidden){net.lobby=null;showScreen('scrMain');note('Your room expired. Create a new one.',true)}});
  s.on('friends',list=>{net.friends=list;renderFriends()});
  s.on('invited',showInvite);
- s.on('rated',r=>{net.rated=r;showStat(r);if(mode==='online'&&!$('scrResult').hidden)showRated()});
+ s.on('rated',r=>{net.rated=r;showStat(r);if(!$('scrResult').hidden)showRated()});
  s.on('disconnect',()=>{
   net.friends.forEach(f=>{f.online=false;f.status='offline'});renderFriends();
   if(mode==='online'||!$('scrLobby').hidden||!$('scrQueue').hidden){net.lobby=null;showMenu();note('Lost connection to the server.',true)}
@@ -1377,13 +1415,14 @@ async function quickMatch(){
  try{
   await connect();
   await emitAck('quick',onlineFmt);
-  note('');showScreen('scrQueue');
+  note('');showScreen('scrQueue');$('queueBot').hidden=true;
   $('queueTitle').textContent='FINDING A '+onlineFmt.toUpperCase().replace('V',' VS ')+' MATCH';
   $('queueNote').textContent='Looking for players…';
  }catch(err){note(err.message,true)}
 }
 function onQueue(d){
  if($('scrQueue').hidden)return;
+ if(d.fmt==='ranked'){$('queueNote').textContent=`Searching for ${d.waited}s… The allowed rank gap widens the longer you wait.`;return}
  let msg=`${d.n} of ${d.need} players found.`;
  if(d.fmt==='2v2'&&d.n>=2&&d.fillIn!=null)msg+=` Starting with CPU teammates in ${d.fillIn}s if nobody else joins.`;
  else if(d.n<2)msg+=' Waiting for someone else to search. Invite a friend to play too!';
@@ -1405,16 +1444,17 @@ const pid=(()=>{
 const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
 function myName(){return cleanName($('nameInput').value)||'Fighter'}
 function hello(){if(connected())net.sock.emit('hello',{id:pid,name:myName()},r=>{if(r){showStat(r);net.myCode=r.code||'';$('myCode').textContent=net.myCode||'——————'}})}
-function reportResult(w){if(connected()&&fmt==='1v1')net.sock.emit('matchResult',{n:net.matchNo,w})}
-function showStat(r){
- $('myStat').innerHTML='';
- if(!r||!(r.wins+r.losses))return;
- const b=document.createElement('b');b.textContent=r.rating;
- $('myStat').append('Rating ',b,` · ${r.wins}W ${r.losses}L`+(r.rank?` · #${r.rank} on the leaderboard`:''));
-}
+function reportResult(w){if(connected()&&net.ranked)net.sock.emit('matchResult',{n:net.matchNo,w})}
+function showStat(r){if(r&&r.mmr!=null)myRank={mmr:r.mmr,rw:r.rw,rl:r.rl,peak:r.peak,rank:r.rank};renderRank()}
 function showRated(){
- const r=net.rated;if(!r)return;
- $('resNote').textContent=`Rating ${r.rating} (${r.delta>=0?'+':''}${r.delta})`+(r.rank?` · #${r.rank} on the leaderboard`:'');
+ const r=net.rated;if(!r||!rankedGame||r.prev==null)return;
+ const now=rankOf(r.mmr),before=rankOf(r.prev);
+ $('resRank').innerHTML=rankRow(r,false);
+ let msg=`${r.delta>=0?'+':''}${r.delta} MMR`;
+ if(now.i>before.i)msg=`PROMOTED TO ${now.name.toUpperCase()}! `+msg;
+ else if(now.i<before.i)msg=`Demoted to ${now.name}. `+msg;
+ $('resNote').textContent=msg;
+ if(now.i>before.i){sfx('bell');excite=1}
 }
 let boardFrom='scrMain';
 async function openBoard(from){
@@ -1427,23 +1467,88 @@ async function openBoard(from){
   const res=await fetch(url+'/api/leaderboard?me='+encodeURIComponent(pid));
   if(!res.ok)throw new Error();
   const data=await res.json();
-  if(!data.top.length){nt.textContent='No ranked matches yet. Win an online 1v1 to claim #1!';return}
+  if(!data.top.length){nt.textContent='No ranked games yet. Play ranked to claim #1!';return}
   const table=document.createElement('table');
-  table.innerHTML='<thead><tr><th>#</th><th>FIGHTER</th><th class="num">RATING</th><th class="num">W–L</th></tr></thead>';
+  table.innerHTML='<thead><tr><th>#</th><th>FIGHTER</th><th>RANK</th><th class="num">MMR</th><th class="num">W–L</th></tr></thead>';
   const tb=document.createElement('tbody');
   const row=(p,gap)=>{
-   if(gap){const g=tb.insertRow();g.className='gap';const c=g.insertCell();c.colSpan=4;c.textContent='⋯'}
+   if(gap){const g=tb.insertRow();g.className='gap';const c=g.insertCell();c.colSpan=5;c.textContent='⋯'}
    const tr=tb.insertRow();tr.className=(p.rank<=3?'top'+p.rank:'')+(p.you?' you':'');
-   const cells=[[p.rank,'rank'],[p.name+(p.you?' (you)':''),'name'],[p.rating,'num'],[`${p.wins}–${p.losses}`,'num']];
-   for(const [t,c] of cells){const td=tr.insertCell();td.className=c;td.textContent=t}
+   const add=(t,c)=>{const td=tr.insertCell();td.className=c;td.textContent=t;return td};
+   add(p.rank,'rank');add(p.name+(p.you?' (you)':''),'name');
+   const rk=rankOf(p.mmr),td=add('','rk2');td.innerHTML=badgeSVG(p.mmr,22);td.append(rk.name);td.style.color=rk.color;
+   add(p.mmr,'num');add(`${p.wins}–${p.losses}`,'num');
   };
   data.top.forEach(p=>row(p));
   if(data.mine)row(data.mine,true);
   table.append(tb);body.append(table);
-  const meRow=data.top.find(p=>p.you)||data.mine;
-  if(meRow)showStat(meRow);
-  nt.textContent=`${data.total} ranked fighter${data.total===1?'':'s'}. Only online 1v1 matches count.`;
+  nt.textContent=`${data.total} ranked fighter${data.total===1?'':'s'}. Only ranked games count.`;
  }catch(err){nt.textContent="Couldn't load the leaderboard. Check your connection.";nt.classList.add('err')}
+}
+
+// ---------------------------------------------------------------- ranks
+// Divisions by MMR. Everyone starts at 0 (Bronze I); the gaps widen toward the top to make it a real climb.
+const TIERS=[['Bronze','#d08a50','#5a2f12'],['Silver','#d3dae3','#55606e'],['Gold','#ffcf3f','#7a5200'],['Platinum','#6fe3dc','#0f5f63'],['Diamond','#5fb4ff','#123f8a'],['Champion','#bf7bff','#3f1580'],['Grand Champion','#ff4766','#6e0b22'],['Supersonic Legend','#ffffff','#5b2a8f']];
+const DIVS=[0,50,100, 150,210,270, 330,400,470, 540,620,700, 780,870,960, 1050,1150,1250, 1350,1470,1590, 1720];
+let myRank=null,rankedGame=null,badgeSeq=0;
+function rankOf(mmr){
+ mmr=Math.max(0,mmr|0);let i=0;
+ while(i+1<DIVS.length&&mmr>=DIVS[i+1])i++;
+ const tier=Math.min(7,Math.floor(i/3)),div=tier===7?-1:i%3;
+ return{i,tier,div,name:TIERS[tier][0]+(div<0?'':' '+['I','II','III'][div]),color:TIERS[tier][1],dark:TIERS[tier][2],floor:DIVS[i],next:i+1<DIVS.length?DIVS[i+1]:null};
+}
+function starPts(cx,cy,R){let p='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?R*.45:R;p+=(cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1)+' '}return p}
+// Shield emblem: a gem for Bronze–Diamond, a star for Champion and up, chevrons for the division.
+function badgeSVG(mmr,size){
+ const r=rankOf(mmr),id='bdg'+(++badgeSeq),ssl=r.tier===7;
+ const grad=ssl
+  ?`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cf7ff"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#d48bff"/></linearGradient>`
+  :`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".32" stop-color="${r.color}"/><stop offset="1" stop-color="${r.dark}"/></linearGradient>`;
+ let inner=r.tier>=5
+  ?`<polygon points="${starPts(32,29,r.tier>=6?14:12)}" fill="${ssl?'#5b2a8f':'#ffffff'}" stroke="#0007" stroke-width="1.2"/>`
+  :`<path d="M32 16 L43 29 L32 42 L21 29 Z" fill="#ffffffd9" stroke="${r.dark}" stroke-width="1.6"/>`;
+ for(let k=0;k<=r.div;k++){const y=47+k*6;inner+=`<path d="M23 ${y} L32 ${y+5} L41 ${y}" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`}
+ if(r.tier>=6)inner+=`<path d="M5 22 L-3 16 L0 30 Z M59 22 L67 16 L64 30 Z" fill="${ssl?'#d48bff':r.color}"/>`;
+ return `<svg viewBox="-4 0 72 72" width="${size}" height="${size}" aria-hidden="true"><defs>${grad}</defs><path d="M32 3 L59 14 V37 C59 53 46 64 32 69 C18 64 5 53 5 37 V14 Z" fill="url(#${id})" stroke="#000a" stroke-width="2"/>${inner}</svg>`;
+}
+function rankRow(st,big){
+ const r=rankOf(st.mmr),prog=r.next==null?1:(st.mmr-r.floor)/(r.next-r.floor);
+ const next=r.next==null?'Top rank: Supersonic Legend':`${r.next-st.mmr} MMR to ${rankOf(r.next).name}`;
+ return `<div class="rk${big?' big':''}">${badgeSVG(st.mmr,big?84:44)}<div class="rkTxt"><b style="color:${r.color}">${r.name.toUpperCase()}</b><span>${st.mmr} MMR`+(st.rw!=null?` · ${st.rw}W ${st.rl}L`:'')+(st.rank?` · #${st.rank} on the leaderboard`:'')+`</span><div class="rkBar"><div style="width:${(prog*100).toFixed(0)}%;background:${r.color}"></div></div><span>${next}</span></div></div>`;
+}
+function renderRank(){
+ $('myRank').innerHTML=myRank?rankRow(myRank,false):'';
+ $('rankBig').innerHTML=myRank?rankRow(myRank,true):'<div class="note">Connecting to load your rank…</div>';
+ const cur=myRank?rankOf(myRank.mmr).tier:-1;
+ $('ladder').innerHTML=TIERS.map((t,i)=>`<div class="${i===cur?'cur':''}">${badgeSVG(DIVS[i*3],34)}${t[0].toUpperCase()}<br>${DIVS[i*3]}+</div>`).join('');
+}
+// Ranked bots scale smoothly with rating: Bronze bots react slowly and rarely defend; Supersonic Legend bots are near-perfect.
+const AI_LO={react:.62,parry:0,dodge:.04,block:.22,punish:.12,aggro:.28,chain:.08,think:.75,chainDelay:.2};
+const AI_HI={react:.1,parry:.62,dodge:.3,block:.3,punish:1,aggro:.68,chain:1,think:.13,chainDelay:0};
+function aiForRating(r){const t=Math.pow(clamp(r/1800,0,1),.85),o={name:rankOf(r).name};for(const k in AI_LO)o[k]=lerp(AI_LO[k],AI_HI[k],t);return o}
+async function openRanked(){
+ showScreen('scrRanked');renderRank();$('rankedNote').classList.remove('err');
+ try{await connect()}catch(err){$('rankedNote').textContent='Ranked needs a connection to the game server so your rank can be saved.';$('rankedNote').classList.add('err')}
+}
+async function rankedBot(){
+ try{
+  await connect();
+  const r=await emitAck('rankedBot');
+  if(!r||r.error)throw new Error((r&&r.error)||"Couldn't start a ranked game.");
+  mode='cpu';fmt='1v1';net.rated=null;net.ranked=false;
+  rankedGame={type:'bot',token:r.token,done:false};
+  roster=[{slot:0,name:myName(),owner:'local',human:true},{slot:1,name:'CPU · '+rankOf(r.botRating).name,owner:'local',ai:aiForRating(r.botRating)}];
+  startMatch();
+ }catch(err){showScreen('scrRanked');$('rankedNote').textContent=err.message;$('rankedNote').classList.add('err')}
+}
+async function rankedSearch(){
+ try{
+  await connect();
+  const r=await emitAck('ranked');
+  if(r&&r.error)throw new Error(r.error);
+  showScreen('scrQueue');$('queueBot').hidden=false;
+  $('queueTitle').textContent='FINDING A RANKED MATCH';$('queueNote').textContent='Looking for a rival near your rank…';
+ }catch(err){showScreen('scrRanked');$('rankedNote').textContent=err.message;$('rankedNote').classList.add('err')}
 }
 
 // ---------------------------------------------------------------- friends
@@ -1512,7 +1617,7 @@ async function install(){
 
 // ---------------------------------------------------------------- menus
 function showScreen(id){
- for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall'])$(s).hidden=s!==id;
+ for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked'])$(s).hidden=s!==id;
  $('overlay').hidden=!id;
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
@@ -1521,10 +1626,22 @@ function startDemo(){
  roster=[{slot:0,name:'Blue',owner:'local',ai:2},{slot:1,name:'Red',owner:'local',ai:1}];
  startMatch();
 }
-function showMenu(){$('hud').hidden=true;showScreen('scrMain');startDemo()}
-function quit(){if(mode==='online')leaveRoom();showMenu();note('')}
+function showMenu(){$('hud').hidden=true;showScreen('scrMain');rankedGame=null;net.ranked=false;startDemo()}
+// Leaving a ranked game early is a loss, so the first press only asks.
+let quitArmed=0;
+function quit(){
+ const rankedLive=!!(rankedGame&&!rankedGame.done&&!$('hud').hidden);
+ if(rankedLive&&Date.now()-quitArmed>2500){
+  quitArmed=Date.now();$('quit').textContent='LEAVE = LOSS?';
+  setTimeout(()=>{$('quit').textContent='QUIT'},2500);return;
+ }
+ $('quit').textContent='QUIT';
+ if(rankedLive&&rankedGame.type==='bot'&&connected())net.sock.emit('rankedBotQuit');
+ if(mode==='online')leaveRoom();
+ showMenu();note(rankedLive?'You left a ranked game, so it counted as a loss.':'',rankedLive);
+}
 function startCpu(format){
- mode='cpu';fmt=format;
+ mode='cpu';fmt=format;rankedGame=null;net.ranked=false;
  const lvl=difficulty,name=AI_LV[lvl].name;
  roster=format==='1v1'
   ?[{slot:0,name:myName(),owner:'local',human:true},{slot:1,name:'CPU · '+name,owner:'local',ai:lvl}]
@@ -1552,7 +1669,7 @@ segment('lobbyFmt','f',v=>{net.sock.emit('setFmt',v)});
 $('playCpu').onclick=()=>startCpu('1v1');
 $('playCpu2').onclick=()=>startCpu('2v2');
 $('quick').onclick=quickMatch;
-$('cancelQueue').onclick=()=>{if(connected())net.sock.emit('quickCancel');showScreen('scrMain')};
+$('cancelQueue').onclick=()=>{if(connected())net.sock.emit('quickCancel');showScreen($('queueBot').hidden?'scrMain':'scrRanked')};
 $('create').onclick=createRoom;
 $('join').onclick=()=>joinRoom($('codeInput').value);
 $('codeInput').addEventListener('input',ev=>{ev.target.value=ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
@@ -1577,7 +1694,15 @@ $('toastClose').onclick=hideToast;
 $('installBtn').onclick=install;
 $('closeInstall').onclick=()=>showScreen('scrMain');
 $('nameInput').addEventListener('change',()=>{const v=cleanName($('nameInput').value);$('nameInput').value=v;store('ic_name',v);hello()});
-$('rematch').onclick=()=>{if(mode!=='online'||net.isHost)startMatch()};
+$('rematch').onclick=()=>{
+ if(rankedGame){if(rankedGame.type==='bot')rankedBot();else{leaveRoom();rankedSearch()}return}
+ if(mode!=='online'||net.isHost)startMatch();
+};
+$('openRanked').onclick=openRanked;
+$('closeRanked').onclick=()=>showScreen('scrMain');
+$('rankedFind').onclick=rankedSearch;
+$('rankedBotBtn').onclick=rankedBot;
+$('queueBot').onclick=()=>{if(connected())net.sock.emit('quickCancel');rankedBot()};
 
 // ---------------------------------------------------------------- boot
 if(!/^https?:$/.test(location.protocol)){

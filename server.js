@@ -16,11 +16,12 @@ app.get("/health", (_req, res) => res.json({ ok: true, rooms: rooms.size, player
 
 // ---------------------------------------------------------------- player storage
 // Players are kept in memory and saved to Postgres when DATABASE_URL is set, otherwise to a JSON file.
-// pid -> { name, rating, wins, losses, code, friends: [pid], updated }
+// pid -> { name, mmr, rw, rl, peak, code, friends: [pid], updated }  (rw/rl = ranked wins/losses)
 const players = new Map();
 const codes = new Map(); // friend code -> pid
 const DATA_FILE = path.join(process.env.DATA_DIR || __dirname, "leaderboard.json");
-const START_RATING = 1000, K = 32;
+// Ranked MMR: everyone starts at 0 (Bronze I). Divisions are defined on the client; the server only tracks MMR.
+const K_RANKED = 24, MIN_BOT_WIN_MS = 15000;
 let db = null, saveTimer = null;
 
 async function initStore() {
@@ -41,10 +42,11 @@ async function initStore() {
     }
     console.log(`Players: file ${DATA_FILE} (${players.size})`);
   }
-  // Records saved before friends existed need a friend code and list.
+  // Records saved before friends/ranked existed need a friend code, list and ranked fields.
   const upgraded = [];
   for (const [id, p] of players) {
     if (!Array.isArray(p.friends)) p.friends = [];
+    if (typeof p.mmr !== "number") { Object.assign(p, { mmr: 0, rw: 0, rl: 0, peak: 0 }); upgraded.push(id); }
     if (!p.code || codes.has(p.code)) { p.code = newFriendCode(); upgraded.push(id); }
     codes.set(p.code, id);
   }
@@ -85,7 +87,7 @@ function cleanName(raw) {
 function getOrCreate(pid, name) {
   let p = players.get(pid);
   if (!p) {
-    p = { name, rating: START_RATING, wins: 0, losses: 0, code: newFriendCode(), friends: [], updated: Date.now() };
+    p = { name, mmr: 0, rw: 0, rl: 0, peak: 0, code: newFriendCode(), friends: [], updated: Date.now() };
     players.set(pid, p);
     codes.set(p.code, pid);
     persist([pid]);
@@ -93,35 +95,64 @@ function getOrCreate(pid, name) {
   return p;
 }
 
-// ---------------------------------------------------------------- leaderboard
+// ---------------------------------------------------------------- ranked & leaderboard
 function ranked() {
   return [...players.entries()]
-    .filter(([, p]) => p.wins + p.losses > 0)
-    .sort((a, b) => b[1].rating - a[1].rating || b[1].wins - a[1].wins);
+    .filter(([, p]) => p.rw + p.rl > 0)
+    .sort((a, b) => b[1].mmr - a[1].mmr || b[1].rw - a[1].rw);
 }
 function statsFor(pid) {
   const p = players.get(pid);
-  if (!p) return { rating: START_RATING, wins: 0, losses: 0, rank: null };
+  if (!p) return { mmr: 0, rw: 0, rl: 0, peak: 0, rank: null };
   const rank = ranked().findIndex(([id]) => id === pid) + 1;
-  return { rating: p.rating, wins: p.wins, losses: p.losses, rank: rank || null };
+  return { mmr: p.mmr, rw: p.rw, rl: p.rl, peak: p.peak, rank: rank || null };
 }
-// Elo: beating a higher-rated rival earns more points than beating a lower-rated one.
-function recordMatch(winPid, losePid) {
+// Elo: beating someone rated above you earns more than beating someone below you.
+function eloDelta(mine, theirs, score) {
+  const expected = 1 / (1 + Math.pow(10, (theirs - mine) / 400));
+  let d = Math.round(K_RANKED * (score - expected));
+  if (d === 0 && score !== 0.5) d = score > expected ? 1 : -1;
+  return d;
+}
+function applyRanked(pid, delta, score) {
+  const p = players.get(pid);
+  const prev = p.mmr;
+  p.mmr = Math.max(0, p.mmr + delta);
+  if (score === 1) p.rw++;
+  else if (score === 0) p.rl++;
+  p.peak = Math.max(p.peak || 0, p.mmr);
+  p.updated = Date.now();
+  persist([pid]);
+  return { prev, delta: p.mmr - prev };
+}
+function emitRated(pid, change) {
+  const set = online.get(pid);
+  if (set && change) for (const s of set) s.emit("rated", { ...statsFor(pid), ...change });
+}
+function rateHumans(winPid, losePid) {
   const w = players.get(winPid), l = players.get(losePid);
-  if (!w || !l) return 0;
-  const expected = 1 / (1 + Math.pow(10, (l.rating - w.rating) / 400));
-  const delta = Math.max(1, Math.round(K * (1 - expected)));
-  w.rating += delta; l.rating -= delta;
-  w.wins++; l.losses++;
-  w.updated = l.updated = Date.now();
-  persist([winPid, losePid]);
-  return delta;
+  if (!w || !l) return;
+  const dw = eloDelta(w.mmr, l.mmr, 1), dl = eloDelta(l.mmr, w.mmr, 0);
+  emitRated(winPid, applyRanked(winPid, dw, 1));
+  emitRated(losePid, applyRanked(losePid, dl, 0));
 }
+
+// Ranked bot games: the server picks the bot's rating near yours and hands out a one-time token.
+// An unfinished token (quit, closed app, starting another) counts as a loss.
+const pendingBot = new Map(); // pid -> { token, bot, t }
+function settleBot(pid, result) {
+  const g = pendingBot.get(pid);
+  if (!g || !players.has(pid)) return null;
+  pendingBot.delete(pid);
+  const score = result === "win" ? 1 : result === "loss" ? 0 : 0.5;
+  return applyRanked(pid, score === 0.5 ? 0 : eloDelta(players.get(pid).mmr, g.bot, score), score);
+}
+
 app.get("/api/leaderboard", (req, res) => {
   res.set("Access-Control-Allow-Origin", "*");
   const list = ranked();
   const me = String(req.query.me || "");
-  const row = ([id, p], i) => ({ rank: i + 1, name: p.name, rating: p.rating, wins: p.wins, losses: p.losses, you: id === me });
+  const row = ([id, p], i) => ({ rank: i + 1, name: p.name, mmr: p.mmr, wins: p.rw, losses: p.rl, you: id === me });
   const top = list.slice(0, 50).map(row);
   const myIndex = validPid(me) ? list.findIndex(([id]) => id === me) : -1;
   res.json({ top, mine: myIndex >= 50 ? row(list[myIndex], myIndex) : null, total: list.length });
@@ -205,12 +236,16 @@ function startRoom(room) {
   room.slots = bySlot;
   const slots = [];
   let bots = 0;
-  for (let i = 0; i < CAP[room.fmt]; i++) slots.push(bySlot[i] ? { slot: i, name: bySlot[i].name } : { slot: i, name: `CPU ${++bots}`, bot: true });
+  for (let i = 0; i < CAP[room.fmt]; i++) {
+    const p = bySlot[i];
+    if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true }); continue; }
+    slots.push(room.ranked ? { slot: i, name: p.name, mmr: (players.get(p.pid) || {}).mmr || 0 } : { slot: i, name: p.name });
+  }
   const hostSlot = room.players.get(room.host).slot;
   for (const p of room.players.values()) {
     const s = io.sockets.sockets.get(p.sid);
     if (!s) continue;
-    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, you: p.slot, host: hostSlot, slots });
+    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, you: p.slot, host: hostSlot, slots });
     setStatus(s, "playing");
   }
 }
@@ -223,6 +258,11 @@ function leaveRoom(socket) {
   if (!room) return;
   const me = room.players.get(socket.id);
   room.players.delete(socket.id);
+  if (room.ranked && room.started && !room.rankedDone && me) {
+    room.rankedDone = true;
+    const other = [...room.players.values()][0];
+    if (other && me.pid && other.pid && me.pid !== other.pid) rateHumans(other.pid, me.pid);
+  }
   if (room.host === socket.id || room.players.size === 0) {
     // Without the host nobody runs the round timer or CPU fighters, so the room closes.
     rooms.delete(code);
@@ -242,7 +282,7 @@ function leaveRoom(socket) {
 }
 
 // ---------------------------------------------------------------- quick match
-const queues = { "1v1": [], "2v2": [] };
+const queues = { "1v1": [], "2v2": [], ranked: [] };
 const QUICK_FILL_MS = 15000; // a 2v2 search fills with CPUs after this long if at least 2 people are waiting
 function leaveQueue(socket) {
   for (const q of Object.values(queues)) {
@@ -250,8 +290,9 @@ function leaveQueue(socket) {
     if (i >= 0) q.splice(i, 1);
   }
 }
-function startQuick(fmt, entries) {
+function startQuick(fmt, entries, ranked) {
   const room = makeRoom(fmt, true);
+  room.ranked = !!ranked;
   const slots = [...Array(CAP[fmt]).keys()].sort(() => Math.random() - 0.5);
   entries.forEach((e, i) => {
     const s = io.sockets.sockets.get(e.sid);
@@ -268,7 +309,26 @@ function startQuick(fmt, entries) {
   }
   startRoom(room);
 }
+// Ranked pairs people whose MMR is close; the allowed gap grows the longer they wait.
+function tryRanked() {
+  const q = queues.ranked, now = Date.now();
+  for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
+  for (let i = 0; i < q.length; i++) {
+    for (let j = i + 1; j < q.length; j++) {
+      const a = q[i], b = q[j], waited = (now - Math.min(a.t, b.t)) / 1000;
+      if (a.pid === b.pid || Math.abs(a.mmr - b.mmr) > 100 + 15 * waited) continue;
+      q.splice(j, 1); q.splice(i, 1);
+      startQuick("1v1", [a, b], true);
+      return tryRanked();
+    }
+  }
+  for (const e of q) {
+    const s = io.sockets.sockets.get(e.sid);
+    if (s) s.emit("queue", { fmt: "ranked", n: q.length, waited: Math.round((now - e.t) / 1000) });
+  }
+}
 function tryMatch() {
+  tryRanked();
   for (const fmt of ["1v1", "2v2"]) {
     const q = queues[fmt];
     for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
@@ -422,27 +482,61 @@ io.on("connection", socket => {
   });
   socket.on("quickCancel", () => { leaveQueue(socket); setStatus(socket, "menu"); });
 
-  // Both players of a 1v1 report the winning side; it only counts for the leaderboard when the reports agree.
+  socket.on("ranked", cb => {
+    const pid = socket.data.pid, reply = typeof cb === "function" ? cb : () => {};
+    if (!pid) return reply({ error: "Still connecting. Try again in a moment." });
+    leaveRoom(socket);
+    leaveQueue(socket);
+    queues.ranked.push({ sid: socket.id, pid, mmr: players.get(pid).mmr, t: Date.now() });
+    setStatus(socket, "queue");
+    reply({ ok: true });
+    tryMatch();
+  });
+
+  socket.on("rankedBot", cb => {
+    if (typeof cb !== "function") return;
+    const pid = socket.data.pid;
+    if (!pid) return cb({ error: "Still connecting. Try again in a moment." });
+    if (pendingBot.has(pid)) emitRated(pid, settleBot(pid, "loss"));
+    leaveRoom(socket);
+    leaveQueue(socket);
+    const mmr = players.get(pid).mmr;
+    const bot = Math.max(0, Math.round(mmr - 20 + Math.random() * 60));
+    const token = randomCode(12);
+    pendingBot.set(pid, { token, bot, t: Date.now() });
+    setStatus(socket, "playing");
+    cb({ token, botRating: bot });
+  });
+  socket.on("rankedBotResult", info => {
+    const pid = socket.data.pid, g = pid && pendingBot.get(pid);
+    if (!g || !info || info.token !== g.token) return;
+    let result = ["win", "loss", "draw"].includes(info.result) ? info.result : "loss";
+    if (result === "win" && Date.now() - g.t < MIN_BOT_WIN_MS) result = "draw"; // impossibly fast: don't count it
+    emitRated(pid, settleBot(pid, result));
+    setStatus(socket, "menu");
+  });
+  socket.on("rankedBotQuit", () => {
+    const pid = socket.data.pid;
+    if (pid && pendingBot.has(pid)) emitRated(pid, settleBot(pid, "loss"));
+    setStatus(socket, "menu");
+  });
+
+  // Both players of a ranked match report the winning side; it only counts when the reports agree.
   socket.on("matchResult", info => {
     const room = rooms.get(socket.data.room);
-    if (!room || !room.started || room.fmt !== "1v1" || !info) return;
+    if (!room || !room.started || !room.ranked || room.rankedDone || !info) return;
     const n = Number(info.n), w = Number(info.w);
     if (!Number.isInteger(n) || n < 1 || n > 1000 || ![0, 1].includes(w)) return;
     const me = room.players.get(socket.id);
     if (!me) return;
     const r = room.results[n] || (room.results[n] = {});
-    if (r.done || r[me.slot] != null) return;
+    if (r[me.slot] != null) return;
     r[me.slot] = w;
     if (r[0] == null || r[1] == null) return;
-    r.done = true;
+    room.rankedDone = true;
     const a = room.slots[0], b = room.slots[1];
     if (r[0] !== r[1] || !a || !b || !a.pid || !b.pid || a.pid === b.pid) return;
-    const winner = room.slots[r[0]], loser = room.slots[1 - r[0]];
-    const delta = recordMatch(winner.pid, loser.pid);
-    for (const p of [winner, loser]) {
-      const s = io.sockets.sockets.get(p.sid);
-      if (s) s.emit("rated", { ...statsFor(p.pid), delta: p === winner ? delta : -delta });
-    }
+    rateHumans(room.slots[r[0]].pid, room.slots[1 - r[0]].pid);
   });
 
   // Game messages (round flow, hit results) and fighter snapshots are relayed to everyone else in the room.
@@ -462,6 +556,8 @@ io.on("connection", socket => {
     leaveQueue(socket);
     const pid = socket.data.pid, set = pid && online.get(pid);
     if (set) { set.delete(socket); if (!set.size) online.delete(pid); notifyFriendsOf(pid); }
+    // Closing the game mid ranked-bot match is a loss.
+    if (pid && !online.has(pid) && pendingBot.has(pid)) settleBot(pid, "loss");
   });
 });
 
