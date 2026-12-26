@@ -18,6 +18,17 @@ Installed, it opens full screen like a normal app, and CPU fights work offline.
 
 If you open `public/index.html` straight from your files instead, CPU modes work offline. For online play a server address box appears; paste the hosted server URL there.
 
+## Ranked
+Ranks go Bronze → Silver → Gold → Platinum → Diamond → Champion → Grand Champion (each I–III) → **Supersonic Legend**, based on a hidden MMR that starts at 0.
+- **Find Ranked Match** pairs you with a real player near your MMR.
+- **Ranked vs Bot** gives you a bot matched to your rank: clumsy at Bronze, near-perfect at the top. It counts too.
+- Leaving a ranked game early counts as a loss. Casual modes never change your rank.
+
+## Quests & shop
+- You always have 3 quests (win matches, land kicks, parry attacks…). Finish one, press **CLAIM** for coins, and a new quest replaces it. One free swap per day.
+- Spend coins in the **SHOP** on headbands, wristbands, shorts, round-win **celebrations** and match-win **explosions**. They're cosmetic only, and other players see them online.
+- Coins, items and quests are saved on each device.
+
 ## Fighting system
 - **Jab**: fast, short. Landing one opens a chain window: Jab → Jab → Heavy.
 - **Heavy**: slow, long reach, crushes guards. The glove glows orange during wind-up so it can be read.

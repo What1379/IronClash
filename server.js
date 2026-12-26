@@ -84,6 +84,13 @@ function cleanName(raw) {
   const name = String(raw || "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 16);
   return name || "Fighter";
 }
+// Cosmetics are chosen on the client; the server only passes item ids along so other players see them.
+const LOOK_KEYS = ["headband", "wristband", "shorts", "celebration", "explosion"];
+function cleanLook(raw) {
+  const out = {};
+  if (raw && typeof raw === "object") for (const k of LOOK_KEYS) if (typeof raw[k] === "string" && /^[a-z0-9_]{1,24}$/.test(raw[k])) out[k] = raw[k];
+  return out;
+}
 function getOrCreate(pid, name) {
   let p = players.get(pid);
   if (!p) {
@@ -239,7 +246,8 @@ function startRoom(room) {
   for (let i = 0; i < CAP[room.fmt]; i++) {
     const p = bySlot[i];
     if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true }); continue; }
-    slots.push(room.ranked ? { slot: i, name: p.name, mmr: (players.get(p.pid) || {}).mmr || 0 } : { slot: i, name: p.name });
+    const sock = io.sockets.sockets.get(p.sid), look = sock ? sock.data.look : {};
+    slots.push(room.ranked ? { slot: i, name: p.name, look, mmr: (players.get(p.pid) || {}).mmr || 0 } : { slot: i, name: p.name, look });
   }
   const hostSlot = room.players.get(room.host).slot;
   for (const p of room.players.values()) {
@@ -359,6 +367,7 @@ io.on("connection", socket => {
     }
     socket.data.pid = pid;
     socket.data.name = name;
+    socket.data.look = cleanLook(info && info.look);
     let stats = null;
     if (pid) {
       const p = getOrCreate(pid, name);
