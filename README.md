@@ -76,7 +76,7 @@ In each playlist:
 - **Uppercut**: fast, very short range, long stun; ×1.5 as a counter hit.
 - **Kick**: front kick with the longest reach that shoves the rival back. **Forward + Kick** = roundhouse (big damage, knockdown, telegraphed). **Back + Kick** = low sweep (goes under guard, knockdown; parry or dodge it).
 - **Guard** (hold): blocks, but blocked hits drain stamina. Empty stamina = guard break.
-- **Parry** (tap guard as a hit lands): attacker is staggered. Spamming locks you out briefly.
+- **Parry** (tap guard as a hit lands): the attacker is frozen solid for 1.5s. Spamming locks you out briefly.
 - **Dodge**: invincible dash (back, or through the rival with a direction held). Dodging an attack arms a ×1.6 PUNISH.
 - **Duck** (hold `S`/`↓`): crouch under high attacks (jab, heavy, roundhouse, fireball) and punish ×1.6. Kicks, sweeps and uppercuts still hit, and an uppercut on a ducking rival is a counter hit.
 - **Counter hit**: hit someone during their wind-up or recovery for ×1.3.
