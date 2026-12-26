@@ -1,0 +1,13 @@
+{
+  "name": "iron-clash-online",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Online 1v1 prototype for IRON CLASH",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
