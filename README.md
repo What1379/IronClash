@@ -13,13 +13,15 @@ If you open `public/index.html` straight from your files instead, single-player 
 ## Fighting system
 - **Jab**: fast, short. Landing one opens a chain window: Jab → Jab → Heavy.
 - **Heavy**: slow, long reach, crushes guards. The glove glows orange during wind-up so it can be read.
+- **Uppercut**: fast, very short range, long stun; ×1.5 as a counter hit.
+- **Kick**: front kick with the longest reach that shoves the rival back. **Forward + Kick** = roundhouse (big damage, knockdown, telegraphed). **Back + Kick** = low sweep (goes under guard, knockdown; parry or dodge it).
 - **Guard** (hold): blocks, but blocked hits drain stamina. Empty stamina = guard break.
 - **Parry** (tap guard as a hit lands): attacker is staggered. Spamming locks you out briefly.
 - **Dodge**: invincible dash (back, or through the rival with a direction held). Dodging an attack arms a ×1.6 PUNISH.
 - **Counter hit**: hit someone during their wind-up or recovery for ×1.3.
 - Stamina gates everything; combos scale down damage.
 
-Keys: `A`/`D` move · `J` jab · `K` heavy · `L`/`Shift` guard · `Space` dodge. Touch controls appear on phones/tablets.
+Keys: `A`/`D` move · `J` jab · `K` heavy · `U` uppercut · `I` kick · `L`/`Shift` guard · `Space` dodge. Touch controls appear on phones/tablets.
 
 ## Host the server
 Deploy this folder to any Node.js host that supports WebSockets (Render, Railway, Fly.io…):
