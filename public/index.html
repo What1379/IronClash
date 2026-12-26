@@ -96,6 +96,18 @@ summary{cursor:pointer;font-weight:800;letter-spacing:.2em;font-size:11px;color:
 .how b{color:#fff;white-space:nowrap}
 .keys{font-size:12px;color:var(--mute);margin-top:12px;line-height:1.9}
 kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6px;font-size:11px;font-family:inherit;color:#fff}
+.stat{font-size:12px;color:var(--mute);margin-top:6px;min-height:1.4em}
+.stat b{color:var(--gold)}
+.board{max-height:min(52vh,460px);overflow:auto;margin:6px -6px 0;padding:0 6px}
+.board table{width:100%;border-collapse:collapse;font-size:14px}
+.board th{font-size:10px;letter-spacing:.2em;color:var(--mute);font-weight:800;text-align:left;padding:6px 8px;position:sticky;top:0;background:#0d1530}
+.board td{padding:9px 8px;border-top:1px solid var(--line);font-weight:700}
+.board td.num,.board th.num{text-align:right;font-variant-numeric:tabular-nums}
+.board td.rank{width:2.5em;color:var(--mute);font-style:italic;font-weight:900}
+.board tr.top1 td.rank{color:var(--gold)}.board tr.top2 td.rank{color:#d5dde8}.board tr.top3 td.rank{color:#e0a46c}
+.board tr.you td{background:#0f3b4466;color:#fff}
+.board td.name{max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text;-webkit-user-select:text}
+.board tr.gap td{text-align:center;color:var(--mute);border-top:0;padding:2px}
 .result{text-align:center}
 .result .logo{font-size:clamp(50px,13vw,92px)}
 .score{font-size:30px;font-weight:900;letter-spacing:.2em;margin:10px 0 18px}
@@ -137,6 +149,10 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
   <h1 class="logo">IRON<br><span>CLASH</span></h1>
   <div class="tagline">SKILL WINS FIGHTS</div>
 
+  <div class="sec">YOUR FIGHTER NAME</div>
+  <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
+  <div class="stat" id="myStat"></div>
+
   <div class="sec">PLAY A FRIEND</div>
   <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
   <button class="btn blue" id="create" style="width:100%;padding:15px;font-size:16px;font-weight:900">CREATE ROOM</button>
@@ -149,6 +165,7 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
   <div class="sec">VS COMPUTER</div>
   <div class="seg" id="diff"><button class="btn" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">CONTENDER</button><button class="btn" data-d="2">ELITE</button></div>
   <button class="btn go" id="playCpu" style="margin-top:10px">FIGHT CPU</button>
+  <button class="btn" id="openBoard" style="width:100%;margin-top:10px">🏆 LEADERBOARD</button>
 
   <details>
    <summary>HOW TO FIGHT</summary>
@@ -179,11 +196,20 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
   <button class="btn" id="cancelLobby" style="width:100%;margin-top:18px">CANCEL</button>
  </div>
 
+ <div class="card" id="scrBoard" hidden>
+  <h1 class="logo" style="font-size:clamp(36px,9vw,56px)">LEADER<span>BOARD</span></h1>
+  <div class="tagline" style="margin-bottom:14px">ONLINE MATCHES · ELO RATING</div>
+  <div class="board" id="boardBody"></div>
+  <div class="note" id="boardNote"></div>
+  <button class="btn" id="closeBoard" style="width:100%;margin-top:14px">BACK</button>
+ </div>
+
  <div class="card result" id="scrResult" hidden>
   <h1 class="logo" id="resTitle">VICTORY</h1>
   <div class="score" id="resScore">2 — 0</div>
   <div class="note" id="resNote" style="margin:-6px 0 14px"></div>
   <button class="btn go" id="rematch">REMATCH</button>
+  <button class="btn" id="resBoard" style="width:100%;margin-top:8px">🏆 LEADERBOARD</button>
   <button class="btn" id="toMenu" style="width:100%;margin-top:8px">MAIN MENU</button>
  </div>
 </div>
@@ -927,6 +953,7 @@ const isAuth=()=>mode!=='online'||net.no===1;
 function startMatch(){
  match={round:1,wins:{1:0,2:0},phase:'intro',phaseT:0,time:ROUND_TIME};
  net.meReady=net.oppReady=false;
+ if(mode==='online'){net.matchNo++;net.rated=null}
  if(mode!=='demo'){showScreen(null);$('hud').hidden=false}
  if(mode==='online'&&net.no===1)send({type:'round',n:1,wins:match.wins});
  startRound();
@@ -969,7 +996,7 @@ function nextRound(){
 function finishMatch(w){
  match.phase='over';match.phaseT=0;
  if(mode==='demo'){startMatch();return}
- if(mode==='online')send({type:'over',w,wins:match.wins});
+ if(mode==='online'){send({type:'over',w,wins:match.wins});reportResult(w)}
  showResult(w);
 }
 function showResult(w){
@@ -979,6 +1006,7 @@ function showResult(w){
  $('resScore').textContent=`${match.wins[me.no]} — ${match.wins[foe.no]}`;
  $('resNote').textContent=mode==='online'?'Hit rematch. The next match starts once you\'re both ready.':won?'Clean work. Try a higher difficulty?':'Watch for the orange glow, then parry it.';
  $('rematch').hidden=false;$('rematch').textContent='REMATCH';$('rematch').disabled=false;
+ if(mode==='online')showRated();
 }
 function sim(dt){
  match.phaseT+=dt;
@@ -1008,7 +1036,7 @@ function sim(dt){
 }
 
 // ---------------------------------------------------------------- online
-const net={sock:null,url:'',code:'',no:1,rtt:0,lastSend:0,lastKey:'',meReady:false,oppReady:false};
+const net={sock:null,url:'',code:'',no:1,rtt:0,lastSend:0,lastKey:'',meReady:false,oppReady:false,matchNo:0,rated:null,rival:''};
 function send(m){if(mode==='online'&&net.sock&&net.sock.connected)net.sock.emit('m',m)}
 function netTick(){
  if(!net.sock||!net.sock.connected)return;
@@ -1037,13 +1065,13 @@ function stepPuppet(f,dt){
 function onMsg(m){
  if(!m||mode!=='online')return;
  switch(m.type){
-  case 'round':if(m.n===1)net.meReady=net.oppReady=false;match={round:m.n,wins:m.wins,phase:'intro',phaseT:0,time:ROUND_TIME};showScreen(null);$('hud').hidden=false;startRound();break;
+  case 'round':if(m.n===1){net.meReady=net.oppReady=false;net.matchNo++;net.rated=null}match={round:m.n,wins:m.wins,phase:'intro',phaseT:0,time:ROUND_TIME};showScreen(null);$('hud').hidden=false;startRound();break;
   case 'res':
    if(m.id===me.atkId)applyAttacker(me,m.res);
    fxRes(me,foe,m.res);
    break;
   case 'roundEnd':applyRoundEnd(m.w,m.wins,m.how);break;
-  case 'over':match.phase='over';match.wins=m.wins;showResult(m.w);break;
+  case 'over':match.phase='over';match.wins=m.wins;reportResult(m.w);showResult(m.w);break;
   case 'rematch':
    net.oppReady=true;
    if(net.no===1&&net.meReady)startMatch();
@@ -1074,7 +1102,9 @@ async function connect(){
  try{localStorage.setItem('ic_server',url)}catch(err){}
  const s=io(url,{transports:['websocket','polling'],timeout:8000});
  net.sock=s;net.url=url;
- s.on('paired',d=>{net.no=d.player;net.code=d.code;startOnline()});
+ s.on('connect',hello);
+ s.on('paired',d=>{net.no=d.player;net.code=d.code;net.rival=d.rival||'';startOnline()});
+ s.on('rated',r=>{net.rated=r;showStat(r);if(mode==='online'&&!$('scrResult').hidden)showRated()});
  s.on('m',onMsg);
  s.on('s',onSnap);
  s.on('opponentLeft',()=>{if(mode==='online'){showMenu();note('Your rival left the match.',true)}});
@@ -1117,16 +1147,72 @@ async function joinRoom(code){
 }
 function startOnline(){
  mode='online';
- $('n1').textContent='YOU';$('n2').textContent='RIVAL';
+ $('n1').textContent=myName().toUpperCase();$('n2').textContent=(net.rival||'RIVAL').toUpperCase();
  showScreen(null);$('hud').hidden=false;
  if(net.no===1)startMatch();
  else{match={round:1,wins:{1:0,2:0},phase:'wait',phaseT:0,time:ROUND_TIME};startRound();match.phase='wait';banner('GET READY','',1)}
 }
 function leaveRoom(){if(net.sock&&net.sock.connected)net.sock.emit('leave')}
 
+// ---------------------------------------------------------------- leaderboard
+// The player id is a random secret kept in this browser; it ties your rating to you across matches.
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(err){return null}}
+const pid=(()=>{
+ let id=store('ic_pid');
+ if(!id||!/^[A-Za-z0-9_-]{12,48}$/.test(id)){
+  const a=new Uint8Array(18);crypto.getRandomValues(a);
+  id=Array.from(a,b=>'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b&63]).join('');
+  store('ic_pid',id);
+ }
+ return id;
+})();
+const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
+function myName(){return cleanName($('nameInput').value)||'Fighter'}
+function hello(){if(net.sock&&net.sock.connected)net.sock.emit('hello',{id:pid,name:myName()},r=>{if(r)showStat(r)})}
+function reportResult(w){if(net.sock&&net.sock.connected)net.sock.emit('matchResult',{n:net.matchNo,w})}
+function showStat(r){
+ $('myStat').innerHTML='';
+ if(!r||!(r.wins+r.losses))return;
+ const b=document.createElement('b');b.textContent=r.rating;
+ $('myStat').append('Rating ',b,` · ${r.wins}W ${r.losses}L`+(r.rank?` · #${r.rank} on the leaderboard`:''));
+}
+function showRated(){
+ const r=net.rated;if(!r)return;
+ $('resNote').textContent=`Rating ${r.rating} (${r.delta>=0?'+':''}${r.delta})`+(r.rank?` · #${r.rank} on the leaderboard`:'');
+}
+let boardFrom='scrMain';
+async function openBoard(from){
+ boardFrom=from;showScreen('scrBoard');
+ const body=$('boardBody'),nt=$('boardNote');body.innerHTML='';nt.classList.remove('err');
+ const url=serverURL();
+ if(!url){nt.textContent='Enter the game server address on the main menu to see the leaderboard.';return}
+ nt.textContent='Loading…';
+ try{
+  const res=await fetch(url+'/api/leaderboard?me='+encodeURIComponent(pid));
+  if(!res.ok)throw new Error();
+  const data=await res.json();
+  if(!data.top.length){nt.textContent='No ranked matches yet. Win an online match to claim #1!';return}
+  const table=document.createElement('table');
+  table.innerHTML='<thead><tr><th>#</th><th>FIGHTER</th><th class="num">RATING</th><th class="num">W–L</th></tr></thead>';
+  const tb=document.createElement('tbody');
+  const row=(p,gap)=>{
+   if(gap){const g=tb.insertRow();g.className='gap';const c=g.insertCell();c.colSpan=4;c.textContent='⋯'}
+   const tr=tb.insertRow();tr.className=(p.rank<=3?'top'+p.rank:'')+(p.you?' you':'');
+   const cells=[[p.rank,'rank'],[p.name+(p.you?' (you)':''),'name'],[p.rating,'num'],[`${p.wins}–${p.losses}`,'num']];
+   for(const [t,c] of cells){const td=tr.insertCell();td.className=c;td.textContent=t}
+  };
+  data.top.forEach(p=>row(p));
+  if(data.mine)row(data.mine,true);
+  table.append(tb);body.append(table);
+  const meRow=data.top.find(p=>p.you)||data.mine;
+  if(meRow)showStat(meRow);
+  nt.textContent=`${data.total} ranked fighter${data.total===1?'':'s'}. Only online matches count.`;
+ }catch(err){nt.textContent="Couldn't load the leaderboard. Check your connection.";nt.classList.add('err')}
+}
+
 // ---------------------------------------------------------------- menus
 function showScreen(id){
- for(const s of ['scrMain','scrLobby','scrResult'])$(s).hidden=s!==id;
+ for(const s of ['scrMain','scrLobby','scrResult','scrBoard'])$(s).hidden=s!==id;
  $('overlay').hidden=!id;
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
@@ -1152,7 +1238,7 @@ $('diff').addEventListener('click',ev=>{
 });
 $('playCpu').onclick=()=>{
  mode='cpu';aiB=makeAI(difficulty);
- $('n1').textContent='YOU';$('n2').textContent='CPU · '+AI_LV[difficulty].name;
+ $('n1').textContent=myName().toUpperCase();$('n2').textContent='CPU · '+AI_LV[difficulty].name;
  startMatch();
 };
 $('create').onclick=createRoom;
@@ -1165,6 +1251,10 @@ $('shareBtn').onclick=()=>{navigator.share({title:'IRON CLASH',text:`Fight me in
 $('cancelLobby').onclick=()=>{leaveRoom();showScreen('scrMain');note('')};
 $('quit').onclick=quit;
 $('toMenu').onclick=quit;
+$('openBoard').onclick=()=>openBoard('scrMain');
+$('resBoard').onclick=()=>openBoard('scrResult');
+$('closeBoard').onclick=()=>showScreen(boardFrom);
+$('nameInput').addEventListener('change',()=>{const v=cleanName($('nameInput').value);$('nameInput').value=v;store('ic_name',v);hello()});
 $('rematch').onclick=()=>{
  if(mode==='online'){
   net.meReady=true;send({type:'rematch'});
@@ -1179,6 +1269,8 @@ if(!/^https?:$/.test(location.protocol)){
  try{$('serverInput').value=localStorage.getItem('ic_server')||''}catch(err){}
 }
 if(isTouch){$('pad').hidden=false;$('keys').hidden=true}
+$('nameInput').value=store('ic_name')||'';
+if(serverURL())fetch(serverURL()+'/api/leaderboard?me='+encodeURIComponent(pid)).then(r=>r.json()).then(d=>showStat(d.top.find(p=>p.you)||d.mine)).catch(()=>{});
 resize();
 startDemo();
 const roomParam=new URLSearchParams(location.search).get('room');

@@ -23,6 +23,19 @@ If you open `public/index.html` straight from your files instead, single-player 
 
 Keys: `A`/`D` move · `J` jab · `K` heavy · `U` uppercut · `I` kick · `L`/`Shift` guard · `Space` dodge. Touch controls appear on phones/tablets.
 
+## Leaderboard
+- Pick a fighter name on the main menu. It's remembered on that device, along with a private player ID.
+- Only **online** matches count, and only when both players' games report the same winner. Playing yourself in two tabs doesn't count.
+- Players are ranked by Elo rating (start 1000, K=32). Beating a higher-rated player earns more points.
+- `GET /api/leaderboard` returns the top 50.
+
+**Keeping scores on Render:** on the free plan the server's disk is wiped on every redeploy and whenever it falls asleep, so a file-based leaderboard would keep resetting. To keep scores permanently, use a free Postgres database:
+1. Create a free database at [neon.tech](https://neon.tech) (or any Postgres) and copy its connection string.
+2. In Render → your service → **Environment**, add `DATABASE_URL` = that connection string.
+3. Redeploy. The server creates its table automatically and logs `Leaderboard: Postgres`.
+
+Without `DATABASE_URL`, scores go to `leaderboard.json` (set `DATA_DIR` to put it on a persistent disk).
+
 ## Host the server
 Deploy this folder to any Node.js host that supports WebSockets (Render, Railway, Fly.io…):
 - Build: `npm install`
