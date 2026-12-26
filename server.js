@@ -85,7 +85,7 @@ function cleanName(raw) {
   return name || "Fighter";
 }
 // Cosmetics are chosen on the client; the server only passes item ids along so other players see them.
-const LOOK_KEYS = ["gloves", "headband", "hair", "face", "wristband", "shorts", "shoes", "trail", "celebration", "explosion"];
+const LOOK_KEYS = ["gloves", "headband", "hair", "face", "wristband", "neck", "tattoo", "shorts", "legs", "shoes", "trail", "celebration", "explosion"];
 function cleanLook(raw) {
   const out = {};
   if (raw && typeof raw === "object") for (const k of LOOK_KEYS) if (typeof raw[k] === "string" && /^[a-z0-9_]{1,24}$/.test(raw[k])) out[k] = raw[k];

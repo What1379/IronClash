@@ -319,7 +319,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div class="card side" id="scrShop" hidden>
   <div class="secRow"><h1 class="logo" style="font-size:clamp(34px,8vw,50px)">SH<span>OP</span></h1><span class="coins" id="coinsShop">🪙 0</span></div>
   <div class="tabs" id="shopTabs">
-   <button class="btn" data-c="gloves">GLOVES</button><button class="btn" data-c="headband">HEADBANDS</button><button class="btn" data-c="hair">HAIR</button><button class="btn" data-c="face">FACE</button><button class="btn" data-c="wristband">WRISTBANDS</button><button class="btn" data-c="shorts">SHORTS</button><button class="btn" data-c="shoes">SHOES</button><button class="btn" data-c="trail">TRAILS</button><button class="btn" data-c="celebration">CELEBRATIONS</button><button class="btn" data-c="explosion">EXPLOSIONS</button>
+   <button class="btn" data-c="gloves">GLOVES</button><button class="btn" data-c="headband">HEADBANDS</button><button class="btn" data-c="hair">HAIR</button><button class="btn" data-c="face">FACE</button><button class="btn" data-c="wristband">WRISTBANDS</button><button class="btn" data-c="neck">NECK</button><button class="btn" data-c="tattoo">TATTOOS</button><button class="btn" data-c="shorts">SHORTS</button><button class="btn" data-c="legs">LEGS</button><button class="btn" data-c="shoes">SHOES</button><button class="btn" data-c="trail">TRAILS</button><button class="btn" data-c="celebration">CELEBRATIONS</button><button class="btn" data-c="explosion">EXPLOSIONS</button>
   </div>
   <div class="note" id="shopHint"></div>
   <div class="items" id="shopItems"></div>
@@ -948,18 +948,55 @@ function drawFighter(f,opt={}){
  const wrist=(arm,w)=>{
   const it=gear.wristband;if(!it||it.id==='wb_none')return;
   const j=arm.j,e=arm.e,L=Math.hypot(e[0]-j[0],e[1]-j[1])||1,at=t=>[j[0]+(e[0]-j[0])*t,j[1]+(e[1]-j[1])*t];
-  const t1=Math.max(.3,1-(gloveR()+6.5)/L),t0=Math.max(.04,t1-.34),a=at(t0),b=at(t1);
-  const seg=()=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+  const t1=Math.max(.32,1-(gloveR()+6)/L),t0=it.style==='wrap'?.06:Math.max(.05,t1-(it.style==='tall'?.62:.38)),a=at(t0),b=at(t1);
+  const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L;
+  const seg=(p,q)=>{ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()};
   ctx.lineCap='butt';
-  if(it.glow&&!tint){ctx.save();ctx.globalAlpha*=.35;ctx.lineWidth=w+18;ctx.strokeStyle=it.c;seg();ctx.restore()}
-  ctx.lineWidth=w+10;ctx.strokeStyle=C('#0a0d16');seg();
-  ctx.lineWidth=w+7;ctx.strokeStyle=C(paint(it,a[0],a[1],b[0],b[1],'#ffffff'));seg();
+  if(it.glow&&!tint){ctx.save();ctx.globalAlpha*=.4;ctx.lineWidth=w+22;ctx.strokeStyle=it.c;seg(a,b);ctx.restore()}
+  ctx.lineWidth=w+13;ctx.strokeStyle=C('#05070d');seg(a,b);
+  ctx.lineWidth=w+10;ctx.strokeStyle=C(paint(it,a[0],a[1],b[0],b[1],'#ffffff'));seg(a,b);
   if(!tint){
-   if(it.c2){const m1=at(t0+(t1-t0)*.38),m2=at(t0+(t1-t0)*.62);ctx.strokeStyle=it.c2;ctx.beginPath();ctx.moveTo(m1[0],m1[1]);ctx.lineTo(m2[0],m2[1]);ctx.stroke()}
-   const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,o=(w+7)*.3;
-   ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.moveTo(a[0]-nx*o,a[1]-ny*o);ctx.lineTo(b[0]-nx*o,b[1]-ny*o);ctx.stroke();
+   const half=(w+10)/2;
+   if(it.style==='wrap'){
+    // criss-cross lines of the wrap
+    ctx.lineWidth=1.6;ctx.strokeStyle=it.c2||'rgba(0,0,0,.28)';
+    for(let t=t0;t<t1;t+=.07){const p=at(t),q=at(Math.min(t1,t+.07));seg([p[0]+nx*half,p[1]+ny*half],[q[0]-nx*half,q[1]-ny*half])}
+   }else if(it.c2){const m1=at(t0+(t1-t0)*.36),m2=at(t0+(t1-t0)*.64);ctx.lineWidth=w+10;ctx.strokeStyle=it.c2;seg(m1,m2)}
+   // ribbed edges and a shine so the band reads at small sizes
+   ctx.lineWidth=2.4;ctx.strokeStyle='rgba(0,0,0,.45)';
+   for(const t of [t0+.02,t1-.02]){const p=at(t);seg([p[0]+nx*half,p[1]+ny*half],[p[0]-nx*half,p[1]-ny*half])}
+   const o=half*.55;ctx.lineWidth=2.4;ctx.strokeStyle='rgba(255,255,255,.65)';seg([a[0]-nx*o,a[1]-ny*o],[b[0]-nx*o,b[1]-ny*o]);
   }
   ctx.lineCap='round';
+ };
+ // knee pads, socks, tape and shin guards
+ const legGear=(leg,w)=>{
+  const it=gear.legs;if(!it||it.id==='lg_none')return;
+  const k=leg.j,ft=leg.e,at=t=>[ft[0]+(k[0]-ft[0])*t,ft[1]+(k[1]-ft[1])*t];
+  const seg=(p,q,lw,col)=>{ctx.lineWidth=lw;ctx.strokeStyle=C(col);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke()};
+  ctx.lineCap='butt';
+  if(it.glow&&!tint){ctx.shadowColor=it.c;ctx.shadowBlur=10}
+  if(it.style==='socks'){seg(at(.08),at(.55),w+5,'#05070d');seg(at(.08),at(.53),w+2,it.c);if(it.c2&&!tint){seg(at(.42),at(.47),w+2,it.c2);seg(at(.34),at(.38),w+2,it.c2)}}
+  else if(it.style==='tape'){for(const t of [.12,.2,.28])seg(at(t),at(t+.05),w+3,it.c)}
+  else if(it.style==='shin'){seg(at(.15),at(.82),w+7,'#05070d');seg(at(.17),at(.8),w+4,it.c);if(it.c2&&!tint)seg(at(.45),at(.52),w+4,it.c2)}
+  else if(it.style==='knee'){ctx.fillStyle=C('#05070d');ctx.beginPath();ctx.arc(k[0],k[1],w*.78,0,6.3);ctx.fill();ctx.fillStyle=C(it.c);ctx.beginPath();ctx.arc(k[0],k[1],w*.65,0,6.3);ctx.fill();if(!tint){ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.arc(k[0]-2,k[1]-3,w*.25,0,6.3);ctx.fill()}}
+  ctx.shadowBlur=0;ctx.lineCap='round';
+ };
+ // tattoo designs along the upper arm
+ const tattoo=(sh,el)=>{
+  const it=gear.tattoo;if(!it||it.id==='tt_none'||tint)return;
+  const L=Math.hypot(el[0]-sh[0],el[1]-sh[1])||1,ux=(el[0]-sh[0])/L,uy=(el[1]-sh[1])/L,nx=-uy,ny=ux;
+  const P2=(t,o)=>[sh[0]+(el[0]-sh[0])*t+nx*o,sh[1]+(el[1]-sh[1])*t+ny*o];
+  ctx.save();ctx.globalAlpha*=.85;ctx.strokeStyle=it.c;ctx.fillStyle=it.c;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';
+  const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()};
+  switch(it.style){
+   case 'tribal':path([P2(.2,0),P2(.3,4),P2(.4,-4),P2(.5,4),P2(.6,-4),P2(.7,4),P2(.8,0)]);path([P2(.3,-3),P2(.45,0),P2(.6,3)]);break;
+   case 'star':{const c=P2(.5,0);ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?2.6:6;ctx.lineTo(c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r)}ctx.closePath();ctx.fill();break}
+   case 'barbed':{const p=P2(.55,-6),q=P2(.55,6);path([p,q]);for(const o of [-3,0,3]){const m=P2(.55,o);path([[m[0]-2,m[1]-2],[m[0]+2,m[1]+2]]);path([[m[0]-2,m[1]+2],[m[0]+2,m[1]-2]])}break}
+   case 'flame':for(const o of [-3,0,3])path([P2(.85,o),P2(.6,o+2),P2(.45,o-1),P2(.3,o+1.5)]);break;
+   case 'dragon':path([P2(.12,0),P2(.25,4),P2(.4,-4),P2(.55,4),P2(.7,-3),P2(.84,1)]);ctx.beginPath();const h=P2(.86,1),h2=P2(.94,-2),h3=P2(.94,4);ctx.moveTo(h[0],h[1]);ctx.lineTo(h2[0],h2[1]);ctx.lineTo(h3[0],h3[1]);ctx.closePath();ctx.fill();break;
+  }
+  ctx.restore();
  };
  const shoe=ft=>{
   const it=gear.shoes,high=it&&it.style==='high';
@@ -976,9 +1013,9 @@ function drawFighter(f,opt={}){
  const parryGlow=f.parryT>0||f.parryFx>0?'rgba(190,233,255,.8)':null;
  // back limbs
  limb(shR,aR.j,aR.e,13,T.skinD,'#2a160c');wrist(aR,13);glove(aR.e,tg('rh')||parryGlow,aR);
- limb(hpR,lR.j,lR.e,15,T.skinD,'#2a160c');shoe(lR.e);
+ limb(hpR,lR.j,lR.e,15,T.skinD,'#2a160c');legGear(lR,15);shoe(lR.e);
  if(tg('ff')&&!tint){const c=lF.e,g=ctx.createRadialGradient(c[0],c[1],2,c[0],c[1],46);g.addColorStop(0,tele);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],46,0,6.3);ctx.fill()}
- limb(hpF,lF.j,lF.e,16,T.skin,'#3a2014');shoe(lF.e);
+ limb(hpF,lF.j,lF.e,16,T.skin,'#3a2014');legGear(lF,16);shoe(lF.e);
  // shorts
  const sh=gear.shorts,shortsPath=()=>{ctx.beginPath();ctx.moveTo(hpR[0]-11,hpR[1]-11);ctx.lineTo(hpF[0]+11,hpF[1]-11);ctx.lineTo(hpF[0]+14,hpF[1]+20);ctx.lineTo(P.hip[0]+1,P.hip[1]+11);ctx.lineTo(hpR[0]-13,hpR[1]+20);ctx.closePath()};
  shortsPath();
@@ -1005,6 +1042,33 @@ function drawFighter(f,opt={}){
   ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.moveTo(shF[0]+4,shF[1]-1);ctx.lineTo(shF[0]-12,shF[1]+2);ctx.lineTo(hpF[0]-4,hpF[1]-14);ctx.lineTo(hpF[0]+5,hpF[1]-10);ctx.closePath();ctx.fill();
   ctx.fillStyle='#0b0e18';ctx.fillRect(Math.min(hpR[0],hpF[0])-9,P.hip[1]-12,Math.abs(hpF[0]-hpR[0])+18,6);
   ctx.fillStyle='#ffd25a';ctx.fillRect(P.hip[0]+2,P.hip[1]-12,7,6);
+ }
+ const nk=gear.neck;
+ if(nk&&nk.id!=='nk_none'){
+  const c0=P.chest,l=[shR[0]+2,shR[1]-2],r=[shF[0]-1,shF[1]-3],low=[c0[0]+3,c0[1]+(nk.style==='medal'?30:22)];
+  const curve=()=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.quadraticCurveTo(low[0],low[1]+8,r[0],r[1])};
+  ctx.lineCap='round';
+  switch(nk.style){
+   case 'chain':
+    curve();ctx.lineWidth=4.5;ctx.strokeStyle=C('#05070d');ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=C(nk.c);ctx.setLineDash([2.5,1.8]);ctx.stroke();ctx.setLineDash([]);
+    if(!tint){ctx.fillStyle=nk.gem?'#bff4ff':nk.c;ctx.beginPath();ctx.moveTo(low[0],low[1]+1);ctx.lineTo(low[0]+5,low[1]+7);ctx.lineTo(low[0],low[1]+13);ctx.lineTo(low[0]-5,low[1]+7);ctx.closePath();ctx.fill();ctx.strokeStyle='#05070d';ctx.lineWidth=1;ctx.stroke();if(nk.gem){ctx.shadowColor='#bff4ff';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0}}
+    break;
+   case 'medal':
+    ctx.lineWidth=4;ctx.strokeStyle=C(nk.c2);ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(low[0],low[1]);ctx.lineTo(r[0],r[1]);ctx.stroke();
+    ctx.fillStyle=C('#05070d');ctx.beginPath();ctx.arc(low[0],low[1]+5,8,0,6.3);ctx.fill();ctx.fillStyle=C(nk.c);ctx.beginPath();ctx.arc(low[0],low[1]+5,6.5,0,6.3);ctx.fill();
+    if(!tint){ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(low[0]-2,low[1]+3,2,0,6.3);ctx.fill()}
+    break;
+   case 'scarf':{
+    const sw=Math.sin(now*8+f.slot)*4;
+    ctx.lineWidth=9;ctx.strokeStyle=C(nk.c);ctx.beginPath();ctx.moveTo(l[0],l[1]-4);ctx.quadraticCurveTo(c0[0]+2,c0[1]+4,r[0],r[1]-4);ctx.stroke();
+    ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(l[0],l[1]-4);ctx.quadraticCurveTo(l[0]-14,l[1]+4+sw,l[0]-26-f.vx*.02,l[1]+12+sw);ctx.stroke();
+    if(!tint){ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.moveTo(l[0],l[1]-6);ctx.quadraticCurveTo(c0[0]+2,c0[1]+2,r[0],r[1]-6);ctx.stroke()}
+    break}
+   case 'collar':
+    ctx.lineWidth=7;ctx.strokeStyle=C(nk.c);ctx.beginPath();ctx.moveTo(l[0]+4,l[1]-6);ctx.quadraticCurveTo(c0[0]+2,c0[1]-2,r[0]-3,r[1]-6);ctx.stroke();
+    if(!tint){ctx.fillStyle='#d9dee6';for(let k=0;k<5;k++){const t=(k+.5)/5,x=lerp(l[0]+4,r[0]-3,t),y=lerp(l[1]-6,r[1]-6,t)+Math.sin(t*Math.PI)*5;ctx.beginPath();ctx.moveTo(x-2,y);ctx.lineTo(x,y+5);ctx.lineTo(x+2,y);ctx.closePath();ctx.fill()}}
+    break;
+  }
  }
  // head
  const hd=P.head,hair=gear.hair,hs=(hair&&hair.style)||'default',hcol=(hair&&hair.c)||T.hair;
@@ -1054,7 +1118,7 @@ function drawFighter(f,opt={}){
   }
  }
  // front arm
- limb(shF,aF.j,aF.e,14,T.skin,'#3a2014');wrist(aF,14);
+ limb(shF,aF.j,aF.e,14,T.skin,'#3a2014');tattoo(shF,aF.j);wrist(aF,14);
  glove(aF.e,tg('fh')||parryGlow||(f.counterT>0?'rgba(255,210,90,.7)':null),aF);
  ctx.restore();
  if(f.flash>0&&!tint&&!opt.reflect)drawFighter(f,{tint:'#ffffff',alpha:f.flash/.12*.75});
@@ -1966,7 +2030,21 @@ const SHOP={
  wristband:[
   {id:'wb_none',name:'None',price:0},{id:'wb_white',name:'Classic White',price:120,c:'#f2f2f2'},{id:'wb_red',name:'Red',price:150,c:'#e8173a'},
   {id:'wb_blue',name:'Royal Blue',price:150,c:'#2f6bff'},{id:'wb_stripe',name:'Tennis Stripe',price:250,c:'#ffffff',c2:'#2f6bff'},
+  {id:'wb_tallred',name:'Tall Red Sweatbands',price:260,c:'#e8173a',style:'tall'},{id:'wb_tallwhite',name:'Tall Pro Sweatbands',price:280,c:'#f2f2f2',c2:'#d81c2e',style:'tall'},
+  {id:'wb_neon',name:'Neon Green',price:300,c:'#39ff7a',glow:1},{id:'wb_wrap',name:'Hand Wraps',price:300,c:'#f4f0e6',style:'wrap'},
+  {id:'wb_wrapblack',name:'Black Wraps',price:320,c:'#1b1c22',c2:'#ffd23f',style:'wrap'},
   {id:'wb_gold',name:'Gold',price:350,c:'#ffd23f',glow:1},{id:'wb_rainbow',name:'Rainbow',price:500,style:'rainbow'}],
+ neck:[
+  {id:'nk_none',name:'None',price:0,icon:'➖'},{id:'nk_scarf',name:'Scarf',price:250,style:'scarf',c:'#d81c2e',icon:'🧣'},{id:'nk_chain',name:'Gold Chain',price:350,style:'chain',c:'#ffcc2f',icon:'⛓️'},
+  {id:'nk_collar',name:'Spiked Collar',price:400,style:'collar',c:'#15161b',icon:'🖤'},{id:'nk_medal',name:'Champion Medal',price:500,style:'medal',c:'#ffcc2f',c2:'#d81c2e',icon:'🏅'},
+  {id:'nk_ice',name:'Iced-Out Chain',price:700,style:'chain',c:'#e8f6ff',gem:1,icon:'💎'}],
+ tattoo:[
+  {id:'tt_none',name:'None',price:0,icon:'➖'},{id:'tt_star',name:'Star',price:200,style:'star',c:'#14213d',icon:'⭐'},{id:'tt_tribal',name:'Tribal',price:250,style:'tribal',c:'#14213d',icon:'〰️'},
+  {id:'tt_barbed',name:'Barbed Wire',price:300,style:'barbed',c:'#14213d',icon:'➰'},{id:'tt_flame',name:'Flames',price:400,style:'flame',c:'#d8461b',icon:'🔥'},{id:'tt_dragon',name:'Dragon',price:600,style:'dragon',c:'#0f6b4f',icon:'🐉'}],
+ legs:[
+  {id:'lg_none',name:'None',price:0,icon:'➖'},{id:'lg_tape',name:'Ankle Tape',price:120,style:'tape',c:'#f2f2f2'},{id:'lg_socks',name:'Tall Socks',price:150,style:'socks',c:'#f2f2f2',c2:'#d81c2e'},
+  {id:'lg_knee',name:'Knee Pads',price:250,style:'knee',c:'#15161b'},{id:'lg_shin',name:'Shin Guards',price:350,style:'shin',c:'#d81c2e',c2:'#ffffff'},
+  {id:'lg_goldsocks',name:'Gold Socks',price:450,style:'socks',c:'#ffcc2f',c2:'#fff3b0',glow:1}],
  shorts:[
   {id:'sh_default',name:'Classic',price:0},{id:'sh_red',name:'Red',price:200,c:'#a3132c'},{id:'sh_white',name:'White',price:220,c:'#e9edf3',trim:'#111111'},
   {id:'sh_stripe',name:'Pro Stripe',price:300,c:'#141a33',trim:'#ffffff',style:'stripe'},{id:'sh_camo',name:'Camo',price:380,c:'#4b5a33',style:'camo',trim:'#2a2f1a'},
@@ -1989,8 +2067,8 @@ const SHOP={
 };
 const LOOK_KEYS=Object.keys(SHOP),ITEM={};
 for(const cat of LOOK_KEYS)for(const it of SHOP[cat]){it.cat=cat;ITEM[it.id]=it}
-const DEFAULT_LOOK={gloves:'gl_team',hair:'hr_default',face:'fc_none',shoes:'bt_default',trail:'tr_team',headband:'hb_team',wristband:'wb_none',shorts:'sh_default',celebration:'ce_flex',explosion:'ex_sparks'};
-const CAT_HINT={gloves:'Six glove shapes in lots of finishes',hair:'Hairstyles',face:'Shades, paint and masks',shoes:'Boots and high-tops',trail:'Colours your punch trails and dodge afterimages',headband:'Headbands',wristband:'Wristbands',shorts:'Shorts',celebration:'Plays when you win a round',explosion:'Goes off when you win the match'};
+const DEFAULT_LOOK={neck:'nk_none',tattoo:'tt_none',legs:'lg_none',gloves:'gl_team',hair:'hr_default',face:'fc_none',shoes:'bt_default',trail:'tr_team',headband:'hb_team',wristband:'wb_none',shorts:'sh_default',celebration:'ce_flex',explosion:'ex_sparks'};
+const CAT_HINT={neck:'Chains, medals and scarves',tattoo:'Ink on your front arm',legs:'Socks, tape, knee pads and shin guards',gloves:'Six glove shapes in lots of finishes',hair:'Hairstyles',face:'Shades, paint and masks',shoes:'Boots and high-tops',trail:'Colours your punch trails and dodge afterimages',headband:'Headbands',wristband:'Wristbands',shorts:'Shorts',celebration:'Plays when you win a round',explosion:'Goes off when you win the match'};
 function lookOf(f){const l=f.look||DEFAULT_LOOK,o={};for(const k of LOOK_KEYS)o[k]=ITEM[l[k]||DEFAULT_LOOK[k]];return o}
 function randomLook(){const o={};for(const k of LOOK_KEYS){const list=SHOP[k];o[k]=list[Math.random()<.35?0:Math.floor(Math.random()*list.length)].id}return o}
 
@@ -2088,6 +2166,7 @@ function swatch(it){
  else if(it.style==='galaxy')bg='radial-gradient(circle at 35% 35%,#c49bff,#3a0f7a 55%,#0b2f7e)';
  else if(it.style==='camo')bg='radial-gradient(circle at 30% 30%,#6b7a45 25%,transparent 26%),radial-gradient(circle at 70% 65%,#2f3b1f 22%,transparent 23%),#4b5a33';
  else if(it.c2)bg=`linear-gradient(90deg,${it.c} 38%,${it.c2} 38% 62%,${it.c} 62%)`;
+ else if(it.style==='wrap')bg=`repeating-linear-gradient(45deg,${it.c} 0 5px,${it.c2||'#b9b3a3'} 5px 7px)`;
  else if(it.id==='wb_none')bg='repeating-linear-gradient(45deg,#1a2240 0 6px,#111a33 6px 12px)';
  else if(it.id==='sh_default')bg='#151a2e';
  const shp=it.cat==='gloves'?{brick:';border-radius:9px',big:';transform:scale(1.15)',bag:';transform:scale(.8)',spike:';border:3px dotted #d9dee6',mma:';border-radius:8px 50% 50% 8px'}[it.shape]||'':'';
