@@ -16,7 +16,7 @@ app.get("/health", (_req, res) => res.json({ ok: true, rooms: rooms.size, player
 
 // ---------------------------------------------------------------- player storage
 // Players are kept in memory and saved to Postgres when DATABASE_URL is set, otherwise to a JSON file.
-// pid -> { name, mmr, rw, rl, peak, code, friends: [pid], updated }  (rw/rl = ranked wins/losses)
+// pid -> { name, ranks: { ones|twos|powers: { mmr, rw, rl, peak } }, code, friends: [pid], updated }  (rw/rl = ranked wins/losses)
 const players = new Map();
 const codes = new Map(); // friend code -> pid
 const DATA_FILE = path.join(process.env.DATA_DIR || __dirname, "leaderboard.json");
@@ -46,7 +46,8 @@ async function initStore() {
   const upgraded = [];
   for (const [id, p] of players) {
     if (!Array.isArray(p.friends)) p.friends = [];
-    if (typeof p.mmr !== "number") { Object.assign(p, { mmr: 0, rw: 0, rl: 0, peak: 0 }); upgraded.push(id); }
+    // Before ranked playlists existed there was a single rank; it becomes the 1s rank.
+    if (!p.ranks) { p.ranks = { ones: { mmr: p.mmr || 0, rw: p.rw || 0, rl: p.rl || 0, peak: p.peak || 0 } }; delete p.mmr; delete p.rw; delete p.rl; delete p.peak; upgraded.push(id); }
     if (!p.code || codes.has(p.code)) { p.code = newFriendCode(); upgraded.push(id); }
     codes.set(p.code, id);
   }
@@ -91,12 +92,12 @@ function cleanLook(raw) {
   if (raw && typeof raw === "object") for (const k of LOOK_KEYS) if (typeof raw[k] === "string" && /^[a-z0-9_]{1,24}$/.test(raw[k])) out[k] = raw[k];
   return out;
 }
-const POWER_IDS = ["fireball", "shock", "bolt", "tele"];
+const POWER_IDS = ["fireball", "shock", "bolt", "tele", "triple", "freeze", "meteor", "rage", "shield", "drain", "quake", "hole", "breath"];
 const cleanPower = v => (POWER_IDS.includes(v) ? v : "fireball");
 function getOrCreate(pid, name) {
   let p = players.get(pid);
   if (!p) {
-    p = { name, mmr: 0, rw: 0, rl: 0, peak: 0, code: newFriendCode(), friends: [], updated: Date.now() };
+    p = { name, ranks: {}, code: newFriendCode(), friends: [], updated: Date.now() };
     players.set(pid, p);
     codes.set(p.code, pid);
     persist([pid]);
@@ -105,16 +106,28 @@ function getOrCreate(pid, name) {
 }
 
 // ---------------------------------------------------------------- ranked & leaderboard
-function ranked() {
-  return [...players.entries()]
-    .filter(([, p]) => p.rw + p.rl > 0)
-    .sort((a, b) => b[1].mmr - a[1].mmr || b[1].rw - a[1].rw);
+// Three ranked playlists, each with its own MMR: 1s (classic 1v1), 2s (classic 2v2) and Powers (1v1 with super powers).
+const LISTS = ["ones", "twos", "powers"];
+const listOf = v => (LISTS.includes(v) ? v : "ones");
+function rk(p, list) {
+  if (!p.ranks) p.ranks = {};
+  return p.ranks[list] || (p.ranks[list] = { mmr: 0, rw: 0, rl: 0, peak: 0 });
 }
-function statsFor(pid) {
+function ranked(list) {
+  return [...players.entries()]
+    .filter(([, p]) => p.ranks && p.ranks[list] && p.ranks[list].rw + p.ranks[list].rl > 0)
+    .sort((a, b) => b[1].ranks[list].mmr - a[1].ranks[list].mmr || b[1].ranks[list].rw - a[1].ranks[list].rw);
+}
+function statsList(pid, list) {
   const p = players.get(pid);
   if (!p) return { mmr: 0, rw: 0, rl: 0, peak: 0, rank: null };
-  const rank = ranked().findIndex(([id]) => id === pid) + 1;
-  return { mmr: p.mmr, rw: p.rw, rl: p.rl, peak: p.peak, rank: rank || null };
+  const r = rk(p, list), rank = ranked(list).findIndex(([id]) => id === pid) + 1;
+  return { mmr: r.mmr, rw: r.rw, rl: r.rl, peak: r.peak, rank: rank || null };
+}
+function statsFor(pid) {
+  const ranks = {};
+  for (const l of LISTS) ranks[l] = statsList(pid, l);
+  return { ranks };
 }
 // Elo: beating someone rated above you earns more than beating someone below you.
 function eloDelta(mine, theirs, score) {
@@ -123,48 +136,54 @@ function eloDelta(mine, theirs, score) {
   if (d === 0 && score !== 0.5) d = score > expected ? 1 : -1;
   return d;
 }
-function applyRanked(pid, delta, score) {
-  const p = players.get(pid);
-  const prev = p.mmr;
-  p.mmr = Math.max(0, p.mmr + delta);
-  if (score === 1) p.rw++;
-  else if (score === 0) p.rl++;
-  p.peak = Math.max(p.peak || 0, p.mmr);
+function applyRanked(pid, list, delta, score) {
+  const p = players.get(pid), r = rk(p, list), prev = r.mmr;
+  r.mmr = Math.max(0, r.mmr + delta);
+  if (score === 1) r.rw++;
+  else if (score === 0) r.rl++;
+  r.peak = Math.max(r.peak || 0, r.mmr);
   p.updated = Date.now();
   persist([pid]);
-  return { prev, delta: p.mmr - prev };
+  return { prev, delta: r.mmr - prev };
 }
-function emitRated(pid, change) {
+function emitRated(pid, list, change) {
   const set = online.get(pid);
-  if (set && change) for (const s of set) s.emit("rated", { ...statsFor(pid), ...change });
+  if (set && change) for (const s of set) s.emit("rated", { list, ...statsList(pid, list), ...change });
 }
-function rateHumans(winPid, losePid) {
-  const w = players.get(winPid), l = players.get(losePid);
-  if (!w || !l) return;
-  const dw = eloDelta(w.mmr, l.mmr, 1), dl = eloDelta(l.mmr, w.mmr, 0);
-  emitRated(winPid, applyRanked(winPid, dw, 1));
-  emitRated(losePid, applyRanked(losePid, dl, 0));
+const mmrOf = (pid, list) => (players.has(pid) ? rk(players.get(pid), list).mmr : 0);
+const avg = a => (a.length ? a.reduce((t, v) => t + v, 0) / a.length : 0);
+// Each player is rated against the average MMR of the other team.
+function rateTeams(list, winPids, losePids) {
+  winPids = winPids.filter(id => players.has(id)); losePids = losePids.filter(id => players.has(id));
+  if (!winPids.length || !losePids.length) return;
+  const wAvg = avg(winPids.map(id => mmrOf(id, list))), lAvg = avg(losePids.map(id => mmrOf(id, list)));
+  for (const id of winPids) emitRated(id, list, applyRanked(id, list, eloDelta(mmrOf(id, list), lAvg, 1), 1));
+  for (const id of losePids) emitRated(id, list, applyRanked(id, list, eloDelta(mmrOf(id, list), wAvg, 0), 0));
 }
 
 // Ranked bot games: the server picks the bot's rating near yours and hands out a one-time token.
 // An unfinished token (quit, closed app, starting another) counts as a loss.
-const pendingBot = new Map(); // pid -> { token, bot, t }
+const pendingBot = new Map(); // pid -> { token, bot, t, list }
 function settleBot(pid, result) {
   const g = pendingBot.get(pid);
   if (!g || !players.has(pid)) return null;
   pendingBot.delete(pid);
   const score = result === "win" ? 1 : result === "loss" ? 0 : 0.5;
-  return applyRanked(pid, score === 0.5 ? 0 : eloDelta(players.get(pid).mmr, g.bot, score), score);
+  return { list: g.list, change: applyRanked(pid, g.list, score === 0.5 ? 0 : eloDelta(mmrOf(pid, g.list), g.bot, score), score) };
+}
+function settleAndEmit(pid, result) {
+  const r = settleBot(pid, result);
+  if (r) emitRated(pid, r.list, r.change);
 }
 
 app.get("/api/leaderboard", (req, res) => {
   res.set("Access-Control-Allow-Origin", "*");
-  const list = ranked();
+  const lst = listOf(String(req.query.list || "ones")), list = ranked(lst);
   const me = String(req.query.me || "");
-  const row = ([id, p], i) => ({ rank: i + 1, name: p.name, mmr: p.mmr, wins: p.rw, losses: p.rl, you: id === me });
+  const row = ([id, p], i) => ({ rank: i + 1, name: p.name, mmr: p.ranks[lst].mmr, wins: p.ranks[lst].rw, losses: p.ranks[lst].rl, you: id === me });
   const top = list.slice(0, 50).map(row);
   const myIndex = validPid(me) ? list.findIndex(([id]) => id === me) : -1;
-  res.json({ top, mine: myIndex >= 50 ? row(list[myIndex], myIndex) : null, total: list.length });
+  res.json({ list: lst, top, mine: myIndex >= 50 ? row(list[myIndex], myIndex) : null, total: list.length });
 });
 
 // ---------------------------------------------------------------- presence & friends
@@ -249,13 +268,13 @@ function startRoom(room) {
     const p = bySlot[i];
     if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true, power: POWER_IDS[Math.floor(Math.random() * POWER_IDS.length)] }); continue; }
     const sock = io.sockets.sockets.get(p.sid), look = sock ? sock.data.look : {}, power = sock ? sock.data.power : "fireball";
-    slots.push(room.ranked ? { slot: i, name: p.name, look, power, mmr: (players.get(p.pid) || {}).mmr || 0 } : { slot: i, name: p.name, look, power });
+    slots.push(room.ranked ? { slot: i, name: p.name, look, power, mmr: mmrOf(p.pid, room.list) } : { slot: i, name: p.name, look, power });
   }
   const hostSlot = room.players.get(room.host).slot;
   for (const p of room.players.values()) {
     const s = io.sockets.sockets.get(p.sid);
     if (!s) continue;
-    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, powers: !!room.powers && !room.quick, you: p.slot, host: hostSlot, slots });
+    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, list: room.list || null, powers: !!room.powers && (!room.quick || room.ranked), you: p.slot, host: hostSlot, slots });
     setStatus(s, "playing");
   }
 }
@@ -268,10 +287,13 @@ function leaveRoom(socket) {
   if (!room) return;
   const me = room.players.get(socket.id);
   room.players.delete(socket.id);
-  if (room.ranked && room.started && !room.rankedDone && me) {
-    room.rankedDone = true;
-    const other = [...room.players.values()][0];
-    if (other && me.pid && other.pid && me.pid !== other.pid) rateHumans(other.pid, me.pid);
+  // Leaving a ranked match early is a loss. In 1s that ends it (the other player wins); in 2s a CPU takes over.
+  if (room.ranked && room.started && !room.rankedDone && me && me.pid) {
+    const others = [...room.players.values()].filter(p => p.pid && sideOfSlot(p.slot, room.fmt) !== sideOfSlot(me.slot, room.fmt)).map(p => p.pid);
+    room.leavers = room.leavers || new Set();
+    room.leavers.add(me.pid);
+    if (room.fmt === "1v1") { room.rankedDone = true; rateTeams(room.list, others, [me.pid]); }
+    else emitRated(me.pid, room.list, applyRanked(me.pid, room.list, eloDelta(mmrOf(me.pid, room.list), avg(others.map(id => mmrOf(id, room.list))) || mmrOf(me.pid, room.list), 0), 0));
   }
   if (room.host === socket.id || room.players.size === 0) {
     // Without the host nobody runs the round timer or CPU fighters, so the room closes.
@@ -292,7 +314,8 @@ function leaveRoom(socket) {
 }
 
 // ---------------------------------------------------------------- quick match
-const queues = { "1v1": [], "2v2": [], ranked: [] };
+const queues = { "1v1": [], "2v2": [], r_ones: [], r_twos: [], r_powers: [] };
+const sideOfSlot = (slot, fmt) => (fmt === "1v1" ? slot : slot < 2 ? 0 : 1);
 const QUICK_FILL_MS = 15000; // a 2v2 search fills with CPUs after this long if at least 2 people are waiting
 function leaveQueue(socket) {
   for (const q of Object.values(queues)) {
@@ -300,10 +323,13 @@ function leaveQueue(socket) {
     if (i >= 0) q.splice(i, 1);
   }
 }
-function startQuick(fmt, entries, ranked) {
+function startQuick(fmt, entries, list) {
   const room = makeRoom(fmt, true);
-  room.ranked = !!ranked;
-  const slots = [...Array(CAP[fmt]).keys()].sort(() => Math.random() - 0.5);
+  room.ranked = !!list;
+  room.list = list || null;
+  room.powers = list === "powers";
+  // ranked entries arrive already arranged into balanced teams
+  const slots = list ? [...Array(CAP[fmt]).keys()] : [...Array(CAP[fmt]).keys()].sort(() => Math.random() - 0.5);
   entries.forEach((e, i) => {
     const s = io.sockets.sockets.get(e.sid);
     if (s) addPlayer(room, s, slots[i]);
@@ -313,32 +339,33 @@ function startQuick(fmt, entries, ranked) {
     rooms.delete(room.code);
     for (const p of room.players.values()) {
       const s = io.sockets.sockets.get(p.sid);
-      if (s) { s.data.room = null; s.leave(room.code); queues[fmt].unshift({ sid: s.id, t: Date.now() }); }
+      if (s) { s.data.room = null; s.leave(room.code); if (!list) queues[fmt].unshift({ sid: s.id, t: Date.now() }); }
     }
     return;
   }
   startRoom(room);
 }
-// Ranked pairs people whose MMR is close; the allowed gap grows the longer they wait.
-function tryRanked() {
-  const q = queues.ranked, now = Date.now();
+// Ranked matches people whose MMR is close; the allowed gap grows the longer they wait.
+// 2s needs four people: the highest and lowest MMR team up against the middle two so teams are balanced.
+function tryRanked(list) {
+  const q = queues["r_" + list], now = Date.now(), need = list === "twos" ? 4 : 2;
   for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
-  for (let i = 0; i < q.length; i++) {
-    for (let j = i + 1; j < q.length; j++) {
-      const a = q[i], b = q[j], waited = (now - Math.min(a.t, b.t)) / 1000;
-      if (a.pid === b.pid || Math.abs(a.mmr - b.mmr) > 100 + 15 * waited) continue;
-      q.splice(j, 1); q.splice(i, 1);
-      startQuick("1v1", [a, b], true);
-      return tryRanked();
-    }
+  const byMmr = [...q].sort((a, b) => a.mmr - b.mmr);
+  for (let i = 0; i + need <= byMmr.length; i++) {
+    const group = byMmr.slice(i, i + need), waited = (now - Math.min(...group.map(e => e.t))) / 1000;
+    if (new Set(group.map(e => e.pid)).size < need) continue;
+    if (group[need - 1].mmr - group[0].mmr > 100 + 15 * waited) continue;
+    for (const e of group) q.splice(q.indexOf(e), 1);
+    startQuick(list === "twos" ? "2v2" : "1v1", list === "twos" ? [group[0], group[3], group[1], group[2]] : group, list);
+    return tryRanked(list);
   }
   for (const e of q) {
     const s = io.sockets.sockets.get(e.sid);
-    if (s) s.emit("queue", { fmt: "ranked", n: q.length, waited: Math.round((now - e.t) / 1000) });
+    if (s) s.emit("queue", { fmt: "ranked", list, n: q.length, need, waited: Math.round((now - e.t) / 1000) });
   }
 }
 function tryMatch() {
-  tryRanked();
+  for (const l of LISTS) tryRanked(l);
   for (const fmt of ["1v1", "2v2"]) {
     const q = queues[fmt];
     for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
@@ -502,46 +529,48 @@ io.on("connection", socket => {
   });
   socket.on("quickCancel", () => { leaveQueue(socket); setStatus(socket, "menu"); });
 
-  socket.on("ranked", cb => {
-    const pid = socket.data.pid, reply = typeof cb === "function" ? cb : () => {};
+  socket.on("ranked", (a, b) => {
+    const cb = typeof a === "function" ? a : b, reply = typeof cb === "function" ? cb : () => {};
+    const pid = socket.data.pid, list = listOf(typeof a === "string" ? a : "ones");
     if (!pid) return reply({ error: "Still connecting. Try again in a moment." });
     leaveRoom(socket);
     leaveQueue(socket);
-    queues.ranked.push({ sid: socket.id, pid, mmr: players.get(pid).mmr, t: Date.now() });
+    queues["r_" + list].push({ sid: socket.id, pid, mmr: mmrOf(pid, list), t: Date.now() });
     setStatus(socket, "queue");
     reply({ ok: true });
     tryMatch();
   });
 
-  socket.on("rankedBot", cb => {
+  socket.on("rankedBot", (a, b) => {
+    const cb = typeof a === "function" ? a : b;
     if (typeof cb !== "function") return;
-    const pid = socket.data.pid;
+    const pid = socket.data.pid, list = listOf(typeof a === "string" ? a : "ones");
     if (!pid) return cb({ error: "Still connecting. Try again in a moment." });
-    if (pendingBot.has(pid)) emitRated(pid, settleBot(pid, "loss"));
+    if (pendingBot.has(pid)) settleAndEmit(pid, "loss");
     leaveRoom(socket);
     leaveQueue(socket);
-    const mmr = players.get(pid).mmr;
+    const mmr = mmrOf(pid, list);
     const bot = Math.max(0, Math.round(mmr - 20 + Math.random() * 60));
     const token = randomCode(12);
-    pendingBot.set(pid, { token, bot, t: Date.now() });
+    pendingBot.set(pid, { token, bot, t: Date.now(), list });
     setStatus(socket, "playing");
-    cb({ token, botRating: bot });
+    cb({ token, botRating: bot, list, mmr });
   });
   socket.on("rankedBotResult", info => {
     const pid = socket.data.pid, g = pid && pendingBot.get(pid);
     if (!g || !info || info.token !== g.token) return;
     let result = ["win", "loss", "draw"].includes(info.result) ? info.result : "loss";
     if (result === "win" && Date.now() - g.t < MIN_BOT_WIN_MS) result = "draw"; // impossibly fast: don't count it
-    emitRated(pid, settleBot(pid, result));
+    settleAndEmit(pid, result);
     setStatus(socket, "menu");
   });
   socket.on("rankedBotQuit", () => {
     const pid = socket.data.pid;
-    if (pid && pendingBot.has(pid)) emitRated(pid, settleBot(pid, "loss"));
+    if (pid && pendingBot.has(pid)) settleAndEmit(pid, "loss");
     setStatus(socket, "menu");
   });
 
-  // Both players of a ranked match report the winning side; it only counts when the reports agree.
+  // Players report the winning side; the match counts once someone on each team agrees.
   socket.on("matchResult", info => {
     const room = rooms.get(socket.data.room);
     if (!room || !room.started || !room.ranked || room.rankedDone || !info) return;
@@ -549,14 +578,16 @@ io.on("connection", socket => {
     if (!Number.isInteger(n) || n < 1 || n > 1000 || ![0, 1].includes(w)) return;
     const me = room.players.get(socket.id);
     if (!me) return;
-    const r = room.results[n] || (room.results[n] = {});
-    if (r[me.slot] != null) return;
-    r[me.slot] = w;
+    const r = room.results[n] || (room.results[n] = { 0: null, 1: null });
+    const side = sideOfSlot(me.slot, room.fmt);
+    if (r[side] == null) r[side] = w;
     if (r[0] == null || r[1] == null) return;
     room.rankedDone = true;
-    const a = room.slots[0], b = room.slots[1];
-    if (r[0] !== r[1] || !a || !b || !a.pid || !b.pid || a.pid === b.pid) return;
-    rateHumans(room.slots[r[0]].pid, room.slots[1 - r[0]].pid);
+    if (r[0] !== r[1]) return;
+    const leavers = room.leavers || new Set(), team = s => Object.values(room.slots).filter(p => p.pid && !leavers.has(p.pid) && sideOfSlot(p.slot, room.fmt) === s).map(p => p.pid);
+    const winners = team(r[0]), losers = team(1 - r[0]);
+    if (new Set([...winners, ...losers]).size < winners.length + losers.length) return; // same person on both sides
+    rateTeams(room.list, winners, losers);
   });
 
   // Game messages (round flow, hit results) and fighter snapshots are relayed to everyone else in the room.

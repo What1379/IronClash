@@ -20,19 +20,35 @@ If you open `public/index.html` straight from your files instead, CPU modes work
 
 ## Powers mode
 An option for CPU fights (CLASSIC / ⚡ POWERS MODE on the menu) and private rooms (the host picks it in the lobby). Quick Match and Ranked stay classic.
-A purple power meter fills over time, when you land hits and when you get hit. When it glows, press `O` (or ⚡ POWER) to use your chosen power:
+A purple power meter fills over time, when you land hits and when you get hit. When it glows, press `O` (or ⚡ POWER) to use your power. Fireball is free; the rest are bought with coins in the shop's **⚡ POWERS** tab, and rarer ones are stronger:
 
-| Power | Meter | Counter it by |
-|---|---|---|
-| 🔥 Fireball | 30% | ducking, dodging or blocking. Parry it to send it back |
-| 🌋 Shockwave | 45% | dodging or parrying (it goes under guard and knocks down) |
-| ⚡ Lightning | 55% | stepping away or dodging (it can't be blocked or parried) |
-| 🌀 Teleport Strike | 50% | parrying or dodging (it hits from behind, so guard won't work) |
+| Power | Tier | Price | Meter | Counter it by |
+|---|---|---|---|---|
+| 🔥 Fireball | Common | free | 30% | ducking, dodging or blocking. Parry it to send it back |
+| 🌋 Shockwave | Common | 400 | 45% | dodging or parrying (goes under guard, knocks down) |
+| 🌀 Teleport Strike | Rare | 800 | 50% | parrying or dodging (hits from behind) |
+| ⚡ Lightning | Rare | 1000 | 55% | stepping away or dodging (unblockable) |
+| ☄️ Triple Fireball | Rare | 1200 | 45% | ducking or dodging all three |
+| ❄️ Freeze Ray | Epic | 1800 | 50% | ducking or parrying (freezes you for 1.4s) |
+| 🌠 Meteor Storm | Epic | 2200 | 65% | getting out from under the four meteors |
+| 🛡️ Force Shield | Rare | 900 | 40% | (defensive) absorbs the next 2 hits for 5s |
+| 🧛 Life Drain | Epic | 2000 | 55% | ducking, dodging or blocking (heals the caster 10 on a hit) |
+| 🌍 Earthquake | Epic | 2400 | 60% | dodging right as it lands (hits everyone, knocks down) |
+| 😡 Berserker Rage | Legendary | 3000 | 80% | keeping away for 7s (1.5× damage, no stamina cost) |
+| 🕳️ Black Hole | Legendary | 3200 | 85% | dodging out of the pull |
+| 🐉 Dragon Breath | Legendary | 3500 | 75% | blocking or getting out of its 1.2s fire cone |
 
 ## Ranked
 Ranks go Bronze → Silver → Gold → Platinum → Diamond → Champion → Grand Champion (each I–III) → **Supersonic Legend**, based on a hidden MMR that starts at 0.
-- **Find Ranked Match** pairs you with a real player near your MMR.
-- **Ranked vs Bot** gives you a bot matched to your rank: clumsy at Bronze, near-perfect at the top. It counts too.
+
+There are three ranked playlists, **each with its own rank**:
+- **1s**: classic 1v1.
+- **2s**: classic 2v2 duos. You queue solo; four players near the same MMR are split into balanced teams.
+- **⚡ Powers**: 1v1 with super powers.
+
+In each playlist:
+- **Find Ranked Match** pairs you with real players near your MMR.
+- **Ranked vs Bot** gives you bots matched to your rank: clumsy at Bronze, near-perfect at the top (in 2s you get a CPU partner). It counts too, and Powers bots use better powers the higher you climb.
 - Leaving a ranked game early counts as a loss. Casual modes never change your rank.
 
 ## Quests & shop
