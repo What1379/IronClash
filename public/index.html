@@ -85,7 +85,7 @@ button{font:inherit;cursor:pointer}
 @media (max-height:520px){.tb{width:56px;height:56px;font-size:10px}.acts{grid-template-columns:repeat(5,46px);grid-auto-rows:42px;gap:5px}.acts .tb{width:46px;height:42px;font-size:8px}}
 
 /* menus */
-#overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#05070d44,#05070dd0 75%);overflow:auto}
+#overlay{position:fixed;inset:0;height:100vh;height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#05070d44,#05070dd0 75%);overflow:auto}
 .card{width:min(560px,100%);background:linear-gradient(160deg,#111a33ee,#070b17f2);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 40px 120px #000c,inset 0 1px 0 #ffffff14;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .logo{font-size:clamp(46px,11vw,80px);font-weight:900;font-style:italic;line-height:.86;letter-spacing:-.02em;margin:0}
 .logo span{background:linear-gradient(180deg,#fff,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em}
@@ -172,9 +172,17 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 #resRank{display:flex;justify-content:center;margin:2px 0 10px}#resRank:empty{display:none}
 .coins{display:inline-flex;align-items:center;gap:6px;background:#0a1124;border:1px solid #ffd25a55;color:var(--gold);font-weight:900;border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
 .secRow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.card.side{justify-self:end;margin-right:3vw;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto}
+.card.side{min-width:0;justify-self:end;margin-right:3vw;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:hidden;display:flex;flex-direction:column}
+/* only the item list scrolls; the header, tabs and buy button stay put */
+#scrShop .tabs{flex-wrap:wrap;overflow:visible;flex:none}
+#scrShop .note,#scrShop .secRow,#scrShop .row2,#closeShop{flex:none}
+#shopItems{flex:1 1 auto;min-height:140px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:2px 6px 2px 2px;margin-right:-6px;align-content:start}
+#shopItems::-webkit-scrollbar{width:8px}#shopItems::-webkit-scrollbar-thumb{background:#ffffff30;border-radius:4px}#shopItems::-webkit-scrollbar-track{background:transparent}
 #overlay.shopOpen{background:linear-gradient(90deg,transparent 30%,#05070dd9 70%)}
-@media (max-width:760px){.card.side{justify-self:stretch;align-self:end;margin:0;max-height:56vh}#overlay.shopOpen{background:linear-gradient(180deg,transparent 30%,#05070dd9 55%)}}
+@media (max-width:760px){.card.side{justify-self:stretch;align-self:end;margin:0;width:100%;min-width:0;max-height:72vh;max-height:min(72dvh,calc(100dvh - 24px));padding:16px}
+ #scrShop .tabs{gap:4px;margin-top:8px}#scrShop .tabs .btn{padding:6px 8px;font-size:10px;border-radius:9px}
+ #scrShop .logo{font-size:32px!important}#scrShop .note{margin-top:6px;font-size:11.5px}
+ #shopItems{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));min-height:180px}#overlay.shopOpen{background:linear-gradient(180deg,transparent 30%,#05070dd9 55%)}}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-top:12px}
 .tabs .btn{flex:none;padding:8px 11px;font-size:11px}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:10px}
@@ -698,6 +706,8 @@ function separate(){
 
 // ---------------------------------------------------------------- combat resolution
 function inRange(a,d){const m=MOVES[a.move],dx=(d.x-a.x)*a.face;return m.hitsBehind?Math.abs(dx)<m.range:dx>-20&&dx<m.range}
+// Any knockout (clean hit, chip damage through a block, guard break, armor) starts a finisher when one is allowed.
+function heldInstead(a,d,dmg){if(d.hp-dmg>0||!finisherAllowed(a,d))return false;d.hp=1;d.vx=0;setState(d,'held');return true}
 function hurt(d,v){d.hp=Math.max(0,d.hp-v);if(d.hp<=0){setState(d,'ko');d.vx*=1.5}}
 // Runs on whoever owns the defender (offline: always; online: the defender's own client).
 function resolveHit(a,d){
@@ -716,12 +726,12 @@ function resolveHit(a,d){
  if(guarding&&facing&&!m.low&&!m.unblockable){
   if(powersOn)d.pw=Math.min(100,d.pw+3);
   d.st-=m.stBlock;d.regen=.6;d.vx=a.face*m.push*.8;
-  if(d.st<=0){d.st=0;d.exhausted=true;setState(d,'stagger',.9);const dmg=m.dmg*.5;hurt(d,dmg);return{r:'break',dmg,ko:d.hp<=0}}
-  setState(d,'blockstun',m.blockstun);const dmg=m.dmg*.1;hurt(d,dmg);
+  if(d.st<=0){d.st=0;d.exhausted=true;setState(d,'stagger',.9);const dmg=m.dmg*.5;if(heldInstead(a,d,dmg))return{r:'break',dmg,ko:false,fin:true};hurt(d,dmg);return{r:'break',dmg,ko:d.hp<=0}}
+  setState(d,'blockstun',m.blockstun);const dmg=m.dmg*.1;if(heldInstead(a,d,dmg))return{r:'block',dmg,ko:false,fin:true};hurt(d,dmg);
   return{r:'block',dmg,ko:d.hp<=0};
  }
  if(d.state==='attack'&&MOVES[d.move].armor&&!d.armorUsed&&d.t<d.su+MOVES[d.move].active){
-  d.armorUsed=true;const dmg=m.dmg*.5;hurt(d,dmg);return{r:'armor',dmg,ko:d.hp<=0};
+  d.armorUsed=true;const dmg=m.dmg*.5;if(heldInstead(a,d,dmg))return{r:'armor',dmg,ko:false,fin:true};hurt(d,dmg);return{r:'armor',dmg,ko:d.hp<=0};
  }
  let mult=1,tag='';
  const ph=phase(d);
@@ -736,7 +746,7 @@ function resolveHit(a,d){
  setState(d,'hitstun',m.hitstun*(tag?1.2:1)+lag);
  d.vx=a.face*m.push*(tag?1.3:1);d.flash=.12;d.parryT=0;d.buf=null;
  // the blow that would knock someone out starts a finisher instead (when a human is involved)
- if(d.hp-dmg<=0&&finisherAllowed(a,d)){d.hp=1;d.vx=0;setState(d,'held');return{r:'hit',dmg,tag,combo:d.combo,ko:false,fin:true}}
+ if(heldInstead(a,d,dmg))return{r:'hit',dmg,tag,combo:d.combo,ko:false,fin:true};
  hurt(d,dmg);
  if(m.knockdown&&d.state!=='ko')setState(d,'down',.85);
  if(m.freeze&&d.state!=='ko'){setState(d,'stagger',m.freeze);d.frozenT=m.freeze}
@@ -2640,7 +2650,7 @@ $('closeQuests').onclick=()=>showScreen('scrMain');
 $('openShop').onclick=openShop;
 $('closeShop').onclick=showMenu;
 $('shopAction').onclick=shopAction;
-$('shopTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;shopCat=b.dataset.c;shopSel=null;if(me&&mode==='preview')me.look=Object.assign({},profile.equip);renderShop()});
+$('shopTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;shopCat=b.dataset.c;shopSel=null;$('shopItems').scrollTop=0;if(me&&mode==='preview')me.look=Object.assign({},profile.equip);renderShop()});
 $('closeRanked').onclick=()=>showScreen('scrMain');
 $('rankedFind').onclick=rankedSearch;
 $('rankTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-l]');if(!b)return;rankList=b.dataset.l;store('ic_rankList',rankList);renderRank()});
@@ -2832,7 +2842,7 @@ function renderShop(){
  renderCoins();
  for(const b of $('shopTabs').children)b.classList.toggle('sel',b.dataset.c===shopCat);
  $('shopHint').textContent=CAT_HINT[shopCat];
- const box=$('shopItems');box.innerHTML='';
+ const box=$('shopItems'),keepScroll=box.scrollTop;box.innerHTML='';
  for(const it of SHOP[shopCat]){
   const own=profile.owned.includes(it.id),eq=profile.equip[shopCat]===it.id,b=document.createElement('button');
   b.className='item'+((shopSel||profile.equip[shopCat])===it.id?' sel':'');
@@ -2841,6 +2851,7 @@ function renderShop(){
   b.onclick=()=>{shopSel=it.id;previewItem(it);renderShop()};
   box.appendChild(b);
  }
+ box.scrollTop=keepScroll;
  const sel=ITEM[shopSel||profile.equip[shopCat]],act=$('shopAction');
  $('shopSelName').textContent=sel.name;
  if(sel.power)$('shopHint').textContent=`${sel.tier}: ${POWERS[sel.power].tip} Uses ${POWERS[sel.power].cost}% of the power meter.`;
