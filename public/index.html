@@ -78,9 +78,10 @@ button{font:inherit;cursor:pointer}
 .tb.duck{border-color:#7cf7ff99;width:62px;height:62px}
 .rightPad{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .tb.power{width:auto;height:46px;border-radius:14px;border-color:#b98cff;background:radial-gradient(circle at 35% 30%,#d38bff55,#1a1030cc 75%)}
-.acts{display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:70px 70px;gap:10px}
+.acts{display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:70px 70px 62px;gap:10px}
 .tb.jab,.tb.upper{border-color:#2ef2d899}.tb.heavy{border-color:#ff476699}.tb.kick{border-color:#b98cff99}.tb.dodge{border-color:#ffd25a88}
-@media (max-height:520px){.tb{width:56px;height:56px;font-size:10px}.acts{grid-template-columns:repeat(3,56px);grid-template-rows:56px 56px;gap:8px}}
+.tb.special{border-color:#ff9a3d99;border-radius:16px;height:auto;font-size:10px}
+@media (max-height:520px){.tb{width:56px;height:56px;font-size:10px}.acts{grid-template-columns:repeat(3,56px);grid-template-rows:56px 56px 50px;gap:8px}}
 
 /* menus */
 #overlay{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#05070d44,#05070dd0 75%);overflow:auto}
@@ -194,6 +195,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 #finTitle{font-size:clamp(34px,8vw,80px);font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff;text-shadow:0 0 30px #ff4766,0 6px 20px #000}
 #finUI.escape #finTitle{text-shadow:0 0 30px #2ef2d8,0 6px 20px #000}
 #finUI.watch #finTitle{font-size:clamp(20px,4vw,38px)}
+#finKey.wait{color:var(--gold);border-color:var(--gold);box-shadow:0 0 40px #ffd25a66,0 10px 40px #000c}
 #finKey{min-width:130px;height:130px;padding:0 22px;border-radius:24px;background:#0a1124ee;border:3px solid #fff;display:grid;place-items:center;font-size:72px;font-weight:900;color:#fff;box-shadow:0 0 40px #ff476688,0 10px 40px #000c;font-family:ui-monospace,Menlo,Consolas,monospace}
 .finBar{width:min(320px,70vw);height:10px;background:#0009;border-radius:6px;overflow:hidden;border:1px solid #fff4}
 .finBar>div{height:100%;width:100%;background:linear-gradient(90deg,#ff4766,#ffd25a)}
@@ -220,13 +222,14 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div id="banner"><div class="big" id="bigText"></div><div class="sub" id="subText"></div></div>
  <div class="combo" id="combo1"><b></b><span></span></div>
  <div class="combo" id="combo2"><b></b><span></span></div>
- <div id="keys"><b>A D</b> move · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge<span id="keysPower" hidden> · <b>O</b> power</span></div>
+ <div id="keys"><b>A D</b> move · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>Y</b> double · <b>H</b> hammer · <b>N</b> tornado · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge<span id="keysPower" hidden> · <b>O</b> power</span></div>
  <div id="pad" hidden>
   <div class="dpad"><button class="tb" data-k="t_left">◀</button><button class="tb duck" data-k="t_duck">DUCK</button><button class="tb" data-k="t_right">▶</button></div>
   <div class="rightPad"><button class="tb power" data-k="t_power" id="powerBtn" hidden>⚡ POWER</button>
   <div class="acts">
    <button class="tb dodge" data-k="t_dodge">DODGE</button><button class="tb heavy" data-k="t_heavy">HEAVY</button><button class="tb kick" data-k="t_kick">KICK</button>
    <button class="tb guard" data-k="t_guard">GUARD</button><button class="tb jab" data-k="t_jab">JAB</button><button class="tb upper" data-k="t_upper">UPPER</button>
+   <button class="tb special" data-k="t_double">DOUBLE</button><button class="tb special" data-k="t_hammer">HAMMER</button><button class="tb special" data-k="t_tornado">TORNADO</button>
   </div></div>
  </div>
 </div>
@@ -293,9 +296,12 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Kick</b><span>Front kick with the longest reach. It shoves your rival away, so use it to control spacing.</span>
     <b>Roundhouse</b><span>Forward + Kick. Huge damage and knocks your rival down, but it's slow and telegraphed (orange foot).</span>
     <b>Sweep</b><span>Back + Kick. A low attack that goes under guard and knocks down. The foot glows blue, so parry or dodge it.</span>
+    <b>Double Punch</b><span>Jab then cross, two fast hits that combo. High, so it can be ducked.</span>
+    <b>Hammer Fist</b><span>Slow overhead smash (orange glow). Beats ducking and crushes guards.</span>
+    <b>Tornado Kick</b><span>Leaping spin kick with long reach that knocks down. You're in the air, so sweeps and shockwaves miss you.</span>
     <b>Duck</b><span>Hold S / ↓ (or DUCK) to crouch under jabs, heavies, roundhouses and fireballs, then punish. Kicks, sweeps and uppercuts still catch you.</span>
     <b>Powers</b><span>In Powers mode a purple meter fills as you fight. When it glows, press O / POWER for your super power: Fireball, Shockwave, Lightning or Teleport Strike.</span>
-    <b>Finishers</b><span>Land the knockout blow and you go first-person: hit the keys shown before the timer runs out to finish them. Miss one and they get back up with 25% health. If a CPU takes you down, hit the keys to break free. You get about 2–3 seconds per key.</span>
+    <b>Finishers</b><span>Land the knockout blow and you go first-person: after a 2-second countdown, hit the keys shown before the timer runs out to finish them. Miss one and they get back up with 25% health. If a CPU takes you down, hit the keys to break free. You get about 4–6 seconds per key.</span>
     <b>Guard</b><span>Hold it to block. Every blocked hit drains stamina, and running dry means a guard break.</span>
     <b>Parry</b><span>Tap guard just as a hit lands. The attacker is staggered and wide open.</span>
     <b>Dodge</b><span>Quick invincible dash, backwards or through your rival. Dodge an attack to power up your next hit (PUNISH ×1.6).</span>
@@ -303,7 +309,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Stamina</b><span>Every action costs some. Empty it and you're exhausted and slow until it recovers.</span>
     <b>2 vs 2</b><span>Four fighters at once. You can only block attacks from the rival you're facing, so team up and hit from both sides. A team wins the round when both rivals are down.</span>
    </div>
-   <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
+   <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>Y</kbd> double punch · <kbd>H</kbd> hammer fist · <kbd>N</kbd> tornado kick · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
   </details>
  </div>
 
@@ -420,6 +426,11 @@ const MOVES={
  round:{startup:.36, active:.10,recovery:.45,dmg:18,range:160,cost:26,push:380,hitstun:.50,blockstun:.34,stBlock:40,chainSu:.24,high:true,limb:'ff',hy:-145,wind:'roundWind',hit:'roundHit',tele:'255,150,40',knockdown:true},
  sweep:{startup:.24, active:.09,recovery:.42,dmg:8, range:152,cost:16,push:160,hitstun:.40,blockstun:.20,stBlock:10,chainSu:.20,limb:'ff',hy:-12, wind:'sweepWind',hit:'sweepHit',tele:'90,180,255',low:true,knockdown:true},
  // Powers mode. The teleport strike is a normal attack; the others are hazards (projectiles / strikes) flying across the arena.
+ // airborne: low attacks miss during startup/active; next: automatically follows up with that move
+ double: {startup:.10,active:.06,recovery:.10,dmg:5, range:122,cost:12,push:90, hitstun:.34,blockstun:.18,stBlock:8, limb:'fh',hy:-160,wind:'jabWind',hit:'jabHit',high:true,next:'double2'},
+ double2:{startup:.05,active:.07,recovery:.24,dmg:7, range:128,cost:0, push:200,hitstun:.38,blockstun:.20,stBlock:10,limb:'rh',hy:-156,wind:'jabHit',hit:'crossHit',high:true},
+ hammer: {startup:.32,active:.10,recovery:.42,dmg:15,range:118,cost:22,push:260,hitstun:.55,blockstun:.32,stBlock:34,chainSu:.22,limb:'rh',hy:-120,wind:'hammerWind',hit:'hammerHit',tele:'255,150,40',antiDuck:true},
+ tornado:{startup:.28,active:.12,recovery:.42,dmg:16,range:168,cost:24,push:420,hitstun:.50,blockstun:.32,stBlock:30,chainSu:.24,limb:'ff',hy:-130,wind:'tornadoWind',hit:'tornadoHit',knockdown:true,airborne:true},
  tstrike:{startup:.22,active:.09,recovery:.40,dmg:15,range:140,cost:0,push:380,hitstun:.50,blockstun:.30,stBlock:30,limb:'rh',hy:-150,wind:'heavyWind',hit:'heavyHit',tele:'190,120,255'},
  fireball:{dmg:10,push:260,hitstun:.42,blockstun:.25,stBlock:14,hy:-150,high:true},
  shock:{dmg:12,push:200,hitstun:.45,blockstun:.25,stBlock:0,hy:-15,low:true,knockdown:true},
@@ -461,7 +472,7 @@ const AI_LV=[
  {name:'CONTENDER',react:.27,parry:.18,dodge:.2, block:.45,punish:.7, aggro:.5, chain:.65,think:.33,chainDelay:.05},
  {name:'ELITE',    react:.17,parry:.4, dodge:.25,block:.3, punish:.95,aggro:.6, chain:.95,think:.2, chainDelay:.01}
 ];
-const NOIN=Object.freeze({left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,dodgeP:false,guardP:false,powerP:false});
+const NOIN=Object.freeze({left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,dodgeP:false,guardP:false,powerP:false});
 let powersOn=false,hazards=[],hzSeq=0;
 
 // ---------------------------------------------------------------- state
@@ -507,7 +518,7 @@ function spend(f,c){f.st=Math.max(0,f.st-c);f.regen=.55;if(f.st<=0)f.exhausted=t
 function tired(f){if(f===me&&mode!=='demo'&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'TIRED','#ff9a3d',16)}}
 function startAttack(f,name,chained){
  const m=MOVES[name];
- if(f.rageT<=0&&(f.exhausted||f.st<m.cost)){tired(f);return false}
+ if(m.cost>0&&f.rageT<=0&&(f.exhausted||f.st<m.cost)){tired(f);return false}
  f.state='attack';f.t=0;f.move=name;f.su=chained&&m.chainSu?m.chainSu:m.startup;
  f.hasHit=false;f.seenActive=false;f.canChain=false;f.atkId=++atkSeq;f.chain=chained?f.chain+1:1;
  f.parryT=0;f.trail=[];if(f.rageT<=0)spend(f,m.cost);
@@ -557,6 +568,9 @@ function stepFighter(f,inp,dt){
  if(inp.jabP)f.buf={a:'jab',life:.16};
  if(inp.heavyP)f.buf={a:'heavy',life:.16};
  if(inp.upperP)f.buf={a:'upper',life:.16};
+ if(inp.doubleP)f.buf={a:'double',life:.16};
+ if(inp.hammerP)f.buf={a:'hammer',life:.16};
+ if(inp.tornadoP)f.buf={a:'tornado',life:.16};
  if(inp.kickP){const rel=((inp.right?1:0)-(inp.left?1:0))*f.face;f.buf={a:rel>0?'round':rel<0?'sweep':'kick',life:.16}}
  if(inp.dodgeP)f.buf={a:'dodge',life:.16};
  if(f.buf&&(f.buf.life-=dt)<=0)f.buf=null;
@@ -574,6 +588,8 @@ function stepFighter(f,inp,dt){
     const a=f.buf.a;f.buf=null;startAttack(f,a,true);break;
    }
    if((f.move==='heavy'||f.move==='round')&&f.t<f.su)f.x+=f.face*70*dt;
+   if(f.move==='tornado'&&f.t<f.su+m.active)f.x+=f.face*110*dt;
+   if(f.t>=f.su+m.active+m.recovery&&m.next){startAttack(f,m.next,true);break}
    if(f.t>=f.su+m.active+m.recovery){setState(f,'idle');f.chain=0;f.canChain=false}
    break}
   case 'dodge':
@@ -626,6 +642,7 @@ function resolveHit(a,d){
  if(d.shieldHits>0&&d.shieldT>0){d.shieldHits--;if(!d.shieldHits)d.shieldT=0;return{r:'shield'}}
  if(d.state==='dodge'&&d.t>=DODGE.i0&&d.t<=DODGE.i1){d.counterT=.9;return{r:'dodge'}}
  if(d.state==='duck'&&m.high){d.counterT=.6;return{r:'duck'}}
+ if(d.state==='attack'&&MOVES[d.move].airborne&&d.t<d.su+MOVES[d.move].active&&m.low)return{r:'jump'};
  const facing=d.face!==a.face, dfree=d.state==='idle'||d.state==='walk'||d.state==='block'||d.state==='duck';
  if(d.parryT>0&&facing&&dfree&&!m.unblockable){
   d.parryT=0;d.parryLock=0;d.st=Math.min(100,d.st+15);d.parryFx=.3;setState(d,'idle');
@@ -841,7 +858,7 @@ function drawHazards(t){
 // Landing a knockout blow freezes the fight. A human attacker gets a first-person key sequence (FINISH IT);
 // a human defender facing a CPU gets BREAK FREE. Fail and the downed fighter gets back up with 25% health.
 let fin=null;
-const FIN_KEYS='asdfjklewruio'.split(''),FIN_SYMS=['▲','●','■','✕'];
+const FIN_KEYS='asdfjklewruio'.split(''),FIN_SYMS=['▲','●','■','✕'],FIN_DELAY=2; // seconds to get ready before the first key
 function finisherAllowed(a,d){
  if((mode!=='cpu'&&mode!=='online')||fin||match.phase!=='fight')return false;
  const A=a.src||a;
@@ -853,7 +870,7 @@ function beginFinisher(a,d){
  startFin(A.slot,d.slot);
 }
 // How tight the timer is: tougher CPUs (faster reactions) give you less time.
-function finLimit(cpu){if(!cpu||!cpu.ai)return 2.5;return lerp(3,2,clamp((.62-cpu.ai.L.react)/.52,0,1))}
+function finLimit(cpu){if(!cpu||!cpu.ai)return 5;return lerp(6,4,clamp((.62-cpu.ai.L.react)/.52,0,1))}
 function startFin(aSlot,dSlot){
  const A=fighters[aSlot],D=fighters[dSlot];if(!A||!D||fin)return;
  if(D.state!=='held'){D.hp=Math.max(1,D.hp);setState(D,'held')}
@@ -878,11 +895,13 @@ function renderFinSteps(){
  const playing=fin&&(fin.role==='finish'||fin.role==='escape');
  $('finKey').hidden=!playing||fin.result!=null;$('finBar').hidden=!playing||fin.result!=null;
  if(!playing)return;
- $('finKey').textContent=(fin.steps[fin.idx]||'').toUpperCase();
+ if(fin.t<FIN_DELAY){$('finKey').textContent=Math.ceil(FIN_DELAY-fin.t);$('finKey').classList.add('wait');$('finBarFill').style.width='100%'}
+ else{$('finKey').textContent=(fin.steps[fin.idx]||'').toUpperCase();$('finKey').classList.remove('wait')}
  $('finDots').innerHTML=fin.steps.map((_,i)=>`<i class="${i<fin.idx?'on':''}"></i>`).join('');
 }
 function finPress(k){
  if(!fin||fin.result!=null||(fin.role!=='finish'&&fin.role!=='escape'))return;
+ if(fin.t<FIN_DELAY)return; // still counting down
  if(k===fin.steps[fin.idx]){
   fin.idx++;fin.stepT=0;fin.punch=.18;fin.hand^=1;fin.shake=10;sfx(fin.idx%2?'jab':'heavy');
   const tgt=fin.role==='escape'?fin.a:fin.d;tgt.flash=.07;
@@ -915,13 +934,15 @@ function updateFin(dt){
  for(const f of [fin.a,fin.d]){if(!f)continue;f.flash=Math.max(0,f.flash-dt);if(f===fin.d)f.t+=dt;updateVisual(f,dt)}
  if(fin.result==null){
   if(fin.role==='finish'||fin.role==='escape'){
+   if(fin.t<FIN_DELAY){renderFinSteps();return}
+   if(fin.t-dt<FIN_DELAY){fin.stepT=0;renderFinSteps();sfx('bell')}
    fin.stepT+=dt;
    $('finBarFill').style.width=Math.max(0,100-fin.stepT/fin.limit*100)+'%';
    if(fin.stepT>fin.limit)finishFin(false);
-  }else if(fin.role==='auto'&&fin.t>1.6){
+  }else if(fin.role==='auto'&&fin.t>1.6+FIN_DELAY){
    // CPU vs CPU: better CPUs finish more often
    const L=fin.a.ai?fin.a.ai.L:AI_LV[1];finishFin(Math.random()<lerp(.45,.9,clamp((.62-L.react)/.52,0,1)));
-  }else if(fin.role==='watch'&&fin.d.owner==='local'&&fin.t>30){fin.role='auto';finishFin(false)} // the other player vanished
+  }else if(fin.role==='watch'&&fin.d.owner==='local'&&fin.t>60+FIN_DELAY){fin.role='auto';finishFin(false)} // the other player vanished
   return;
  }
  fin.endT+=dt;
@@ -966,12 +987,13 @@ function renderFinisher(now){
 // ---------------------------------------------------------------- AI
 function makeAI(lv){return{L:typeof lv==='object'?lv:AI_LV[lv],seen:0,react:-1,guardT:0,dir:0,dirT:0,thinkT:0,vulnSeen:false,punishT:-1,chainFor:0,chainGo:false,chainT:0}}
 function aiThink(ai,f,o,dt){
- const L=ai.L,inp={left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,dodgeP:false,guardP:false,powerP:false};
+ const L=ai.L,inp={left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,dodgeP:false,guardP:false,powerP:false};
  const dist=Math.abs(o.x-f.x),tw=o.x>f.x?1:-1,oph=phase(o),freeS=f.state==='idle'||f.state==='walk'||f.state==='block';
  const oDown=o.state==='down'||o.state==='getup'||o.state==='ko';
  const go=d=>{if(d>0)inp.right=true;else if(d<0)inp.left=true};
  const press=n=>{
   if(n==='jab')inp.jabP=true;else if(n==='heavy')inp.heavyP=true;else if(n==='upper')inp.upperP=true;
+  else if(n==='double')inp.doubleP=true;else if(n==='hammer')inp.hammerP=true;else if(n==='tornado')inp.tornadoP=true;
   else{inp.kickP=true;inp.left=inp.right=false;if(n==='round')go(tw);else if(n==='sweep')go(-tw)}
  };
  // read incoming attacks after a human-like reaction delay
@@ -983,7 +1005,7 @@ function aiThink(ai,f,o,dt){
    const r=Math.random(),low=MOVES[o.move].low,canDodge=f.st>=DODGE.cost&&!f.exhausted;
    if(r<L.parry){inp.guardP=true;ai.guardT=.3}
    else if(r<L.parry+L.dodge&&canDodge){if(MOVES[o.move].high&&Math.random()<.5)ai.duckT=.45;else{inp.dodgeP=true;if(L.parry>.3&&Math.random()<.35)go(tw)}}
-   else if(r<L.parry+L.dodge+L.block){if(!low)ai.guardT=rnd(.35,.6);else if(canDodge&&Math.random()<L.punish)inp.dodgeP=true}
+   else if(r<L.parry+L.dodge+L.block){if(!low)ai.guardT=rnd(.35,.6);else if(Math.random()<L.parry+.2&&f.st>=MOVES.tornado.cost)inp.tornadoP=true;else if(canDodge&&Math.random()<L.punish)inp.dodgeP=true}
   }
  }
  // punish openings
@@ -1024,9 +1046,10 @@ function aiThink(ai,f,o,dt){
    else if(r<L.aggro+.1){ai.dir=tw;ai.dirT=rnd(.1,.25)}
    else ai.guardT=rnd(.25,.4);
   }
-  else if(dist<75){if(r<.35)press('jab');else if(r<.55)press('upper');else if(r<.75){ai.dir=-tw;ai.dirT=.25}else ai.guardT=.35}
+  else if(dist<75){if(r<.25)press('jab');else if(r<.38)press('double');else if(r<.55)press('upper');else if(r<.75){ai.dir=-tw;ai.dirT=.25}else ai.guardT=.35}
   else{
-   if(turtle&&r<L.aggro*.7)press(Math.random()<.55?'sweep':'round');
+   if((turtle||o.state==='duck')&&r<L.aggro*.7)press(Math.random()<.4?'sweep':Math.random()<.5?'hammer':'round');
+   else if(r<L.aggro*.12)press(dist>130?'tornado':'double');
    else if(r<L.aggro*.45)press('jab');
    else if(r<L.aggro*.65)press('heavy');
    else if(r<L.aggro*.8)press(Math.random()<.5?'kick':'sweep');
@@ -1114,7 +1137,7 @@ function fxRes(a,d,res){
  const m=MOVES[a.move],heavy=m.dmg>=11,hx=d.x-a.face*22,hy=m.hy;
  if(a.state==='hazard'&&res.r==='hit'&&a.move==='fireball')ring(hx,hy,60,'#ffb347');
  if(mode==='cpu'||mode==='online'){
-  if((a.src||a)===me&&res.r==='hit'){questEvent('hit');if(a.move==='kick'||a.move==='round'||a.move==='sweep')questEvent('kick');if(a.move==='upper')questEvent('upper');if(res.kd)questEvent('kd');if(res.combo===3)questEvent('combo')}
+  if((a.src||a)===me&&res.r==='hit'){questEvent('hit');if(a.move==='kick'||a.move==='round'||a.move==='sweep')questEvent('kick');if(a.move==='upper')questEvent('upper');if(a.move==='double2'||a.move==='hammer'||a.move==='tornado')questEvent('special');if(res.kd)questEvent('kd');if(res.combo===3)questEvent('combo')}
   if(d===me&&res.r==='parry')questEvent('parry');
   if(d===me&&res.r==='dodge')questEvent('dodge');
   if(d===me&&res.r==='duck')questEvent('duck');
@@ -1140,6 +1163,7 @@ function fxRes(a,d,res){
    break;
   case 'dodge':floater(d.x,-215,'DODGE!','#ffd25a',18);sfx('whoosh');if(mode==='cpu'&&d===me)slowmo(.45,.3);break;
   case 'duck':floater(d.x,-160,'DUCK!','#7cf7ff',18);sfx('whoosh');break;
+  case 'jump':floater(d.x,-260,'JUMPED!','#7cf7ff',18);sfx('whoosh');break;
   case 'shield':ring(d.x,-110,95,'#5fb4ff');sparks(hx,hy,a.face,10,'#bfe4ff',2);floater(d.x,-230,'SHIELD','#5fb4ff',18);sfx('block');break;
  }
 }
@@ -1206,7 +1230,12 @@ const POSES={
  duck:     {hip:[-4,-52],chest:[6,-104], head:[12,-124], fh:[32,-118], rh:[20,-108], ff:[30,0],rf:[-32,0]},
  castfire: {hip:[0,-86], chest:[12,-148],head:[14,-170], fh:[74,-150], rh:[66,-142], ff:[38,0],rf:[-30,0]},
  castshock:{hip:[6,-58], chest:[24,-106],head:[32,-124], fh:[54,-18],  rh:[32,-58],  ff:[38,0],rf:[-34,0]},
- castbolt: {hip:[0,-88], chest:[2,-150], head:[4,-174],  fh:[14,-228], rh:[-10,-128],ff:[28,0],rf:[-28,0]}
+ castbolt: {hip:[0,-88], chest:[2,-150], head:[4,-174],  fh:[14,-228], rh:[-10,-128],ff:[28,0],rf:[-28,0]},
+ crossHit: {hip:[8,-86], chest:[18,-148],head:[20,-170], fh:[30,-150], rh:[104,-154],ff:[38,0],rf:[-24,0]},
+ hammerWind:{hip:[-6,-90],chest:[-6,-152],head:[-4,-174],fh:[8,-224],  rh:[-6,-228], ff:[30,0],rf:[-32,0]},
+ hammerHit:{hip:[12,-80],chest:[30,-132],head:[38,-150], fh:[82,-100], rh:[74,-92],  ff:[42,0],rf:[-26,0]},
+ tornadoWind:{hip:[0,-100],chest:[-6,-158],head:[-4,-180],fh:[20,-160],rh:[-14,-150],ff:[10,-70],rf:[-20,-30]},
+ tornadoHit:{hip:[4,-104],chest:[-26,-152],head:[-32,-172],fh:[-2,-158],rh:[-30,-140],ff:[100,-130],rf:[-24,-40]}
 };
 function mixPose(a,b,t){const o={};for(const k of PK)o[k]=[lerp(a[k][0],b[k][0],t),lerp(a[k][1],b[k][1],t)];return o}
 const clonePose=a=>mixPose(a,a,0);
@@ -1298,6 +1327,8 @@ function drawFighter(f,opt={}){
  const T=TEAMS[f.team],tint=opt.tint,C=c=>tint||c,now=performance.now()/1000;
  ctx.save();
  ctx.translate(wx(f.x),floorY);ctx.scale(cam.s*f.face,cam.s*(opt.reflect?-1:1));
+ const tm=f.state==='attack'&&f.move==='tornado'?MOVES.tornado:null,spin=tm&&f.t<f.su+tm.active?f.t/(f.su+tm.active):0;
+ if(spin){ctx.translate(0,-Math.sin(spin*Math.PI)*55);const c=Math.cos(spin*Math.PI*2);ctx.scale(Math.abs(c)<.08?.08*Math.sign(c||1):c,1)}
  const flip=flipState(f);
  if(flip){ctx.translate(0,-flip.lift-90);ctx.rotate(-flip.ang);ctx.translate(0,90)}
  if(opt.alpha!=null)ctx.globalAlpha=opt.alpha;
@@ -1803,7 +1834,8 @@ function readInput(){
   guardP:p('l')||p('shift')||p('t_guard'),
   duck:h('s')||h('arrowdown')||h('t_duck'),powerP:p('o')||p('t_power'),
   jabP:p('j')||p('z')||p('t_jab'),heavyP:p('k')||p('x')||p('t_heavy'),
-  upperP:p('u')||p('v')||p('t_upper'),kickP:p('i')||p('c')||p('t_kick'),dodgeP:p(' ')||p('t_dodge')
+  upperP:p('u')||p('v')||p('t_upper'),kickP:p('i')||p('c')||p('t_kick'),
+  doubleP:p('y')||p('t_double'),hammerP:p('h')||p('t_hammer'),tornadoP:p('n')||p('t_tornado'),dodgeP:p(' ')||p('t_dodge')
  };
  for(const k in pressed)delete pressed[k];
  return r;
@@ -2566,7 +2598,8 @@ const QUESTS=[
  {ev:'online',t:'Play {n} online matches',n:[2,4,6],c:[140,260,380]},
  {ev:'duck',t:'Duck under {n} attacks',n:[3,6,10],c:[100,180,280]},
  {ev:'power',t:'Use {n} super powers',n:[3,6,10],c:[110,190,300]},
- {ev:'finish',t:'Land {n} finishers',n:[1,2,4],c:[150,260,450]}
+ {ev:'finish',t:'Land {n} finishers',n:[1,2,4],c:[150,260,450]},
+ {ev:'special',t:'Land {n} double punches, hammer fists or tornado kicks',n:[5,10,18],c:[110,190,300]}
 ];
 function newQuest(active){
  const used=new Set(active.map(q=>QUESTS[q.q]&&QUESTS[q.q].ev));
