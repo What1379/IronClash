@@ -223,10 +223,13 @@ function setStatus(socket, status) {
 
 // ---------------------------------------------------------------- rooms
 // code -> { code, fmt, quick, host: socketId, players: Map<socketId, {sid, slot, pid, name}>, started, slots, results, created }
-// Slots: 1v1 uses 0 (left team) and 1 (right team); 2v2 uses 0,1 (left team) and 2,3 (right team).
+// Formats are "AvB" with 1-4 fighters per team (rooms can pick any; Quick Match and Ranked use 1v1 and 2v2).
+// Slots 0..A-1 are the left team and A..A+B-1 the right team.
 const rooms = new Map();
-const CAP = { "1v1": 2, "2v2": 4 };
-const fmtOf = v => (v === "2v2" ? "2v2" : "1v1");
+const teamsOf = fmt => fmt.split("v").map(Number);
+const capOf = fmt => teamsOf(fmt)[0] + teamsOf(fmt)[1];
+const fmtOf = v => (/^[1-4]v[1-4]$/.test(String(v)) ? String(v) : "1v1");
+const quickFmt = v => (v === "2v2" ? "2v2" : "1v1");
 
 function makeRoom(fmt, quick) {
   let code;
@@ -237,7 +240,7 @@ function makeRoom(fmt, quick) {
 }
 function freeSlot(room) {
   const used = new Set([...room.players.values()].map(p => p.slot));
-  for (let i = 0; i < CAP[room.fmt]; i++) if (!used.has(i)) return i;
+  for (let i = 0; i < capOf(room.fmt); i++) if (!used.has(i)) return i;
   return -1;
 }
 function addPlayer(room, socket, slot) {
@@ -264,7 +267,7 @@ function startRoom(room) {
   room.slots = bySlot;
   const slots = [];
   let bots = 0;
-  for (let i = 0; i < CAP[room.fmt]; i++) {
+  for (let i = 0; i < capOf(room.fmt); i++) {
     const p = bySlot[i];
     if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true, power: POWER_IDS[Math.floor(Math.random() * POWER_IDS.length)] }); continue; }
     const sock = io.sockets.sockets.get(p.sid), look = sock ? sock.data.look : {}, power = sock ? sock.data.power : "fireball";
@@ -315,7 +318,7 @@ function leaveRoom(socket) {
 
 // ---------------------------------------------------------------- quick match
 const queues = { "1v1": [], "2v2": [], r_ones: [], r_twos: [], r_powers: [] };
-const sideOfSlot = (slot, fmt) => (fmt === "1v1" ? slot : slot < 2 ? 0 : 1);
+const sideOfSlot = (slot, fmt) => (slot < teamsOf(fmt)[0] ? 0 : 1);
 const QUICK_FILL_MS = 15000; // a 2v2 search fills with CPUs after this long if at least 2 people are waiting
 function leaveQueue(socket) {
   for (const q of Object.values(queues)) {
@@ -329,7 +332,7 @@ function startQuick(fmt, entries, list) {
   room.list = list || null;
   room.powers = list === "powers";
   // ranked entries arrive already arranged into balanced teams
-  const slots = list ? [...Array(CAP[fmt]).keys()] : [...Array(CAP[fmt]).keys()].sort(() => Math.random() - 0.5);
+  const slots = list ? [...Array(capOf(fmt)).keys()] : [...Array(capOf(fmt)).keys()].sort(() => Math.random() - 0.5);
   entries.forEach((e, i) => {
     const s = io.sockets.sockets.get(e.sid);
     if (s) addPlayer(room, s, slots[i]);
@@ -369,7 +372,7 @@ function tryMatch() {
   for (const fmt of ["1v1", "2v2"]) {
     const q = queues[fmt];
     for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
-    const need = CAP[fmt];
+    const need = capOf(fmt);
     while (q.length >= need) startQuick(fmt, q.splice(0, need));
     if (fmt === "2v2" && q.length >= 2 && Date.now() - q[0].t > QUICK_FILL_MS) startQuick(fmt, q.splice(0, q.length));
     for (const e of q) {
@@ -481,13 +484,14 @@ io.on("connection", socket => {
   socket.on("setFmt", raw => {
     const room = rooms.get(socket.data.room), fmt = fmtOf(raw);
     if (!room || room.host !== socket.id || room.started || room.fmt === fmt) return;
-    if (CAP[fmt] < room.players.size) return;
-    // Moving between formats keeps the teams: 1v1 slot 1 is the right team, which is slots 2-3 in 2v2.
-    for (const p of room.players.values()) p.slot = fmt === "2v2" ? (p.slot === 1 ? 2 : p.slot) : (p.slot >= 2 ? 1 : 0);
-    const used = new Set();
-    for (const p of room.players.values()) {
-      while (used.has(p.slot)) p.slot = (p.slot + 1) % CAP[fmt];
-      used.add(p.slot);
+    if (capOf(fmt) < room.players.size) return;
+    // Keep everyone on the same side where there's room; anyone who doesn't fit moves to the other team.
+    const [na] = teamsOf(fmt), cap = capOf(fmt);
+    const free = [[...Array(na).keys()], [...Array(cap - na).keys()].map(i => na + i)];
+    const list = [...room.players.values()].sort((a, b) => (a.sid === room.host ? -1 : b.sid === room.host ? 1 : 0));
+    for (const p of list) {
+      const side = sideOfSlot(p.slot, room.fmt);
+      p.slot = free[side].length ? free[side].shift() : free[1 - side].shift();
     }
     room.fmt = fmt;
     broadcastLobby(room);
@@ -503,7 +507,7 @@ io.on("connection", socket => {
 
   socket.on("switchSlot", raw => {
     const room = rooms.get(socket.data.room), slot = Number(raw);
-    if (!room || room.started || !Number.isInteger(slot) || slot < 0 || slot >= CAP[room.fmt]) return;
+    if (!room || room.started || !Number.isInteger(slot) || slot < 0 || slot >= capOf(room.fmt)) return;
     if ([...room.players.values()].some(p => p.slot === slot)) return;
     room.players.get(socket.id).slot = slot;
     broadcastLobby(room);
@@ -519,7 +523,7 @@ io.on("connection", socket => {
   });
 
   socket.on("quick", (raw, cb) => {
-    const fmt = fmtOf(raw);
+    const fmt = quickFmt(raw);
     leaveRoom(socket);
     leaveQueue(socket);
     queues[fmt].push({ sid: socket.id, t: Date.now() });

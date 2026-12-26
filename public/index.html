@@ -31,6 +31,7 @@ button{font:inherit;cursor:pointer}
 .plate .unit+.unit{margin-top:9px}
 .plate .unit.out{opacity:.4}
 .plate.two .hp{height:13px}.plate.two .tag{font-size:11px}.plate.two .st{height:4px;margin-top:3px}
+.plate.many .unit+.unit{margin-top:4px}.plate.many .hp{height:9px}.plate.many .tag{font-size:9px}.plate.many .row{margin-bottom:2px}.plate.many .st{height:3px;margin-top:2px}.plate.many .pw{height:4px;margin-top:2px}
 .pips{display:flex;gap:7px}
 .pips i{width:11px;height:11px;transform:rotate(45deg);border:2px solid #ffffff55;background:#0008}
 .pips i.on{background:var(--gold);border-color:#fff;box-shadow:0 0 10px var(--gold)}
@@ -67,7 +68,7 @@ button{font:inherit;cursor:pointer}
 .combo span{font-size:13px;letter-spacing:.25em;color:var(--gold)}
 #combo1{left:max(22px,env(safe-area-inset-left));color:var(--teal)}
 #combo2{right:max(22px,env(safe-area-inset-right));text-align:right;color:var(--red)}
-#keys{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;color:#9fb0cc;background:#000a;border:1px solid var(--line);padding:7px 16px;border-radius:999px;white-space:nowrap}
+#keys{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:11px;line-height:1.6;color:#9fb0cc;background:#000a;border:1px solid var(--line);padding:6px 14px;border-radius:14px;width:max-content;max-width:min(1100px,94vw);text-align:center}
 #keys b{color:#fff}
 
 /* touch controls */
@@ -140,6 +141,7 @@ kbd{background:#1b2544;border:1px solid #33416a;border-radius:5px;padding:1px 6p
 .dot{width:9px;height:9px;border-radius:50%;background:#4a5570;flex:none}
 .dot.on{background:#16c784;box-shadow:0 0 8px #16c784}
 .flist{max-height:min(40vh,340px);overflow:auto;margin-top:10px}
+.teamPick{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}.teamPick span{font-size:11px;letter-spacing:.2em;font-weight:900;color:var(--teal)}.teamPick span:nth-of-type(2){color:var(--red)}.teamPick .btn{padding:9px 6px}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
 .team{display:flex;flex-direction:column;gap:6px}
 .teamName{font-size:11px;letter-spacing:.25em;font-weight:900;color:var(--teal)}
@@ -397,7 +399,10 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <div class="link" id="linkText"></div>
   <div class="row2"><button class="btn sel" id="copyLink">COPY INVITE LINK</button><button class="btn" id="copyCode">COPY CODE</button></div>
   <button class="btn blue" id="shareBtn" style="width:100%;margin-top:8px" hidden>SHARE…</button>
-  <div class="seg" id="lobbyFmt" style="margin-top:16px"><button class="btn" data-f="1v1">1 VS 1</button><button class="btn" data-f="2v2">2 VS 2</button></div>
+  <div class="teamPick" style="margin-top:16px">
+   <span>TEAM A</span><div class="seg" id="lobbyA"><button class="btn" data-n="1">1</button><button class="btn" data-n="2">2</button><button class="btn" data-n="3">3</button><button class="btn" data-n="4">4</button></div>
+   <span>TEAM B</span><div class="seg" id="lobbyB"><button class="btn" data-n="1">1</button><button class="btn" data-n="2">2</button><button class="btn" data-n="3">3</button><button class="btn" data-n="4">4</button></div>
+  </div>
   <div class="seg" id="lobbyPowers" style="margin-top:8px"><button class="btn" data-p="0">CLASSIC</button><button class="btn" data-p="1">⚡ POWERS MODE</button></div>
   <div class="teams" id="lobbySlots"></div>
   <div id="lobbyFriendsWrap" hidden><div class="sec" style="margin-top:12px">INVITE FRIENDS</div><div id="lobbyFriends"></div></div>
@@ -579,7 +584,11 @@ const TEAMS={
  a:{main:'#1fe0cc',dark:'#07524f',glow:'#2ef2d8',skin:'#e3aa86',skinD:'#a8704f',hair:'#171b26',glove:'#28ecd6'},
  a2:{main:'#4aa8ff',dark:'#0b3566',glow:'#5cb4ff',skin:'#f0c39e',skinD:'#b07a55',hair:'#3b2a1a',glove:'#5ab0ff'},
  b:{main:'#ff4766',dark:'#5e0c1f',glow:'#ff4766',skin:'#b98262',skinD:'#73462f',hair:'#2a1512',glove:'#ff5876'},
- b2:{main:'#ff9a2e',dark:'#6b3305',glow:'#ffa53d',skin:'#8f5c40',skinD:'#5a3624',hair:'#120c0a',glove:'#ffab45'}
+ b2:{main:'#ff9a2e',dark:'#6b3305',glow:'#ffa53d',skin:'#8f5c40',skinD:'#5a3624',hair:'#120c0a',glove:'#ffab45'},
+ a3:{main:'#5ef08a',dark:'#0f5a2a',glow:'#6bff9e',skin:'#c58f6a',skinD:'#8a5a3c',hair:'#1a1410',glove:'#6bff9e'},
+ a4:{main:'#b9a8ff',dark:'#352a7a',glow:'#c4b6ff',skin:'#e8b892',skinD:'#a8785a',hair:'#2a1f14',glove:'#c4b6ff'},
+ b3:{main:'#ff5fc8',dark:'#6e0f4f',glow:'#ff72d0',skin:'#d29b78',skinD:'#94603f',hair:'#1c1012',glove:'#ff72d0'},
+ b4:{main:'#ffd84a',dark:'#6e5600',glow:'#ffe066',skin:'#7a4a32',skinD:'#4a2a1a',hair:'#0e0a08',glove:'#ffe066'}
 };
 const AI_LV=[
  {name:'ROOKIE',   react:.45,parry:0,  dodge:.12,block:.35,punish:.35,aggro:.35,chain:.25,think:.55,chainDelay:.12},
@@ -610,12 +619,15 @@ addEventListener('resize',resize);
 
 // ---------------------------------------------------------------- fighters
 // Slots: 1v1 uses 0 (left team) and 1 (right team); 2v2 uses 0,1 (left) and 2,3 (right).
-const sideOf=slot=>fmt==='1v1'?slot:(slot<2?0:1);
+// Formats are "AvB" (1-4 per team). Slots 0..A-1 are the left team, A.. the right team.
+const teamsOf=f=>String(f).split('v').map(Number);
+const sideOf=slot=>slot<teamsOf(fmt)[0]?0:1;
+const teamGame=()=>Math.max(...teamsOf(fmt))>1;
 const mySlot=()=>mode==='online'?net.you:0;
 function makeFighter(r){
  const side=sideOf(r.slot),mates=roster.filter(q=>sideOf(q.slot)===side),i=mates.indexOf(r);
- const x=fmt==='1v1'?(side?630:370):(side?600+i*100:400-i*100);
- const team=(side===sideOf(mySlot())?'a':'b')+(i?'2':'');
+ const x=fmt==='1v1'?(side?630:370):(side?600+i*90:400-i*90);
+ const team=(side===sideOf(mySlot())?'a':'b')+(i?String(Math.min(4,i+1)):'');
  return{slot:r.slot,side,team,name:r.name,owner:r.owner,ai:r.ai!=null?makeAI(r.ai):null,resolved:{},netKey:'',netT:0,human:!!r.human,
   look:Object.assign({},DEFAULT_LOOK,r.look||{}),power:r.power||'fireball',pw:0,frozenT:0,rageT:0,shieldT:0,shieldHits:0,jy:0,jvy:0,jdir:0,cds:{},dizzyT:0,thrown:false,castSpawned:false,x,vx:0,face:side?-1:1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
   state:'idle',t:0,move:null,su:0,atkId:0,hasHit:false,seenActive:false,canChain:false,chain:0,buf:null,
@@ -1359,7 +1371,7 @@ function fxRes(a,d,res){
    const col=res.tag?'#ffd25a':'#fff1c9';
    sparks(hx,hy,a.face,heavy?26:14,col);ring(hx,hy,heavy?75:42,res.tag?'#ffd25a':'#ffffff');
    d.flash=.12;floater(d.x,-205,String(Math.round(res.dmg)),res.tag?'#ffd25a':'#ffffff',heavy?30:22);
-   if(res.ko&&fmt==='2v2'&&sideAliveExcept(d))floater(d.x,-300,'K.O.!','#ff4766',30);
+   if(res.ko&&teamGame()&&sideAliveExcept(d))floater(d.x,-300,'K.O.!','#ff4766',30);
    if(res.tag)floater(d.x,-240,res.tag+'!','#ffd25a',20);
    if(a.move==='stunpalm'){floater(d.x,-270,'STUNNED!','#7cdcff',22);sparks(hx,hy,a.face,16,'#9fe8ff',6.3);sfx('parry')}
    else if(res.low)floater(d.x,-240,'LOW!','#7cc4ff',20);
@@ -1971,7 +1983,7 @@ function render(now){
  // attackers and your own fighter are drawn on top
  [...fighters].sort((a,b)=>(a.state==='attack')-(b.state==='attack')||(a===me)-(b===me)).forEach(f=>drawFighter(f));
  drawHazards(t);
- if(mode!=='demo'&&(fmt==='2v2'||mode==='online'))drawTags();
+ if(mode!=='demo'&&(teamGame()||mode==='online'))drawTags();
  drawFx();
  drawBeams(t);
  ctx.restore();
@@ -1997,7 +2009,7 @@ function updateCam(dt,snap){
  const live=fighters.filter(f=>f.state!=='ko'),set=live.length?live:fighters;
  let mn=1e9,mx=-1e9;for(const f of set){mn=Math.min(mn,f.x);mx=Math.max(mx,f.x)}
  const mid=(mn+mx)/2,dist=mx-mn,base=H/620;
- const ts=clamp(W/(dist+560),base*.8,base*1.08),half=W/2/ts;
+ const ts=clamp(W/(dist+560),base*(fighters.length>4?.5:.8),base*1.08),half=W/2/ts;
  let tx=half*2>=1160?500:clamp(mid,-80+half,1080-half),s2=ts;
  if(mode==='preview'){s2=base*1.45;tx=W>760?mid+W*.2/s2:mid}
  const k=snap?1:1-Math.exp(-dt*2.5);
@@ -2020,12 +2032,12 @@ function showCombo(a,n,tag){
 // Your team is always on the left panel, the rivals on the right.
 function buildHUD(){
  for(const [el,side] of [[$('plateL'),me.side],[$('plateR'),1-me.side]]){
-  el.innerHTML='';el.classList.toggle('two',fmt==='2v2');
+  el.innerHTML='';el.classList.toggle('two',teamGame());el.classList.toggle('many',Math.max(...teamsOf(fmt))>2);
   fighters.filter(f=>f.side===side).forEach((f,i)=>{
    const T=TEAMS[f.team],u=document.createElement('div');u.className='unit';
    u.innerHTML='<div class="row"><span class="tag"></span>'+(i===0?'<span class="pips"><i></i><i></i></span>':'')+'</div><div class="hp"><div class="chip"></div><div class="fill"></div></div><div class="st"><div></div></div>'+(powersOn?'<div class="pw"><div></div></div>':'');
    const tag=u.querySelector('.tag');
-   tag.textContent=(f===me&&(fmt==='2v2'||mode==='online')?f.name+' · YOU':f.name).toUpperCase();tag.style.color=T.glow;
+   tag.textContent=(f===me&&(teamGame()||mode==='online')?f.name+' · YOU':f.name).toUpperCase();tag.style.color=T.glow;
    u.querySelector('.fill').style.background=`linear-gradient(180deg,#ffffffaa,${T.main} 45%,${T.dark})`;
    if(powersOn)tag.textContent+=' '+(POWERS[f.power]||POWERS.fireball).icon;
    f.ui={pw:u.querySelector('.pw'),unit:u,hp:u.querySelector('.fill'),chip:u.querySelector('.chip'),hpb:u.querySelector('.hp'),st:u.querySelector('.st>div'),stb:u.querySelector('.st'),pips:u.querySelector('.pips')};
@@ -2115,7 +2127,7 @@ function startRound(){
   buildHUD();
   const fin=match.wins[0]===WINS-1&&match.wins[1]===WINS-1;
   $('roundLabel').textContent=fin?'FINAL ROUND':'ROUND '+match.round;
-  banner(fin?'FINAL ROUND':'ROUND '+match.round,match.round===1?(rankedGame?'RANKED':fmt==='2v2'?'2 VS 2':''):'',1.2);sfx('bell');
+  banner(fin?'FINAL ROUND':'ROUND '+match.round,match.round===1?(rankedGame?'RANKED':fmt!=='1v1'?fmt.toUpperCase().replace('V',' VS '):''):'',1.2);sfx('bell');
  }
 }
 // A side wins the round when every rival is knocked out, or with more total health at the buzzer.
@@ -2381,30 +2393,30 @@ function leaveRoom(){if(connected())net.sock.emit('leave');net.lobby=null}
 
 // ---------------------------------------------------------------- lobby (rooms made by a player)
 function showLobby(){showScreen('scrLobby');renderLobby()}
-function slotSide(slot,f){return f==='1v1'?slot:(slot<2?0:1)}
+function slotSide(slot,f){return slot<teamsOf(f)[0]?0:1}
 function renderLobby(){
  const L=net.lobby;if(!L)return;
- const host=L.you===L.host,cap=L.fmt==='2v2'?4:2;
+ const host=L.you===L.host,[na,nb]=teamsOf(L.fmt),cap=na+nb;
  $('codeBig').textContent=L.code;$('linkText').textContent=inviteLink();
  $('shareBtn').hidden=!navigator.share;
- for(const b of $('lobbyFmt').children){b.classList.toggle('sel',b.dataset.f===L.fmt);b.disabled=!host}
+ for(const [id,n] of [['lobbyA',na],['lobbyB',nb]])for(const b of $(id).children){b.classList.toggle('sel',+b.dataset.n===n);b.disabled=!host}
  for(const b of $('lobbyPowers').children){b.classList.toggle('sel',(b.dataset.p==='1')===!!L.powers);b.disabled=!host}
  const wrap=$('lobbySlots');wrap.innerHTML='';
  for(const side of [0,1]){
   const col=document.createElement('div');col.className='team t'+side;
   col.innerHTML=`<div class="teamName">TEAM ${side?'B':'A'}</div>`;
   for(let s=0;s<cap;s++){
-   if(slotSide(s,L.fmt)!==side)continue;
+   if((s<na?0:1)!==side)continue;
    const p=L.players.find(p=>p.slot===s),b=document.createElement('button');b.className='slot';
    if(p){b.textContent=p.name+(p.slot===L.you?' (you)':'')+(p.slot===L.host?' ★':'');b.classList.add('taken');if(p.slot===L.you)b.classList.add('me');b.disabled=true}
-   else{b.textContent=L.fmt==='2v2'?'Empty · CPU fills in':'Empty';b.onclick=()=>net.sock.emit('switchSlot',s);b.title='Move here'}
+   else{b.textContent=L.fmt!=='1v1'?'Empty · CPU fills in':'Empty';b.onclick=()=>net.sock.emit('switchSlot',s);b.title='Move here'}
    col.appendChild(b);
   }
   wrap.appendChild(col);
  }
  const n=L.players.length;
  $('startMatch').hidden=!host;$('startMatch').disabled=n<2;
- $('lobbyNote').textContent=host?(n<2?'Send the code or invite a friend. You need at least one friend to start.':`${n} player${n>1?'s':''} ready.`+(L.fmt==='2v2'&&n<4?' Empty spots become CPU fighters.':'')+' Press start when ready.'):'Waiting for the host to start…';
+ $('lobbyNote').textContent=host?(n<2?'Send the code or invite a friend. You need at least one friend to start.':`${n} player${n>1?'s':''} ready.`+(L.fmt!=='1v1'&&n<4?' Empty spots become CPU fighters.':'')+' Press start when ready.'):'Waiting for the host to start…';
  renderLobbyFriends();
 }
 function renderLobbyFriends(){
@@ -2761,7 +2773,9 @@ segment('powerSeg','pw',v=>{
  myPower=v;profile.equip.power='pw_'+v;saveProfile();renderPowerPicker();hello();
 });
 segment('fmtSeg','f',v=>{onlineFmt=v;store('ic_fmt',v)});
-segment('lobbyFmt','f',v=>{net.sock.emit('setFmt',v)});
+// the host picks each team's size (1-4); a format that can't fit everyone already in the room is ignored by the server
+segment('lobbyA','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',v+'v'+teamsOf(L.fmt)[1])});
+segment('lobbyB','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',teamsOf(L.fmt)[0]+'v'+v)});
 $('playCpu').onclick=()=>startCpu('1v1');
 $('playCpu2').onclick=()=>startCpu('2v2');
 $('quick').onclick=quickMatch;
