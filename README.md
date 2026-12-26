@@ -56,6 +56,20 @@ In each playlist:
 - Spend coins in the **SHOP** on headbands, wristbands, shorts, round-win **celebrations** and match-win **explosions**. They're cosmetic only, and other players see them online.
 - Coins, items and quests are saved on each device.
 
+## Earning coins
+| How | Coins |
+|---|---|
+| Daily login bonus | 100, rising by 25 per day of streak, up to 250 |
+| Winning a CPU match | 20 Rookie / 40 Contender / 70 Elite (10 for a loss) |
+| Online casual match | 50 win / 20 loss |
+| Ranked match | 50 vs bots or 80 vs players, +10 per rank tier (15–25 for a loss) |
+| First win of the day | +75 |
+| Finisher / breaking free / flawless round | +25 / +20 / +30 |
+| Quests | 80–500 each |
+
+## Tournaments
+8-fighter knockout cups against CPUs (classic or ⚡ Powers): quarter-final, semi-final, final. Each win pays `25 + 12%` of the opponent's MMR, so tougher opponents pay more, and winning the final adds a champion bonus. Cups go from **Bronze** (Bronze–Silver bots, up to ~325 coins) to **Legend** (Grand Champion–Supersonic Legend bots, up to ~1,255 coins). Coins are paid per win, so you keep them if you're knocked out.
+
 ## Fighting system
 - **Jab**: fast, short. Landing one opens a chain window: Jab → Jab → Heavy.
 - **Heavy**: slow, long reach, crushes guards. The glove glows orange during wind-up so it can be read.

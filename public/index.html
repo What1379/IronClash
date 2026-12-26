@@ -204,6 +204,19 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 #finMsg.good{color:var(--gold)}#finMsg.bad{color:#ff8d9e}
 #finPad{display:flex;gap:14px;pointer-events:auto;margin-top:10px}
 #finPad button{width:76px;height:76px;border-radius:50%;border:2px solid #fff8;background:#0a1124dd;color:#fff;font-size:34px;font-weight:900;touch-action:none}
+.resCoins{color:var(--gold);font-weight:800;font-size:13px;margin:0 0 14px;line-height:1.6;min-height:1em}
+.cup{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:8px;padding:12px}
+.cup .cupTxt{flex:1;min-width:0}.cup b{display:block;font-size:15px;font-style:italic}.cup span{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-top:2px}
+.cup .coins{flex:none}
+.bracket{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:center;margin-top:6px}
+.bracket .col{display:flex;flex-direction:column;justify-content:space-around;gap:6px;height:100%}
+.bracket .colT{font-size:10px;letter-spacing:.2em;color:var(--mute);font-weight:900;text-align:center;margin-bottom:2px}
+.bracket .pair{border:1px solid var(--line);border-radius:10px;background:#0a1124;overflow:hidden}
+.bracket .ent{display:flex;align-items:center;gap:5px;padding:5px 7px;font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bracket .ent+.ent{border-top:1px solid var(--line)}
+.bracket .ent.me{color:var(--teal)}.bracket .ent.out{opacity:.35;text-decoration:line-through}.bracket .ent.won{color:#fff}
+.bracket .ent svg{flex:none}
+.bracket .champ{text-align:center;font-size:12px;font-weight:900;color:var(--gold);padding:8px;border:1px solid #ffd25a66;border-radius:10px}
 .result{text-align:center}
 .result .logo{font-size:clamp(50px,13vw,92px)}
 .score{font-size:30px;font-weight:900;letter-spacing:.2em;margin:10px 0 18px}
@@ -280,6 +293,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <div class="row3">
    <button class="btn" id="openQuests">📜 QUESTS<span class="badge" id="questBadge" hidden>0</span></button>
    <button class="btn" id="openShop">🛒 SHOP</button>
+   <button class="btn" id="openTourney">🎖️ TOURNEYS</button>
   </div>
   <div class="row3">
    <button class="btn" id="openFriends">👥 FRIENDS<span class="badge" id="friendsBadge" hidden>0</span></button>
@@ -340,6 +354,23 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <button class="btn" id="closeRanked" style="width:100%;margin-top:16px">BACK</button>
  </div>
 
+ <div class="card" id="scrTourney" hidden>
+  <div class="secRow"><h1 class="logo" style="font-size:clamp(32px,8vw,50px)">TOURNA<span>MENTS</span></h1><span class="coins" id="coinsTourney">🪙 0</span></div>
+  <div id="tourneyPick">
+   <p class="note" style="font-size:13px">8-fighter knockout: quarter-final, semi-final, final. Every win pays coins, and tougher opponents pay more. Win the final for a champion bonus.</p>
+   <div class="seg" id="tourneyMode"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS</button></div>
+   <div id="cupList"></div>
+  </div>
+  <div id="tourneyRun" hidden>
+   <div class="sec" id="cupTitle" style="margin-top:10px"></div>
+   <div class="bracket" id="bracket"></div>
+   <div class="note" id="tourneyNote"></div>
+   <button class="btn go" id="tourneyFight">FIGHT</button>
+   <button class="btn" id="tourneyLeave" style="width:100%;margin-top:8px">LEAVE TOURNAMENT</button>
+  </div>
+  <button class="btn" id="closeTourney" style="width:100%;margin-top:10px">BACK</button>
+ </div>
+
  <div class="card" id="scrQueue" hidden style="text-align:center">
   <div class="sec" style="margin-top:0" id="queueTitle">FINDING A MATCH</div>
   <div class="wait" style="margin:22px 0"><i></i><span>Searching…</span></div>
@@ -361,7 +392,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 
  <div class="card" id="scrQuests" hidden>
   <div class="secRow"><h1 class="logo" style="font-size:clamp(36px,9vw,56px)">QUE<span>STS</span></h1><span class="coins" id="coinsQuests">🪙 0</span></div>
-  <p class="note" style="font-size:13px">Complete quests in CPU, online and ranked games to earn coins for the shop. One free swap per day.</p>
+  <p class="note" style="font-size:13px">Complete quests in CPU, online and ranked games to earn coins for the shop. One free swap per day. You also earn coins for every match, a daily bonus, and tournaments.</p>
   <div id="questList"></div>
   <button class="btn" id="closeQuests" style="width:100%;margin-top:14px">BACK</button>
  </div>
@@ -397,7 +428,8 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <h1 class="logo" id="resTitle">VICTORY</h1>
   <div class="score" id="resScore">2 — 0</div>
   <div id="resRank"></div>
-  <div class="note" id="resNote" style="margin:-6px 0 14px"></div>
+  <div class="note" id="resNote" style="margin:-6px 0 8px"></div>
+  <div class="resCoins" id="resCoins"></div>
   <button class="btn go" id="rematch">REMATCH</button>
   <button class="btn" id="resBoard" style="width:100%;margin-top:8px">🏆 LEADERBOARD</button>
   <button class="btn" id="toMenu" style="width:100%;margin-top:8px">MAIN MENU</button>
@@ -917,7 +949,8 @@ function finishFin(ok){
  $('finMsg').className=ko===(fin.d===me)?'bad':'good';
  renderFinSteps();
  if(ok&&fin.role!=='auto'){sfx('ko');shake(16);flashA=.5}else sfx('block');
- if(fin.role==='finish'&&ok)questEvent('finish');
+ if(fin.role==='finish'&&ok){questEvent('finish');earn(25,'Finisher')}
+ if(fin.role==='escape'&&ok)earn(20,'Broke free');
 }
 function endFin(dSlot,ko){
  const D=fighters[dSlot];
@@ -1846,6 +1879,7 @@ const isAuth=()=>mode!=='online'||net.isHost;
 const sideAlive=s=>fighters.some(f=>f.side===s&&f.hp>0);
 function startMatch(){
  match={round:1,wins:{0:0,1:0},phase:'intro',phaseT:0,time:ROUND_TIME};
+ matchCoins=[];
  $('powerBtn').hidden=!powersOn;$('keysPower').hidden=!powersOn;
  if(mode==='online'){net.matchNo++;net.rated=null}
  if(mode!=='demo'){showScreen(null);$('hud').hidden=false}
@@ -1880,7 +1914,7 @@ function applyRoundEnd(w,wins,how){
  for(const f of fighters)if(f.side===w&&f.state!=='ko')f.win=true;
  // the match winner's explosion goes off right away
  if(w>=0&&wins[w]>=WINS)for(const f of fighters)if(f.side===w)explode(f,(f.look&&f.look.explosion)||'ex_sparks');
- if(mode!=='demo'&&me&&w===me.side)questEvent('round');
+ if(mode!=='demo'&&me&&w===me.side){questEvent('round');if(me.hp>=100)earn(30,'Flawless round')}
  if(how==='KO'){slowmo(.3,1);flashA=.5;shake(14);sfx('ko');excite=1}
  if(mode!=='demo')banner(how==='KO'?'K.O.':'TIME',w<0?'DRAW':w===me.side?'ROUND WON':'ROUND LOST',2.2);
 }
@@ -1912,10 +1946,13 @@ function showResult(w){
  else msg=won?'Clean work. Try a higher difficulty?':'Watch for the glowing wind-ups, then parry them.';
  $('resNote').textContent=msg;$('resRank').innerHTML='';
  questEvent('match');if(won)questEvent('win');if(mode==='online')questEvent('online');if(rankedGame)questEvent('ranked');
- const canRematch=!!rankedGame||mode!=='online'||net.isHost;
+ if(tourney&&tourney.fighting)tourneyResult(won);else matchReward(won);
+ renderResCoins();
+ const canRematch=!!rankedGame||mode!=='online'||net.isHost||!!tourney;
  $('rematch').disabled=!canRematch;
- $('rematch').textContent=rankedGame?(rankedGame.type==='bot'?'NEXT RANKED BOT':'FIND ANOTHER RANKED MATCH'):canRematch?'REMATCH':'WAITING FOR HOST…';
+ $('rematch').textContent=tourney?'BACK TO BRACKET':rankedGame?(rankedGame.type==='bot'?'NEXT RANKED BOT':'FIND ANOTHER RANKED MATCH'):canRematch?'REMATCH':'WAITING FOR HOST…';
  if(rankedGame)showRated();
+ if(tourney)$('resNote').textContent=tourney.msg;
 }
 function sim(dt){
  match.phaseT+=dt;
@@ -1995,7 +2032,7 @@ function onMsg(m){
  if(!m||mode!=='online')return;
  switch(m.type){
   case 'round':
-   if(m.n===1){net.matchNo++;net.rated=null;$('powerBtn').hidden=!powersOn;$('keysPower').hidden=!powersOn}
+   if(m.n===1){matchCoins=[];net.matchNo++;net.rated=null;$('powerBtn').hidden=!powersOn;$('keysPower').hidden=!powersOn}
    match={round:m.n,wins:m.wins,phase:'intro',phaseT:0,time:ROUND_TIME};showScreen(null);$('hud').hidden=false;startRound();
    break;
   case 'res':{
@@ -2305,7 +2342,7 @@ async function openRanked(){
 // Ranked bots pick better powers the higher the rating.
 function powerForRating(r){const pool=r<400?['fireball','shock']:r<900?['fireball','shock','tele','bolt','shield','triple']:r<1350?POWER_IDS.filter(p=>!['rage','hole','breath'].includes(p)):POWER_IDS;return pool[Math.floor(Math.random()*pool.length)]}
 async function rankedBot(){
- const list=rankList;
+ const list=rankList;tourney=null;
  try{
   await connect();
   const r=await emitAck('rankedBot',list);
@@ -2397,7 +2434,7 @@ async function install(){
 
 // ---------------------------------------------------------------- menus
 function showScreen(id){
- for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop'])$(s).hidden=s!==id;
+ for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney'])$(s).hidden=s!==id;
  $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
@@ -2410,6 +2447,7 @@ function showMenu(){fin=null;$('finUI').hidden=true;$('hud').hidden=true;showScr
 // Leaving a ranked game early is a loss, so the first press only asks.
 let quitArmed=0;
 function quit(){
+ if(tourney&&tourney.fighting&&!$('hud').hidden){tourney=null}  // leaving mid-match forfeits the tournament
  const rankedLive=!!(rankedGame&&!rankedGame.done&&!$('hud').hidden);
  if(rankedLive&&Date.now()-quitArmed>2500){
   quitArmed=Date.now();$('quit').textContent='LEAVE = LOSS?';
@@ -2422,7 +2460,7 @@ function quit(){
 }
 let cpuPowers=false,myPower='fireball';
 function startCpu(format){
- mode='cpu';fmt=format;rankedGame=null;net.ranked=false;powersOn=cpuPowers;
+ mode='cpu';fmt=format;rankedGame=null;net.ranked=false;powersOn=cpuPowers;tourney=null;
  const lvl=difficulty,name=AI_LV[lvl].name;
  const mine={slot:0,name:myName(),owner:'local',human:true,look:profile.equip,power:myPower};
  // tougher CPUs get access to better powers
@@ -2490,10 +2528,17 @@ $('installBtn').onclick=install;
 $('closeInstall').onclick=()=>showScreen('scrMain');
 $('nameInput').addEventListener('change',()=>{const v=cleanName($('nameInput').value);$('nameInput').value=v;store('ic_name',v);hello()});
 $('rematch').onclick=()=>{
+ if(tourney){openTourney();return}
  if(rankedGame){rankList=rankedGame.list||rankList;if(rankedGame.type==='bot')rankedBot();else{leaveRoom();rankedSearch()}return}
  if(mode!=='online'||net.isHost)startMatch();
 };
 $('openRanked').onclick=openRanked;
+$('openTourney').onclick=openTourney;
+$('closeTourney').onclick=()=>{if(tourney&&tourney.done)tourney=null;showMenu()};
+$('cupList').addEventListener('click',ev=>{const b=ev.target.closest('[data-cup]');if(b)startTourney(CUPS.find(c=>c.id===b.dataset.cup))});
+segment('tourneyMode','m',v=>{tourneyPowers=v==='powers'});
+$('tourneyFight').onclick=fightTourney;
+$('tourneyLeave').onclick=()=>{tourney=null;openTourney()};
 $('finPad').addEventListener('pointerdown',ev=>{const b=ev.target.closest('[data-s]');if(!b)return;ev.preventDefault();finPress(b.dataset.s)});
 $('openQuests').onclick=()=>{showScreen('scrQuests');renderQuests();renderCoins()};
 $('closeQuests').onclick=()=>showScreen('scrMain');
@@ -2599,7 +2644,8 @@ const QUESTS=[
  {ev:'duck',t:'Duck under {n} attacks',n:[3,6,10],c:[100,180,280]},
  {ev:'power',t:'Use {n} super powers',n:[3,6,10],c:[110,190,300]},
  {ev:'finish',t:'Land {n} finishers',n:[1,2,4],c:[150,260,450]},
- {ev:'special',t:'Land {n} double punches, hammer fists or tornado kicks',n:[5,10,18],c:[110,190,300]}
+ {ev:'special',t:'Land {n} double punches, hammer fists or tornado kicks',n:[5,10,18],c:[110,190,300]},
+ {ev:'tourney',t:'Win {n} tournaments',n:[1,2,3],c:[200,350,500]}
 ];
 function newQuest(active){
  const used=new Set(active.map(q=>QUESTS[q.q]&&QUESTS[q.q].ev));
@@ -2730,6 +2776,111 @@ function shopAction(){
  renderShop();
 }
 
+// ---------------------------------------------------------------- coin rewards
+// Coins also come from playing: match wins (more for harder games), daily bonus, first win of the day,
+// finishers, break-frees and flawless rounds. Tournaments pay per win, scaled by opponent strength.
+let matchCoins=[];
+function earn(amt,label){
+ if(mode!=='cpu'&&mode!=='online')return;
+ amt=Math.round(amt);if(amt<=0)return;
+ profile.coins+=amt;matchCoins.push({label,amt});saveProfile();
+ if(!$('hud').hidden)floater(me?me.x:500,-280,'+'+amt+' 🪙','#ffd25a',18);
+}
+function matchReward(won){
+ let base;
+ if(rankedGame){const tier=rankOf((myRanks[rankedGame.list]||{mmr:0}).mmr).tier;base=won?(rankedGame.type==='bot'?50:80)+tier*10:(rankedGame.type==='bot'?15:25)}
+ else if(mode==='online')base=won?50:20;
+ else base=won?[20,40,70][difficulty]:10;
+ earn(base,won?'Win':'Played');
+ if(won&&profile.firstWinDay!==today()){profile.firstWinDay=today();earn(75,'First win of the day')}
+}
+function renderResCoins(){
+ const total=matchCoins.reduce((t,c)=>t+c.amt,0);
+ $('resCoins').textContent=total?matchCoins.map(c=>`${c.label} +${c.amt}`).join(' · ')+`  =  🪙 ${total}`:'';
+}
+let coinToastTimer=0;
+function coinToast(text){$('questPop').textContent=text;$('questPop').hidden=false;clearTimeout(coinToastTimer);coinToastTimer=setTimeout(()=>$('questPop').hidden=true,3800);sfx('coin')}
+function dailyBonus(){
+ const d=today();if(profile.lastDaily===d)return;
+ const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+ profile.streak=profile.lastDaily===y?Math.min(7,(profile.streak||0)+1):1;profile.lastDaily=d;
+ const amt=75+profile.streak*25;profile.coins+=amt;saveProfile();
+ coinToast(`DAILY BONUS · DAY ${profile.streak} STREAK · 🪙 ${amt}`);
+}
+
+// ---------------------------------------------------------------- tournaments
+const CUPS=[
+ {id:'bronze',name:'Bronze Cup',lo:50,hi:250},{id:'silver',name:'Silver Cup',lo:250,hi:550},{id:'gold',name:'Gold Cup',lo:550,hi:900},
+ {id:'champ',name:'Champion Cup',lo:950,hi:1350},{id:'legend',name:'Legend Cup',lo:1400,hi:1800}];
+const ROUND_NAMES=['QUARTER-FINAL','SEMI-FINAL','FINAL'];
+const BOT_NAMES=['Blaze','Viper','Kai','Rook','Nova','Brick','Zed','Ace','Duke','Rex','Jinx','Titan','Skye','Bolt','Fang','Mako','Onyx','Rio','Sable','Tank'];
+const winValue=r=>Math.round(25+r*.12);           // coins for beating an opponent of rating r
+const champBonus=r=>2*winValue(r)+50;              // extra for winning the final
+let tourney=null,tourneyPowers=false;
+function cupPrize(c){return winValue(c.hi)*3+champBonus(c.hi)}
+function openTourney(){
+ if(mode!=='demo')showMenuBackground();
+ $('hud').hidden=true;showScreen('scrTourney');$('coinsTourney').textContent='🪙 '+profile.coins.toLocaleString();
+ $('tourneyPick').hidden=!!tourney;$('tourneyRun').hidden=!tourney;
+ if(!tourney){
+  $('cupList').innerHTML=CUPS.map(c=>`<button class="btn cup" data-cup="${c.id}">${badgeSVG(c.hi,38)}<span class="cupTxt"><b>${c.name}</b><span>Opponents ${rankOf(c.lo).name} – ${rankOf(c.hi).name}</span></span><span class="coins">up to 🪙 ${cupPrize(c)}</span></button>`).join('');
+  return;
+ }
+ renderBracket();
+}
+function showMenuBackground(){startDemo();showScreen('scrTourney')}
+function startTourney(cup){
+ const names=[...BOT_NAMES].sort(()=>Math.random()-.5);
+ const bots=Array.from({length:7},(_,i)=>({name:names[i],rating:Math.round(lerp(cup.lo,cup.hi,Math.random()))})).sort((a,b)=>a.rating-b.rating);
+ const meE={name:myName(),me:true};
+ // you start against the weakest; the strongest are on the far side, so it gets harder each round
+ const r0=[[meE,bots[0]],[bots[1],bots[6]],[bots[2],bots[5]],[bots[3],bots[4]]];
+ tourney={cup,powers:tourneyPowers,rounds:[r0],round:0,earned:0,done:false,out:false,fighting:false,msg:''};
+ openTourney();
+}
+const myPair=()=>tourney.rounds[tourney.round].find(p=>p.some(e=>e.me));
+function simPair(p){const [a,b]=p;if(p.w)return p.w;const ea=1/(1+Math.pow(10,(b.rating-a.rating)/400));p.w=Math.random()<ea?a:b;return p.w}
+function renderBracket(){
+ const t=tourney,cols=[0,1,2].map(r=>t.rounds[r]||null);
+ $('cupTitle').textContent=t.cup.name.toUpperCase()+(t.powers?' · ⚡ POWERS':'')+' · EARNED 🪙 '+t.earned;
+ const ent=(e,p)=>{
+  if(!e)return'<div class="ent" style="color:var(--mute)">…</div>';
+  const cls=(e.me?' me':'')+(p&&p.w?(p.w===e?' won':' out'):'');
+  return`<div class="ent${cls}">${e.me?'':badgeSVG(e.rating,16)}${e.me?'YOU':e.name}${e.me?'':' <small style="color:var(--mute)">'+rankOf(e.rating).name+'</small>'}</div>`;
+ };
+ $('bracket').innerHTML=[0,1,2].map(r=>{
+  const pairs=cols[r]||Array.from({length:4>>r},()=>[null,null]);
+  return`<div class="col"><div class="colT">${['QF','SF','FINAL'][r]}</div>`+pairs.map(p=>`<div class="pair">${ent(p[0],p)}${ent(p[1],p)}</div>`).join('')+(r===2&&t.done?`<div class="champ">🏆 ${t.champ.me?'YOU':t.champ.name}</div>`:'')+'</div>';
+ }).join('');
+ const fightBtn=$('tourneyFight');
+ if(t.done){fightBtn.hidden=true;$('tourneyLeave').textContent='CLOSE';$('tourneyNote').textContent=t.out?`Knocked out in the ${ROUND_NAMES[t.round].toLowerCase()}. You earned 🪙 ${t.earned} this run.`:`CHAMPION! You won the ${t.cup.name} and earned 🪙 ${t.earned}.`;return}
+ const opp=myPair().find(e=>!e.me);
+ fightBtn.hidden=false;fightBtn.textContent=`FIGHT ${ROUND_NAMES[t.round]} · VS ${opp.name.toUpperCase()}`;
+ $('tourneyLeave').textContent='LEAVE TOURNAMENT';
+ $('tourneyNote').textContent=`${opp.name} is ${rankOf(opp.rating).name}. A win pays 🪙 ${winValue(opp.rating)}`+(t.round===2?` plus a 🪙 ${champBonus(opp.rating)} champion bonus.`:'.');
+}
+function fightTourney(){
+ const t=tourney,opp=myPair().find(e=>!e.me);
+ mode='cpu';fmt='1v1';rankedGame=null;net.ranked=false;powersOn=t.powers;t.fighting=true;
+ roster=[{slot:0,name:myName(),owner:'local',human:true,look:profile.equip,power:myPower},
+  {slot:1,name:`${opp.name} · ${rankOf(opp.rating).name}`,owner:'local',ai:aiForRating(opp.rating),look:randomLook(),power:powerForRating(opp.rating)}];
+ startMatch();
+}
+function tourneyResult(won){
+ const t=tourney,pair=myPair(),opp=pair.find(e=>!e.me),meE=pair.find(e=>e.me);
+ t.fighting=false;pair.w=won?meE:opp;
+ if(won){const v=winValue(opp.rating);earn(v,'Beat '+opp.name);t.earned+=v}
+ // the other matches in this round are decided by the bots' ratings
+ for(const p of t.rounds[t.round])simPair(p);
+ if(!won){t.done=true;t.out=true;t.msg=`Knocked out by ${opp.name}. You earned 🪙 ${t.earned} in this tournament.`;return}
+ if(t.round===2){const b=champBonus(opp.rating);earn(b,'Champion bonus');t.earned+=b;t.done=true;t.champ=meE;questEvent('tourney');t.msg=`🏆 ${t.cup.name.toUpperCase()} CHAMPION! Total prize 🪙 ${t.earned}.`;return}
+ const winners=t.rounds[t.round].map(p=>p.w);
+ t.rounds.push([[winners[0],winners[1]],[winners[2],winners[3]]].slice(0,winners.length/2));
+ t.round++;
+ const next=myPair().find(e=>!e.me);
+ t.msg=`Through to the ${ROUND_NAMES[t.round].toLowerCase()}! Next up: ${next.name} (${rankOf(next.rating).name}).`;
+}
+
 // ---------------------------------------------------------------- boot
 if(!/^https?:$/.test(location.protocol)){
  $('serverWrap').hidden=false;
@@ -2747,6 +2898,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.s
 resize();
 renderCoins();
 startDemo();
+dailyBonus();
 // Connect straight away (when we know the server) so friends can see you online and invite you.
 if(serverURL())connect().catch(()=>{});
 const roomParam=new URLSearchParams(location.search).get('room');
