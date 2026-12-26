@@ -1,30 +1,39 @@
-# IRON CLASH — Single-player + private online 1v1
+# IRON CLASH — skill-based arena fighter
 
-## What's included
-- `public/index.html`: the full game. It can be opened as a local HTML file for single-player.
-- `server.js`: small room-code server for online private 1v1.
-- `package.json`: server dependencies and start command.
+Single-player vs CPU (3 difficulties) and private online 1v1 with room codes.
 
-## Important: local Files opening vs online play
-The HTML file can be opened from the iPad Files app for single-player. Online room codes need BOTH players to connect to the same publicly hosted server. A file opened from Files cannot create an internet room by itself.
+## Playing with a friend
+1. Open the game from the server's address (e.g. `https://your-game.onrender.com`).
+2. Tap **CREATE ROOM**. You get a 5-character code plus an invite link.
+3. Send the **invite link** (tapping it joins automatically) or just the **code** (your friend types it under JOIN).
+4. The fight starts as soon as they join. Best of 3 rounds, with a rematch button at the end.
 
-## Host the online server
-1. Upload this `iron_clash_online` folder to a Node.js hosting service that supports persistent WebSockets (for example, Render or Railway).
-2. The host should run `npm install` and `npm start` and expose the assigned port.
-3. Copy the public HTTPS address given by the host.
-4. On each player's device, open `public/index.html` (or the standalone HTML file), tap **ONLINE 1v1**, and paste the same server address into **Server address**.
-5. Player 1 taps **CREATE PRIVATE ROOM** and shares the five-character code.
-6. Player 2 enters the same server address and room code, then taps **JOIN ROOM**.
+If you open `public/index.html` straight from your files instead, single-player works offline. For online play a server address box appears; paste the hosted server URL there.
 
-## Run locally on a computer for testing
-Install Node.js, open a terminal in this folder, then run:
+## Fighting system
+- **Jab**: fast, short. Landing one opens a chain window: Jab → Jab → Heavy.
+- **Heavy**: slow, long reach, crushes guards. The glove glows orange during wind-up so it can be read.
+- **Guard** (hold): blocks, but blocked hits drain stamina. Empty stamina = guard break.
+- **Parry** (tap guard as a hit lands): attacker is staggered. Spamming locks you out briefly.
+- **Dodge**: invincible dash (back, or through the rival with a direction held). Dodging an attack arms a ×1.6 PUNISH.
+- **Counter hit**: hit someone during their wind-up or recovery for ×1.3.
+- Stamina gates everything; combos scale down damage.
 
+Keys: `A`/`D` move · `J` jab · `K` heavy · `L`/`Shift` guard · `Space` dodge. Touch controls appear on phones/tablets.
+
+## Host the server
+Deploy this folder to any Node.js host that supports WebSockets (Render, Railway, Fly.io…):
+- Build: `npm install`
+- Start: `npm start` (uses `PORT` from the host)
+
+The server serves the game itself, so the invite links point straight at it.
+
+## Run locally
 ```bash
 npm install
 npm start
 ```
+Open `http://localhost:3000`. To test online on one machine, open two browser tabs. Other devices on your Wi-Fi can join via `http://<your-computer's-LAN-IP>:3000`.
 
-Open `http://localhost:3000`. This local address only works on the computer running the server; it is not reachable by a friend over the internet unless you deploy the server or configure network access.
-
-## Limitations
-This is an early multiplayer prototype, not a production competitive service. It uses a room relay and client-side combat simulation; it does not yet include server-authoritative anti-cheat, ranked matchmaking, persistent stats, or robust reconnection/latency compensation.
+## Netcode notes
+Each player simulates their own fighter. Hits are resolved on the **defender's** device, so parries and dodges are judged where they were pressed, and results are sent back to the attacker. Player 1 (the room host) decides round results and the timer. There is no anti-cheat; this is meant for friendly matches.
