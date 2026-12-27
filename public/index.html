@@ -416,7 +416,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Jump</b><span>W / ↑ (or JUMP). Hold a direction to jump that way, even over your rival. Low attacks, shockwaves and earthquakes miss you in the air. Attack while airborne for a jump kick that beats ducking, but you can't block up there.</span>
     <b>Duck</b><span>Hold S / ↓ (or DUCK) to crouch under jabs, heavies, roundhouses and fireballs, then punish. Kicks, sweeps and uppercuts still catch you.</span>
     <b>Powers</b><span>In Powers mode a purple meter fills as you fight. When it glows, press O / POWER for your super power: Fireball, Shockwave, Lightning or Teleport Strike.</span>
-    <b>Finishers</b><span>Land the knockout blow and you go first-person: after a 2-second countdown, hit the keys shown before the timer runs out to finish them. Against a CPU it's a race: the CPU completes its pattern in 2 seconds, so you have 2 seconds for all 4 keys. Miss one and they get back up with 25% health, and you're frozen for 1.5s. Online against a real player it's a race: they get their own keys to break free, and whoever finishes first wins. If a CPU takes you down, hit the keys to break free. You get about 4–6 seconds per key.</span>
+    <b>Finishers</b><span>Land the knockout blow and you go first-person: after a 2-second countdown, hit the keys shown before the timer runs out to finish them. Against a CPU in a room it's a race: the CPU completes its pattern in 2 seconds, so you have 2 seconds for all 4 keys (not in ranked). Miss one and they get back up with 25% health, and you're frozen for 1.5s. Online against a real player it's a race: they get their own keys to break free, and whoever finishes first wins. If a CPU takes you down, hit the keys to break free. You get about 4–6 seconds per key.</span>
     <b>Guard</b><span>Hold it to block. Every blocked hit drains stamina, and running dry means a guard break.</span>
     <b>Parry</b><span>Tap guard just as a hit lands. The attacker is frozen solid for 1.5 seconds, wide open.</span>
     <b>Dodge</b><span>Quick invincible dash, backwards or through your rival. Dodge an attack to power up your next hit (PUNISH ×1.6).</span>
@@ -1246,7 +1246,8 @@ function startFin(aSlot,dSlot){
  if(A.human&&A===me)role='finish';
  else if(D.human&&D===me&&(race||!A.human))role='escape';
  else if(!A.human&&!D.human&&A.owner==='local')role='auto';
- const cpuRace=!race&&((role==='finish'&&!D.human)||(role==='escape'&&!A.human));
+ // the 2-second race against a CPU only happens in rooms (CPU fill-ins), not in ranked or normal CPU matches
+ const cpuRace=!race&&mode==='online'&&!net.ranked&&!rankedGame&&((role==='finish'&&!D.human)||(role==='escape'&&!A.human));
  fin={a:A,d:D,role,race,cpuRace,t:0,idx:0,stepT:0,steps:[],limit:cpuRace?CPU_FIN_TIME:role==='finish'?finLimit(D):finLimit(A),punch:0,hand:0,result:null,endT:0,shake:0,waiting:false,waitT:0};
  if(role==='finish'||role==='escape'){
   const n=cpuRace?4:role==='finish'?5:6;let prev='';
