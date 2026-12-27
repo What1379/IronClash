@@ -321,6 +321,14 @@ function leaveRoom(socket) {
 const queues = { "1v1": [], "2v2": [], r_ones: [], r_twos: [], r_powers: [] };
 const sideOfSlot = (slot, fmt) => (slot < teamsOf(fmt)[0] ? 0 : 1);
 const QUICK_FILL_MS = 15000; // a 2v2 search fills with CPUs after this long if at least 2 people are waiting
+const QUICK_FILL3_MS = 10000; // ...and with 3 of 4 people found, a bot takes the last spot after 10 seconds
+// seconds until a waiting 2v2 search starts with CPUs filling the gaps
+function quickFillLeft(q) {
+  const now = Date.now();
+  let ms = QUICK_FILL_MS - (now - q[0].t);
+  if (q.length >= 3) ms = Math.min(ms, QUICK_FILL3_MS - (now - q[2].t));
+  return ms;
+}
 function leaveQueue(socket) {
   for (const q of Object.values(queues)) {
     const i = q.findIndex(e => e.sid === socket.id);
@@ -375,10 +383,10 @@ function tryMatch() {
     for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
     const need = capOf(fmt);
     while (q.length >= need) startQuick(fmt, q.splice(0, need));
-    if (fmt === "2v2" && q.length >= 2 && Date.now() - q[0].t > QUICK_FILL_MS) startQuick(fmt, q.splice(0, q.length));
+    if (fmt === "2v2" && q.length >= 2 && quickFillLeft(q) <= 0) startQuick(fmt, q.splice(0, q.length));
     for (const e of q) {
       const s = io.sockets.sockets.get(e.sid);
-      if (s) s.emit("queue", { fmt, n: q.length, need, fillIn: fmt === "2v2" ? Math.max(0, Math.ceil((QUICK_FILL_MS - (Date.now() - q[0].t)) / 1000)) : null });
+      if (s) s.emit("queue", { fmt, n: q.length, need, fillIn: fmt === "2v2" && q.length ? Math.max(0, Math.ceil(quickFillLeft(q) / 1000)) : null });
     }
   }
 }

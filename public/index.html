@@ -431,7 +431,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Jump</b><span>W / ↑ (or JUMP). Hold a direction to jump that way, even over your rival. Low attacks, shockwaves and earthquakes miss you in the air. Attack while airborne for a jump kick that beats ducking, but you can't block up there.</span>
     <b>Duck</b><span>Hold S / ↓ (or DUCK) to crouch under jabs, heavies, roundhouses and fireballs, then punish. Kicks, sweeps and uppercuts still catch you.</span>
     <b>Powers</b><span>In Powers mode a purple meter fills as you fight. When it glows, press O / POWER for your super power: Fireball, Shockwave, Lightning or Teleport Strike.</span>
-    <b>Finishers</b><span>Land the knockout blow and you go first-person: after a 2-second countdown, hit the keys shown before the timer runs out to finish them. Against a CPU in a room it's a race: the CPU completes its pattern in 2 seconds, so you have 2 seconds for all 4 keys (not in ranked). Miss one and they get back up with 25% health, and you're frozen for 1.5s. Online against a real player it's a race: they get their own keys to break free, and whoever finishes first wins. If a CPU takes you down, hit the keys to break free. You get about 4–6 seconds per key.</span>
+    <b>Finishers</b><span>Land the knockout blow and you go first-person: after a 2-second countdown, hit the keys shown before the timer runs out to finish them. Against a CPU in a room it's a race: the CPU completes its pattern in 7 seconds, so you have 7 seconds for all 4 keys (not in ranked). Miss one and they get back up with 25% health, and you're frozen for 1.5s. Online against a real player it's a race: they get their own keys to break free, and whoever finishes first wins. If a CPU takes you down, hit the keys to break free. You get about 4–6 seconds per key.</span>
     <b>Guard</b><span>Hold it to block. Every blocked hit drains stamina, and running dry means a guard break.</span>
     <b>Parry</b><span>Tap guard just as a hit lands. The attacker is frozen solid for 1.5 seconds, wide open.</span>
     <b>Dodge</b><span>Quick invincible dash, backwards or through your rival. Dodge an attack to power up your next hit (PUNISH ×1.6).</span>
@@ -1292,7 +1292,7 @@ function drawHazards(t){
   }
   if(h.kind==='bolt'&&h.delay>0){
    // warning marker on the floor
-   const k=1-h.delay/.55;ctx.save();ctx.translate(x,floorY);ctx.scale(1,.25);
+   const k=clamp(1-h.delay/(h.d0||.55),0,1);ctx.save();ctx.translate(x,floorY);ctx.scale(1,.25);
    ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(124,232,255,${.4+.5*Math.abs(Math.sin(t*20))})`;ctx.lineWidth=5*s;
    ctx.beginPath();ctx.arc(0,0,55*s,0,6.3);ctx.stroke();ctx.fillStyle=`rgba(124,232,255,${.12+k*.25})`;ctx.beginPath();ctx.arc(0,0,55*s*k,0,6.3);ctx.fill();ctx.restore();
    ctx.globalCompositeOperation='source-over';continue;
@@ -1326,7 +1326,7 @@ function beginFinisher(a,d){
  startFin(A.slot,d.slot);
 }
 // How tight the timer is: tougher CPUs (faster reactions) give you less time.
-const CPU_FIN_TIME=2; // seconds for the whole pattern when racing a CPU
+const CPU_FIN_TIME=7; // seconds for the whole pattern when racing a CPU in a room
 function finLimit(cpu){if(!cpu||!cpu.ai)return 5;return lerp(6,4,clamp((.62-cpu.ai.L.react)/.52,0,1))}
 function startFin(aSlot,dSlot){
  const A=fighters[aSlot],D=fighters[dSlot];if(!A||!D||fin)return;
@@ -1348,7 +1348,7 @@ function startFin(aSlot,dSlot){
  }
  for(const k in held)held[k]=false;
  const ui=$('finUI');ui.hidden=false;ui.className=role;
- $('finTitle').textContent=role==='finish'?(race?'FINISH IT! (RACE)':cpuRace?'FINISH IT! (BEAT THE CPU: 2s)':'FINISH IT!'):role==='escape'?(race?'BREAK FREE! (RACE)':cpuRace?'BREAK FREE! (BEAT THE CPU: 2s)':'BREAK FREE!'):`${A.name.toUpperCase()} IS GOING FOR THE FINISH…`;
+ $('finTitle').textContent=role==='finish'?(race?'FINISH IT! (RACE)':cpuRace?`FINISH IT! (BEAT THE CPU: ${CPU_FIN_TIME}s)`:'FINISH IT!'):role==='escape'?(race?'BREAK FREE! (RACE)':cpuRace?`BREAK FREE! (BEAT THE CPU: ${CPU_FIN_TIME}s)`:'BREAK FREE!'):`${A.name.toUpperCase()} IS GOING FOR THE FINISH…`;
  $('finPad').hidden=!(isTouch&&(role==='finish'||role==='escape'));
  $('finMsg').textContent='';$('finKey').textContent='';
  renderFinSteps();sfx('bell');flashA=.4;
@@ -2001,7 +2001,8 @@ function drawFighter(f,opt={}){
   }
   ctx.restore();
  };
- const shoe=ft=>{
+ const shoe=f0=>{
+  const ft=[f0[0],f0[1]+8]; // sit the shoe low enough to cover the rounded end of the leg
   const it=gear.shoes,high=it&&it.style==='high';
   if(it&&it.glow&&!tint){ctx.shadowColor=it.c2||it.c;ctx.shadowBlur=10}
   ctx.fillStyle=C(it&&(it.c||it.style)?paint(it,ft[0]-10,ft[1],ft[0]+17,ft[1],'#0c111f'):'#0c111f');rr(ft[0]-10,ft[1]-(high?18:10),27,high?19:11,4);
@@ -2303,7 +2304,7 @@ function drawFx(){
 function sideAliveExcept(d){return fighters.some(f=>f!==d&&f.side===d.side&&f.hp>0)}
 function render(now){
  const t=now/1000;
- ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.setLineDash([]);
  ctx.save();
  if(shakeA>0)ctx.translate(rnd(-1,1)*shakeA,rnd(-1,1)*shakeA);
  drawArena(t);
@@ -2799,7 +2800,7 @@ function onQueue(d){
  if($('scrQueue').hidden)return;
  if(d.fmt==='ranked'){$('queueNote').textContent=(d.need>2?`${Math.min(d.n,d.need)} of ${d.need} players found. `:'')+`Searching for ${d.waited}s… The allowed rank gap widens the longer you wait.`;return}
  let msg=`${d.n} of ${d.need} players found.`;
- if(d.fmt==='2v2'&&d.n>=2&&d.fillIn!=null)msg+=` Starting with CPU teammates in ${d.fillIn}s if nobody else joins.`;
+ if(d.fmt==='2v2'&&d.n>=2&&d.fillIn!=null)msg+=d.n>=3?` Starting with a CPU in the last spot in ${d.fillIn}s if nobody else joins.`:` Starting with CPU teammates in ${d.fillIn}s if nobody else joins.`;
  else if(d.n<2)msg+=' Waiting for someone else to search. Invite a friend to play too!';
  $('queueNote').textContent=msg;
 }
@@ -3680,13 +3681,18 @@ if(roomParam){
  joinRoom(roomParam);
 }
 let last=performance.now();
+// One bad frame (a drawing bug, say) must never stop the game loop.
 function frame(now){
+ try{frameBody(now)}catch(err){if(window.console)console.error(err)}
+ requestAnimationFrame(frame);
+}
+function frameBody(now){
  const rdt=Math.min(.05,(now-last)/1000);last=now;
  if(fin){
   updateFin(rdt);
   shakeA=Math.max(0,shakeA-rdt*40);flashA=Math.max(0,flashA-rdt*2.5);
   if(fin&&(fin.role==='finish'||fin.role==='escape'))renderFinisher(now);else render(now);
-  requestAnimationFrame(frame);return;
+  return;
  }
  if(stopT>0)stopT-=rdt;
  else{
@@ -3697,7 +3703,6 @@ function frame(now){
  shakeA=Math.max(0,shakeA-rdt*40);flashA=Math.max(0,flashA-rdt*2.5);
  if(mode!=='demo')updateHUD(rdt);
  render(now);
- requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 })();
