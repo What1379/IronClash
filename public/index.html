@@ -235,7 +235,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .spBox{max-width:980px;width:100%;text-align:center;margin:auto}
 .spTitle{font:italic 900 clamp(24px,5vw,44px)/1.05 system-ui,sans-serif;letter-spacing:.04em;color:#fff}
 .spSub{color:#9fb0cc;margin:10px auto 22px;font-size:14px;max-width:560px}
-.spCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.spCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .spCard{background:#0d1220;border:2px solid #2a3350;border-radius:18px;padding:20px 18px;color:#e6ecf7;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;font:inherit}
 .spCard:hover,.spCard.sel{transform:translateY(-3px);border-color:var(--c);box-shadow:0 0 28px -6px var(--c)}
 .spCard .ic{font-size:46px;line-height:1}.spCard .nm{font:italic 900 26px system-ui,sans-serif;color:var(--c);letter-spacing:.06em;margin-top:8px}
@@ -288,7 +288,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div id="banner"><div class="big" id="bigText"></div><div class="sub" id="subText"></div></div>
  <div class="combo" id="combo1"><b></b><span></span></div>
  <div class="combo" id="combo2"><b></b><span></span></div>
- <div id="keys"><b>A D</b> move · <b>W</b> jump · <b>1</b> shuriken · <b>2</b> whip · <b>3</b> boomerang · <b>4</b> stun palm · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>Y</b> double · <b>H</b> hammer · <b>N</b> tornado · <b>E</b> elbow · <b>G</b> knee · <b>B</b> backfist · <b>M</b> body · <b>Q</b> leg kick · <b>R</b> superman · <b>T</b> axe kick · <b>F</b> charge · <b>P</b> headbutt · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge<span id="keysPower" hidden> · <b>O</b> power</span></div>
+ <div id="keys"><b>A D</b> move · <b>W</b> jump · <b>1</b> shuriken · <b>2</b> whip · <b>3</b> boomerang · <b>4</b> stun palm · <b>5</b> smoke · <b>6</b> kunai · <b>7</b> spin slash · <b>8</b> caltrops · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>Y</b> double · <b>H</b> hammer · <b>N</b> tornado · <b>E</b> elbow · <b>G</b> knee · <b>B</b> backfist · <b>M</b> body · <b>Q</b> leg kick · <b>R</b> superman · <b>T</b> axe kick · <b>F</b> charge · <b>P</b> headbutt · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge<span id="keysPower" hidden> · <b>O</b> power</span></div>
  <div id="pad" hidden>
   <div class="dpad"><button class="tb" data-k="t_left">◀</button><span class="vpad"><button class="tb jump" data-k="t_jump">JUMP</button><button class="tb duck" data-k="t_duck">DUCK</button></span><button class="tb" data-k="t_right">▶</button></div>
   <div class="rightPad"><button class="tb power" data-k="t_power" id="powerBtn" hidden>⚡ POWER</button>
@@ -298,7 +298,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    <button class="tb special" data-k="t_double">DOUBLE</button><button class="tb special" data-k="t_hammer">HAMMER</button><button class="tb special" data-k="t_tornado">TORNADO</button>
    <button class="tb special" data-k="t_elbow">ELBOW</button><button class="tb special" data-k="t_knee">KNEE</button><button class="tb special" data-k="t_backfist">BACKFIST</button><button class="tb special" data-k="t_body">BODY</button>
    <button class="tb special" data-k="t_legkick">LEG KICK</button><button class="tb special" data-k="t_superman">SUPERMAN</button><button class="tb special" data-k="t_axe">AXE KICK</button><button class="tb special" data-k="t_charge">CHARGE</button><button class="tb special" data-k="t_headbutt">HEADBUTT</button>
-   <button class="tb special ranged" data-k="t_throwstar">SHURIKEN</button><button class="tb special ranged" data-k="t_whip">WHIP</button><button class="tb special ranged" data-k="t_throwboom">BOOMER&shy;ANG</button><button class="tb special ranged" data-k="t_stunpalm">STUN PALM</button>
+   <button class="tb special ranged" data-k="t_throwstar">SHURIKEN</button><button class="tb special ranged" data-k="t_whip">WHIP</button><button class="tb special ranged" data-k="t_throwboom">BOOMER&shy;ANG</button><button class="tb special ranged" data-k="t_stunpalm">STUN PALM</button><button class="tb special ranged" data-k="t_smoke">SMOKE</button><button class="tb special ranged" data-k="t_kunai">KUNAI</button><button class="tb special ranged" data-k="t_spinslash">SPIN SLASH</button><button class="tb special ranged" data-k="t_caltrops">CALTROPS</button>
   </div></div>
  </div>
 </div>
@@ -392,12 +392,16 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Axe Kick</b><span>Heel dropped from above (orange glow). Beats ducking, crushes guards, knocks down.</span>
     <b>Charge</b><span>Shoulder charge that shoves rivals across the ring and shrugs off the first hit (armor).</span>
     <b>Headbutt</b><span>Very close range with a big stun.</span>
-    <b>Fighting Styles</b><span>Light is fast and agile, Heavy hits much harder and soaks up damage, Ninja is the only style with long range weapons. Each style has its own gear in the shop. Change style from the menu.</span>
+    <b>Fighting Styles</b><span>Light is fast and agile, Heavy hits much harder and soaks up damage, Ninja is the only style with ninja weapons, Tanker takes 15% less damage and can't be knocked down, Boxer has killer punches, Vampire heals from every hit and Berserker gets stronger as they get hurt. Each style has its own gear in the shop. Change style from the menu.</span>
     <b>Headshots</b><span>Blows aimed at the head (jab, uppercut, double punch, backfist, superman punch, headbutt) do 30% more damage. Duck to make them miss.</span>
     <b>Shuriken</b><span>Ninja only. Throw a fast spinning star across the ring (high, so it can be ducked). 1.2s cooldown.</span>
     <b>Chain Whip</b><span>Ninja only. Lashes out to almost twice normal reach after a slow wind-up. 1.5s cooldown.</span>
     <b>Boomerang</b><span>Ninja only. Flies out and comes back, hitting on the way out and on the way back. 2.5s cooldown.</span>
     <b>Stun Palm</b><span>Ninja only. Electric palm strike (blue glow) that stuns your rival for 1 second. 3s cooldown.</span>
+    <b>Smoke Bomb</b><span>Ninja only. Vanish in smoke and reappear behind your rival. Hit them straight away for a PUNISH. 4s cooldown.</span>
+    <b>Kunai Dash</b><span>Ninja only. Dash forward with a blade, covering a lot of ground. 2s cooldown.</span>
+    <b>Spin Slash</b><span>Ninja only. A spinning blade attack that hits on both sides. Great when you're surrounded. 2.5s cooldown.</span>
+    <b>Caltrops</b><span>Ninja only. Scatter spikes on the floor ahead of you. Whoever steps on them gets hurt. Jump or dodge over them. 5s cooldown.</span>
     <b>Jump</b><span>W / ↑ (or JUMP). Hold a direction to jump that way, even over your rival. Low attacks, shockwaves and earthquakes miss you in the air. Attack while airborne for a jump kick that beats ducking, but you can't block up there.</span>
     <b>Duck</b><span>Hold S / ↓ (or DUCK) to crouch under jabs, heavies, roundhouses and fireballs, then punish. Kicks, sweeps and uppercuts still catch you.</span>
     <b>Powers</b><span>In Powers mode a purple meter fills as you fight. When it glows, press O / POWER for your super power: Fireball, Shockwave, Lightning or Teleport Strike.</span>
@@ -409,7 +413,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Stamina</b><span>Every action costs some. Empty it and you're exhausted and slow until it recovers.</span>
     <b>2 vs 2</b><span>Four fighters at once. You can only block attacks from the rival you're facing, so team up and hit from both sides. A team wins the round when both rivals are down.</span>
    </div>
-   <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd> / <kbd>↑</kbd> jump · <kbd>1</kbd> shuriken · <kbd>2</kbd> chain whip · <kbd>3</kbd> boomerang · <kbd>4</kbd> stun palm · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>Y</kbd> double punch · <kbd>H</kbd> hammer fist · <kbd>N</kbd> tornado kick · <kbd>E</kbd> elbow · <kbd>G</kbd> flying knee · <kbd>B</kbd> spinning backfist · <kbd>M</kbd> body hook · <kbd>Q</kbd> leg kick · <kbd>R</kbd> superman punch · <kbd>T</kbd> axe kick · <kbd>F</kbd> shoulder charge · <kbd>P</kbd> headbutt · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
+   <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd> / <kbd>↑</kbd> jump · <kbd>1</kbd> shuriken · <kbd>2</kbd> chain whip · <kbd>3</kbd> boomerang · <kbd>4</kbd> stun palm · <kbd>5</kbd> smoke bomb · <kbd>6</kbd> kunai dash · <kbd>7</kbd> spin slash · <kbd>8</kbd> caltrops (Ninja: 1–8) · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>Y</kbd> double punch · <kbd>H</kbd> hammer fist · <kbd>N</kbd> tornado kick · <kbd>E</kbd> elbow · <kbd>G</kbd> flying knee · <kbd>B</kbd> spinning backfist · <kbd>M</kbd> body hook · <kbd>Q</kbd> leg kick · <kbd>R</kbd> superman punch · <kbd>T</kbd> axe kick · <kbd>F</kbd> shoulder charge · <kbd>P</kbd> headbutt · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
   </details>
  </div>
 
@@ -568,6 +572,11 @@ const MOVES={
  throwboom:{startup:.18,active:.05,recovery:.30,dmg:0,range:0,cost:12,limb:'rh',hy:-130,wind:'throwWind',hit:'throwHit',throws:'boomerang',cooldown:2.5},
  whip:   {startup:.32,active:.10,recovery:.50,dmg:10,range:245,cost:16,push:200,hitstun:.40,blockstun:.24,stBlock:16,limb:'fh',hy:-150,wind:'whipWind',hit:'whipHit',whip:true,cooldown:1.5},
  stunpalm:{startup:.22,active:.07,recovery:.36,dmg:6,range:105,cost:16,push:60,hitstun:.30,blockstun:.20,stBlock:20,limb:'fh',hy:-150,wind:'jabWind',hit:'palmHit',tele:'120,220,255',stun:1,cooldown:3},
+ smoke:  {startup:.18,active:.02,recovery:.22,dmg:0,range:0,cost:14,limb:'fh',hy:-150,wind:'block',hit:'castfire',smoke:true,cooldown:4},
+ kunai:  {startup:.12,active:.20,recovery:.30,dmg:9,range:92,cost:14,push:180,hitstun:.36,blockstun:.20,stBlock:14,limb:'fh',hy:-150,wind:'jabWind',hit:'throwHit',lunge:640,blade:true,cooldown:2},
+ spinslash:{startup:.16,active:.16,recovery:.30,dmg:8,range:118,cost:16,push:240,hitstun:.38,blockstun:.22,stBlock:16,limb:'fh',hy:-145,wind:'tornadoWind',hit:'tornadoHit',hitsBehind:true,spin:true,blade:true,cooldown:2.5},
+ caltrops:{startup:.16,active:.05,recovery:.26,dmg:0,range:0,cost:10,limb:'rh',hy:-120,wind:'throwWind',hit:'throwHit',throws:'caltrops',cooldown:5},
+ caltrop: {dmg:6,push:40,hitstun:.40,blockstun:.12,stBlock:4,hy:-10,low:true},
  shuriken:{dmg:5,push:100,hitstun:.30,blockstun:.15,stBlock:6,hy:-150,high:true},
  boomerang:{dmg:6,push:120,hitstun:.32,blockstun:.18,stBlock:8,hy:-130},
  tstrike:{startup:.22,active:.09,recovery:.40,dmg:15,range:140,cost:0,push:380,hitstun:.50,blockstun:.30,stBlock:30,limb:'rh',hy:-150,wind:'heavyWind',hit:'heavyHit',tele:'190,120,255'},
@@ -615,7 +624,7 @@ const AI_LV=[
  {name:'CONTENDER',react:.27,parry:.18,dodge:.2, block:.45,punish:.7, aggro:.5, chain:.65,think:.33,chainDelay:.05},
  {name:'ELITE',    react:.17,parry:.4, dodge:.25,block:.3, punish:.95,aggro:.6, chain:.95,think:.2, chainDelay:.01}
 ];
-const NOIN=Object.freeze({left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,dodgeP:false,guardP:false,powerP:false});
+const NOIN=Object.freeze({left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,smokeP:false,kunaiP:false,spinslashP:false,caltropsP:false,dodgeP:false,guardP:false,powerP:false});
 let powersOn=false,hazards=[],hzSeq=0;
 
 // ---------------------------------------------------------------- state
@@ -666,12 +675,12 @@ function tired(f){if(f===me&&mode!=='demo'&&f.tiredT<=0){f.tiredT=.6;floater(f.x
 function startAttack(f,name,chained){
  const m=MOVES[name];
  if(m.ninja&&!f.sty.ranged){if(f===me&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'NINJA STYLE ONLY','#b9a8ff',14)}return false}
- if(m.cost>0&&f.rageT<=0&&(f.exhausted||f.st<m.cost)){tired(f);return false}
+ if(m.cost>0&&f.rageT<=0&&(f.exhausted||f.st<m.cost*f.sty.cost)){tired(f);return false}
  if(m.cooldown&&f.cds[name]>0){if(f===me&&f.tiredT<=0){f.tiredT=.5;floater(f.x,-215,'COOLDOWN '+f.cds[name].toFixed(1)+'s','#9fb0cc',14)}return false}
  if(m.cooldown)f.cds[name]=m.cooldown*f.sty.cd;
  f.state='attack';f.t=0;f.move=name;f.su=chained&&m.chainSu?m.chainSu:m.startup;
  f.hasHit=false;f.seenActive=false;f.canChain=false;f.atkId=++atkSeq;f.chain=chained?f.chain+1:1;
- f.parryT=0;f.trail=[];f.armorUsed=false;f.thrown=false;if(f.rageT<=0)spend(f,m.cost);
+ f.parryT=0;f.trail=[];f.armorUsed=false;f.thrown=false;if(f.rageT<=0)spend(f,m.cost*f.sty.cost);
  sfx('swing');
  return true;
 }
@@ -688,7 +697,7 @@ function free(f,inp,dt){
   if(a==='dodge'){if(!f.exhausted&&f.st>=DODGE.cost){startDodge(f,inp);return}tired(f)}
   else if(startAttack(f,a,false))return;
  }
- if(inp.jumpP&&!f.exhausted&&f.st>=8){spend(f,8);setState(f,'jump');f.jvy=-640;f.jy=-1;f.jdir=(inp.right?1:0)-(inp.left?1:0);dust(f.x,5);sfx('whoosh');return}
+ if(inp.jumpP&&!f.exhausted&&f.st>=8){spend(f,8);setState(f,'jump');f.jvy=-640;f.jy=-1;f.dj=false;f.jdir=(inp.right?1:0)-(inp.left?1:0);dust(f.x,5);sfx('whoosh');return}
  if(inp.duck){if(f.state!=='duck')setState(f,'duck');return}
  if(inp.guard){if(f.state!=='block')setState(f,'block');return}
  const dir=(inp.right?1:0)-(inp.left?1:0);
@@ -713,7 +722,7 @@ function pickTarget(f){
 }
 function stepFighter(f,inp,dt){
  const o=f.target&&f.target.state!=='ko'?f.target:nearestFoe(f);
- f.t+=f.state==='attack'?dt*f.sty.atk:dt;
+ f.t+=f.state==='attack'?dt*atkRate(f):dt;
  f.flash=Math.max(0,f.flash-dt);f.parryT=Math.max(0,f.parryT-dt);f.parryLock=Math.max(0,f.parryLock-dt);
  f.parryFx=Math.max(0,f.parryFx-dt);f.counterT=Math.max(0,f.counterT-dt);f.tiredT-=dt;
  if(inp.jabP)f.buf={a:'jab',life:.16};
@@ -735,6 +744,10 @@ function stepFighter(f,inp,dt){
  if(inp.whipP)f.buf={a:'whip',life:.16};
  if(inp.throwboomP)f.buf={a:'throwboom',life:.16};
  if(inp.stunpalmP)f.buf={a:'stunpalm',life:.16};
+ if(inp.smokeP)f.buf={a:'smoke',life:.16};
+ if(inp.kunaiP)f.buf={a:'kunai',life:.16};
+ if(inp.spinslashP)f.buf={a:'spinslash',life:.16};
+ if(inp.caltropsP)f.buf={a:'caltrops',life:.16};
  if(inp.kickP){const rel=((inp.right?1:0)-(inp.left?1:0))*f.face;f.buf={a:rel>0?'round':rel<0?'sweep':'kick',life:.16}}
  if(inp.dodgeP)f.buf={a:'dodge',life:.16};
  if(f.buf&&(f.buf.life-=dt)<=0)f.buf=null;
@@ -756,11 +769,12 @@ function stepFighter(f,inp,dt){
    if(f.move==='tornado'&&f.t<f.su+m.active)f.x+=f.face*110*dt;
    if(m.lunge&&f.t<f.su+m.active)f.x+=f.face*m.lunge*dt;
    if(m.throws&&!f.thrown&&f.t>=f.su){f.thrown=true;spawnThrow(f,m.throws)}
+   if(m.smoke&&!f.thrown&&f.t>=f.su){f.thrown=true;smokeBomb(f,o)}
    if(f.t>=f.su+m.active+m.recovery&&m.next){startAttack(f,m.next,true);break}
    if(f.t>=f.su+m.active+m.recovery){setState(f,f.jy<0?'jump':'idle');f.chain=0;f.canChain=false}
    break}
   case 'dodge':
-   f.x+=f.dodgeDir*DODGE.speed*1.6*Math.max(0,1-f.t/DODGE.dur)*dt;
+   f.x+=f.dodgeDir*DODGE.speed*1.6*f.sty.dodgeDist*Math.max(0,1-f.t/DODGE.dur)*dt;
    if(f.t>=DODGE.dur)setState(f,'idle');
    break;
   case 'hitstun':case 'blockstun':case 'stagger':
@@ -774,7 +788,10 @@ function stepFighter(f,inp,dt){
   case 'down':if(f.t>=f.stunT)setState(f,'getup',.35);break;
   case 'getup':if(f.t>=f.stunT){setState(f,'idle');f.combo=0}break;
   case 'ko':case 'held':break;
-  case 'jump':if(f.buf&&f.buf.a!=='dodge'){f.buf=null;startAttack(f,'jumpkick',false)}break; // any attack in the air is a jump kick
+  case 'jump':
+   // Light fighters can jump a second time in mid-air
+   if(inp.jumpP&&f.sty.djump&&!f.dj&&f.st>=6){f.dj=true;spend(f,6);f.jvy=-560;f.jdir=(inp.right?1:0)-(inp.left?1:0);sfx('whoosh');for(let k=0;k<8;k++)parts.push({k:'dot',x:f.x+rnd(-18,18),y:f.jy+rnd(-6,6),vx:rnd(-90,90),vy:rnd(40,140),g:0,life:.3,max:.3,col:'#bff4ff',w:3})}
+   if(f.buf&&f.buf.a!=='dodge'){f.buf=null;startAttack(f,'jumpkick',false)}break; // any attack in the air is a jump kick
   default:if(f.jy<0)setState(f,'jump');else free(f,inp,dt);
  }
  // jump physics (keeps going whatever state you're in, so you still fall if you get hit in the air)
@@ -810,6 +827,8 @@ function separate(){
 function inRange(a,d){const m=MOVES[a.move],dx=(d.x-a.x)*a.face;return m.hitsBehind?Math.abs(dx)<m.range:dx>-20&&dx<m.range}
 // Any knockout (clean hit, chip damage through a block, guard break, armor) starts a finisher when one is allowed.
 function heldInstead(a,d,dmg){if(d.hp-dmg>0||!finisherAllowed(a,d))return false;d.hp=1;d.vx=0;setState(d,'held');return true}
+// how fast this fighter's current attack plays out (styles and gear speed some up)
+function atkRate(f){const m=MOVES[f.move];return f.sty.atk*(m&&m.limb&&m.limb[1]==='h'?f.sty.punchAtk:1)}
 function hurt(d,v){d.hp=Math.max(0,d.hp-v);if(d.hp<=0){setState(d,'ko');d.vx*=1.5}}
 // Runs on whoever owns the defender (offline: always; online: the defender's own client).
 function resolveHit(a,d){
@@ -828,9 +847,9 @@ function resolveHit(a,d){
  const guarding=d.state==='block'||d.state==='blockstun';
  if(guarding&&facing&&!m.low&&!m.unblockable){
   if(powersOn)d.pw=Math.min(100,d.pw+3);
-  d.st-=m.stBlock*(((a.src||a).sty||NO_STYLE).stBlock||1);d.regen=.6;d.vx=a.face*m.push*.8;
+  d.st-=m.stBlock*(((a.src||a).sty||NO_STYLE).stBlock||1)*(d.sty?d.sty.blockSt:1);d.regen=.6;d.vx=a.face*m.push*.8*(d.sty?d.sty.pushTaken:1);
   if(d.st<=0){d.st=0;d.exhausted=true;setState(d,'stagger',.9);const dmg=m.dmg*.5;if(heldInstead(a,d,dmg))return{r:'break',dmg,ko:false,fin:true};hurt(d,dmg);return{r:'break',dmg,ko:d.hp<=0}}
-  setState(d,'blockstun',m.blockstun);const dmg=m.dmg*.1;if(heldInstead(a,d,dmg))return{r:'block',dmg,ko:false,fin:true};hurt(d,dmg);
+  setState(d,'blockstun',m.blockstun);const dmg=d.sty&&d.sty.noChip?0:m.dmg*.1;if(heldInstead(a,d,dmg))return{r:'block',dmg,ko:false,fin:true};hurt(d,dmg);
   return{r:'block',dmg,ko:d.hp<=0};
  }
  if(d.state==='attack'&&MOVES[d.move].armor&&!d.armorUsed&&d.t<d.su+MOVES[d.move].active){
@@ -842,27 +861,34 @@ function resolveHit(a,d){
  if(a.counterT>0){mult=1.6;tag='PUNISH'}
  if((a.src||a).rageT>0)mult*=1.5;
  const as=(a.src||a).sty;
- if(as){mult*=as.dmg;if(a.move==='shuriken')mult*=as.starDmg}
+ if(as){
+  mult*=as.dmg;if(a.move==='shuriken')mult*=as.starDmg;
+  if(m.limb)mult*=m.limb[1]==='h'?as.punchDmg:as.kickDmg;
+  if(as.berserk)mult*=1+(1-clamp((a.src||a).hp,0,100)/100)*as.berserk;
+ }
  if(d.sty)mult*=d.sty.taken;
  // head-height blows (jabs, uppercuts, backfists, headbutts...) hit 30% harder
  const head=m.hy<=-155&&d.state!=='duck';if(head)mult*=1.3;
  d.combo=d.state==='hitstun'?d.combo+1:1;
  if(m.stDmg){d.st=Math.max(0,d.st-m.stDmg);d.regen=.8;if(d.st<=0)d.exhausted=true}
  if(powersOn)d.pw=Math.min(100,d.pw+4);
- mult*=Math.max(.5,1-(d.combo-1)*.1);
+ mult*=Math.max(.5,1-(d.combo-1)*.1*(as?as.combo:1));
  const dmg=m.dmg*mult, lag=mode==='online'?Math.min(.1,net.rtt/1000):0;
  setState(d,'hitstun',m.hitstun*(tag?1.2:1)+lag);
- d.vx=a.face*m.push*(tag?1.3:1);d.flash=.12;d.parryT=0;d.buf=null;
+ d.vx=a.face*m.push*(tag?1.3:1)*(d.sty?d.sty.pushTaken:1);d.flash=.12;d.parryT=0;d.buf=null;
  // the blow that would knock someone out starts a finisher instead (when a human is involved)
  if(heldInstead(a,d,dmg))return{r:'hit',dmg,tag,combo:d.combo,ko:false,fin:true};
  hurt(d,dmg);
- if(m.knockdown&&d.state!=='ko')setState(d,'down',.85);
+ if(m.knockdown&&d.state!=='ko'&&!(d.sty&&d.sty.noKD))setState(d,'down',.85);
  if(m.freeze&&d.state!=='ko'){setState(d,'stagger',m.freeze);d.frozenT=m.freeze}
  if(m.stun&&d.state!=='ko'){setState(d,'stagger',m.stun);d.dizzyT=m.stun}
  return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head};
 }
 function applyAttacker(a,res){
  a.hasHit=true;
+ // Vampires heal part of the damage they deal (on the attacker's own device, which owns their health)
+ const src=a.src||a;
+ if(src.sty&&src.sty.steal&&res.dmg>0&&(res.r==='hit'||res.r==='break')&&src.state!=='ko'&&src.hp>0){const h=res.dmg*src.sty.steal;src.hp=Math.min(100,src.hp+h);src.chip=Math.max(src.chip,src.hp);if(h>=1)floater(src.x,-235,'+'+Math.round(h),'#5ef08a',14)}
  if(powersOn&&(res.r==='hit'||res.r==='break'))a.pw=Math.min(100,a.pw+7);
  if(res.r==='hit'||res.r==='block'||res.r==='break'){
   a.canChain=a.state==='attack'&&MOVES[a.move].chain;
@@ -915,7 +941,22 @@ function teleFx(from,to){
 }
 // Hazards are spawned by the device that runs the caster, then simulated on every device.
 // Thrown weapons (normal mode). Like powers, the thrower's device creates them and tells everyone.
+function smokePuff(x){for(let k=0;k<26;k++)parts.push({k:'dot',x:x+rnd(-40,40),y:rnd(-200,-10),vx:rnd(-120,120),vy:rnd(-80,30),g:0,life:rnd(.4,.8),max:.8,col:Math.random()<.5?'#c9cdd6':'#7e8594',w:rnd(8,16)})}
+// Smoke Bomb: vanish and reappear behind the rival, with the next hit counting as a punish
+function smokeBomb(f,o){
+ smokePuff(f.x);sfx('whoosh');
+ if(!o||o.state==='ko')return;
+ const side=f.x<o.x?1:-1;f.x=clamp(o.x+side*78,WL,WR);f.face=-side;f.counterT=.7;f.vx=0;
+ smokePuff(f.x);
+ if(mode==='online')send({type:'pw',k:'fx',fx:'smoke',x:Math.round(f.x),x0:Math.round(o.x-side*78)});
+}
 function spawnThrow(f,kind){
+ if(kind==='caltrops'){
+  const h={kind,x:clamp(f.x+f.face*150,WL,WR),y:-10,vx:0,life:5,delay:0,id:f.slot+'-'+(++hzSeq),slot:f.slot,side:f.side,dir:f.face,hit:{},t:0,d0:0};
+  hazards.push(h);sfx('swing');
+  if(mode==='online')send({type:'pw',k:'hz',h:{id:h.id,kind,x:h.x,y:h.y,vx:0,life:h.life,delay:0,d0:0,slot:h.slot,side:h.side,dir:h.dir}});
+  return;
+ }
  const dir=f.face,ys=kind==='shuriken'?(f.sty.triple?[-178,-150,-122]:[-150]):[-130];
  for(const y of ys){
   const h=kind==='shuriken'?{kind,x:f.x+dir*50,y,vx:dir*820,life:1.3,delay:0}:{kind,x:f.x+dir*50,y,vx:dir*600,life:1.8,delay:0,back:.55};
@@ -953,7 +994,7 @@ function quakeFx(){shake(18);sfx('boom');for(let x=WL;x<=WR;x+=45){dust(x,2);if(
 function meteorFx(x){sparks(x,-20,1,26,'#ffb347',6.3);ring(x,-20,80,'#ff6a3d');dust(x,10);shake(9);sfx('heavy')}
 function hazardAttacker(h,d){
  const src=fighters[h.slot];
- return{x:h.x-(h.kind==='bolt'?0:h.dir*30),face:h.kind==='bolt'?((d.x>=h.x)?1:-1):h.dir,move:h.kind,counterT:0,side:h.side,slot:h.slot,src,state:'hazard'};
+ return{x:h.x-(h.kind==='bolt'?0:h.dir*30),face:h.kind==='bolt'||h.kind==='caltrops'?((d.x>=h.x)?1:-1):h.dir,move:h.kind==='caltrops'?'caltrop':h.kind,counterT:0,side:h.side,slot:h.slot,src,state:'hazard'};
 }
 // What happens to the hazard itself: fireballs vanish on contact (or bounce back when parried), others keep going.
 function hazardOutcome(h,r,dslot){
@@ -989,6 +1030,7 @@ function stepHazards(dt,live){
    else if(h.kind==='breath'){const fwd=(d.x-h.x)*h.dir;if(fwd<0||fwd>260)continue}
    else{const reach=h.kind==='bolt'?55:h.kind==='meteor'?50:h.kind==='hole'?70:h.kind==='shuriken'?30:40;if(Math.abs(d.x-h.x)>reach)continue}
    const a=hazardAttacker(h,d),res=resolveHit(a,d);
+   if(res&&h.kind==='caltrops'&&res.r!=='jump'&&res.r!=='dodge')h.life=0;
    h.hit[d.slot]=1;
    if(!res)continue;
    hazardOutcome(h,res.r,d.slot);
@@ -1011,6 +1053,11 @@ function drawHazards(t){
  for(const h of hazards){
   const x=wx(h.x);
   if(h.delay>0&&PROJECTILES.has(h.kind))continue;
+  if(h.kind==='caltrops'){
+   const fade=Math.min(1,h.life*2);ctx.globalAlpha=fade;ctx.fillStyle='#aeb5c2';ctx.strokeStyle='#2a2f3a';ctx.lineWidth=1.2;
+   for(let k=-2;k<=2;k++){const cx=x+k*13*s,cy=floorY-2*s;ctx.beginPath();ctx.moveTo(cx-6*s,cy);ctx.lineTo(cx,cy-11*s);ctx.lineTo(cx+6*s,cy);ctx.closePath();ctx.fill();ctx.stroke()}
+   ctx.globalAlpha=1;continue;
+  }
   if(h.kind==='shuriken'||h.kind==='boomerang'){
    const y=wy(h.y),a=t*(h.kind==='shuriken'?30:16);ctx.save();ctx.translate(x,y);ctx.rotate(a);
    if(h.kind==='shuriken'){ctx.fillStyle='#d9dee6';ctx.strokeStyle='#3a4150';ctx.lineWidth=1.5;ctx.beginPath();for(let q=0;q<8;q++){const aa=q*Math.PI/4,rr2=(q%2?5:15)*s;ctx.lineTo(Math.cos(aa)*rr2,Math.sin(aa)*rr2)}ctx.closePath();ctx.fill();ctx.stroke()}
@@ -1230,7 +1277,7 @@ function renderFinisher(now){
 // ---------------------------------------------------------------- AI
 function makeAI(lv){return{L:typeof lv==='object'?lv:AI_LV[lv],seen:0,react:-1,guardT:0,dir:0,dirT:0,thinkT:0,vulnSeen:false,punishT:-1,chainFor:0,chainGo:false,chainT:0}}
 function aiThink(ai,f,o,dt){
- const L=ai.L,inp={jumpP:false,left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,dodgeP:false,guardP:false,powerP:false};
+ const L=ai.L,inp={jumpP:false,left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,smokeP:false,kunaiP:false,spinslashP:false,caltropsP:false,dodgeP:false,guardP:false,powerP:false};
  const dist=Math.abs(o.x-f.x),tw=o.x>f.x?1:-1,oph=phase(o),freeS=f.state==='idle'||f.state==='walk'||f.state==='block';
  const oDown=o.state==='down'||o.state==='getup'||o.state==='ko';
  const go=d=>{if(d>0)inp.right=true;else if(d<0)inp.left=true};
@@ -1238,7 +1285,7 @@ function aiThink(ai,f,o,dt){
   if(n==='jab')inp.jabP=true;else if(n==='heavy')inp.heavyP=true;else if(n==='upper')inp.upperP=true;
   else if(n==='double')inp.doubleP=true;else if(n==='hammer')inp.hammerP=true;else if(n==='tornado')inp.tornadoP=true;
   else if(n==='elbow')inp.elbowP=true;else if(n==='knee')inp.kneeP=true;else if(n==='backfist')inp.backfistP=true;else if(n==='body')inp.bodyP=true;
-  else if(n==='throwstar')inp.throwstarP=true;else if(n==='whip')inp.whipP=true;else if(n==='throwboom')inp.throwboomP=true;else if(n==='stunpalm')inp.stunpalmP=true;
+  else if(n==='throwstar')inp.throwstarP=true;else if(n==='whip')inp.whipP=true;else if(n==='throwboom')inp.throwboomP=true;else if(n==='stunpalm')inp.stunpalmP=true;else if(n==='smoke')inp.smokeP=true;else if(n==='kunai')inp.kunaiP=true;else if(n==='spinslash')inp.spinslashP=true;else if(n==='caltrops')inp.caltropsP=true;
   else if(n==='legkick')inp.legkickP=true;else if(n==='superman')inp.supermanP=true;else if(n==='axe')inp.axeP=true;else if(n==='charge')inp.chargeP=true;else if(n==='headbutt')inp.headbuttP=true;
   else{inp.kickP=true;inp.left=inp.right=false;if(n==='round')go(tw);else if(n==='sweep')go(-tw)}
  };
@@ -1290,7 +1337,7 @@ function aiThink(ai,f,o,dt){
   ai.thinkT=L.think*rnd(.6,1.4);const r=Math.random(),turtle=o.state==='block'||o.state==='blockstun';
   if(oDown){ai.dir=dist<170?-tw:0;ai.dirT=rnd(.2,.4)}
   else if(f.exhausted||f.st<22){ai.dir=-tw;ai.dirT=rnd(.3,.6);if(Math.random()<.4)ai.guardT=.4}
-  else if(dist>185&&f.sty.ranged&&r<L.aggro*(f.look.fstyle==='ninja'?.7:.45)){press(dist>250?(Math.random()<.6?'throwstar':'throwboom'):Math.random()<.5?'whip':'throwstar')}
+  else if(dist>185&&f.sty.ranged&&r<L.aggro*(f.look.fstyle==='ninja'?.7:.45)){press(dist>250?['throwstar','throwboom','caltrops','throwstar'][Math.floor(Math.random()*4)]:['whip','throwstar','kunai','smoke'][Math.floor(Math.random()*4)])}
   else if(dist>185){ai.dir=tw;ai.dirT=rnd(.15,.45);if(L.parry>.3&&r<.12&&dist>240){inp.dodgeP=true;go(tw)}}
   else if(dist>130){
    if(r<L.aggro*.55)press('kick');
@@ -1298,7 +1345,7 @@ function aiThink(ai,f,o,dt){
    else if(r<L.aggro+.1){ai.dir=tw;ai.dirT=rnd(.1,.25)}
    else ai.guardT=rnd(.25,.4);
   }
-  else if(dist<75){if(f.sty.ranged&&r<.08)press('stunpalm');else if(r<.18)press('jab');else if(r<.26)press('elbow');else if(r<.32)press('headbutt');else if(r<.38)press('double');else if(r<.55)press('upper');else if(r<.75){ai.dir=-tw;ai.dirT=.25}else ai.guardT=.35}
+  else if(dist<75){if(f.sty.ranged&&f.look.fstyle==='ninja'&&r<.12)press(['stunpalm','spinslash','smoke'][Math.floor(Math.random()*3)]);else if(f.sty.ranged&&r<.08)press('stunpalm');else if(r<.18)press('jab');else if(r<.26)press('elbow');else if(r<.32)press('headbutt');else if(r<.38)press('double');else if(r<.55)press('upper');else if(r<.75){ai.dir=-tw;ai.dirT=.25}else ai.guardT=.35}
   else{
    if((turtle||o.state==='duck')&&r<L.aggro*.7){const q=Math.random();press(o.state==='duck'?(q<.35?'knee':q<.7?'axe':'hammer'):q<.25?'sweep':q<.45?'legkick':q<.6?'body':q<.8?'axe':'hammer')}
    else if(r<L.aggro*.18&&dist>150&&dist<240&&f.st>=8){inp.jumpP=true;go(tw)}
@@ -1316,13 +1363,14 @@ function aiThink(ai,f,o,dt){
  if(powersOn){
   for(const h of hazards){
    if(h.side===f.side||h.hit[f.slot]||ai.hzSeen===h.id)continue;
-   const near=Math.abs(h.x-f.x),coming=h.kind==='bolt'?near<70:(h.vx>0?h.x<f.x:h.x>f.x)&&near<190;
+   const near=Math.abs(h.x-f.x),coming=h.kind==='caltrops'?near<120&&(f.x<h.x)===(f.face>0):h.kind==='bolt'?near<70:(h.vx>0?h.x<f.x:h.x>f.x)&&near<190;
    if(!coming)continue;
    ai.hzSeen=h.id;
    if(Math.random()>L.dodge*2+L.parry)continue;
    if(PROJECTILES.has(h.kind))ai.duckT=.5;
    else if(h.kind==='shock'&&f.st>=8&&Math.random()<.6)inp.jumpP=true;
    else if(h.kind==='boomerang')ai.guardT=.5;
+   else if(h.kind==='caltrops'){if(f.st>=8)inp.jumpP=true;else{ai.dir=f.x>h.x?1:-1;ai.dirT=.5}}
    else if(h.kind==='bolt'||h.kind==='meteor'||h.kind==='hole'){ai.dir=f.x>h.x?1:-1;ai.dirT=.5;ai.guardT=0;if(h.kind==='hole'&&f.st>=DODGE.cost){inp.dodgeP=true;inp.left=f.x<h.x;inp.right=f.x>h.x}}
    else if(h.kind==='breath'){if(Math.random()<.5)ai.guardT=1;else{ai.dir=f.x>h.x?1:-1;ai.dirT=.6}}
    else if(h.kind==='quake'){ai.quakeAt=h.id}
@@ -1392,7 +1440,7 @@ function fxRes(a,d,res){
  const m=MOVES[a.move],heavy=m.dmg>=11,hx=d.x-a.face*22,hy=m.hy;
  if(a.state==='hazard'&&res.r==='hit'&&a.move==='fireball')ring(hx,hy,60,'#ffb347');
  if(mode==='cpu'||mode==='online'){
-  if((a.src||a)===me&&res.r==='hit'){questEvent('hit');if(a.move==='kick'||a.move==='round'||a.move==='sweep')questEvent('kick');if(a.move==='upper')questEvent('upper');if(['double2','hammer','tornado','elbow','knee','backfist','body','legkick','superman','axe','charge','headbutt','whip','stunpalm','shuriken','boomerang'].includes(a.move))questEvent('special');if(res.kd)questEvent('kd');if(res.combo===3)questEvent('combo')}
+  if((a.src||a)===me&&res.r==='hit'){questEvent('hit');if(a.move==='kick'||a.move==='round'||a.move==='sweep')questEvent('kick');if(a.move==='upper')questEvent('upper');if(['double2','hammer','tornado','elbow','knee','backfist','body','legkick','superman','axe','charge','headbutt','whip','stunpalm','shuriken','boomerang','kunai','spinslash','caltrop'].includes(a.move))questEvent('special');if(res.kd)questEvent('kd');if(res.combo===3)questEvent('combo')}
   if(d===me&&res.r==='parry')questEvent('parry');
   if(d===me&&res.r==='dodge')questEvent('dodge');
   if(d===me&&res.r==='duck')questEvent('duck');
@@ -1852,6 +1900,11 @@ function drawFighter(f,opt={}){
   ctx.strokeStyle='#c9ced8';ctx.lineWidth=3;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(x0+len*.5,y0-18*(1-k),x0+len,y0);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#e8ecf2';ctx.beginPath();ctx.moveTo(x0+len+12,y0);ctx.lineTo(x0+len,y0-6);ctx.lineTo(x0+len,y0+6);ctx.closePath();ctx.fill();
  }
+ if(!tint&&f.state==='attack'&&MOVES[f.move].blade&&f.t>=f.su*.4){
+  const [ex,ey]=aF.e,dx=aF.e[0]-aF.s[0],dy=aF.e[1]-aF.s[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+  ctx.strokeStyle='#e6ebf3';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex+ux*34,ey+uy*34);ctx.stroke();
+  ctx.strokeStyle='#5a3a22';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ex-ux*4,ey-uy*4);ctx.lineTo(ex+ux*6,ey+uy*6);ctx.stroke();
+ }
  glove(aF.e,tg('fh')||parryGlow||(f.counterT>0?'rgba(255,210,90,.7)':null),aF);
  ctx.restore();
  if(f.frozenT>0&&!tint&&!opt.reflect){drawFighter(f,{tint:'#c9f6ff',alpha:.5});if(Math.random()<.3)parts.push({k:'dot',x:f.x+rnd(-30,30),y:rnd(-180,-20),vx:0,vy:rnd(-30,-10),g:0,life:.4,max:.4,col:'#e6fbff',w:2})}
@@ -2133,6 +2186,7 @@ function readInput(){
   elbowP:p('e')||p('t_elbow'),kneeP:p('g')||p('t_knee'),backfistP:p('b')||p('t_backfist'),bodyP:p('m')||p('t_body'),
   jumpP:p('w')||p('arrowup')||p('t_jump'),
   throwstarP:p('1')||p('t_throwstar'),whipP:p('2')||p('t_whip'),throwboomP:p('3')||p('t_throwboom'),stunpalmP:p('4')||p('t_stunpalm'),
+  smokeP:p('5')||p('t_smoke'),kunaiP:p('6')||p('t_kunai'),spinslashP:p('7')||p('t_spinslash'),caltropsP:p('8')||p('t_caltrops'),
   legkickP:p('q')||p('t_legkick'),supermanP:p('r')||p('t_superman'),axeP:p('t')||p('t_axe'),chargeP:p('f')||p('t_charge'),headbuttP:p('p')||p('t_headbutt'),dodgeP:p(' ')||p('t_dodge')
  };
  for(const k in pressed)delete pressed[k];
@@ -2287,7 +2341,7 @@ function onSnap(d){
  }else if(d.s!==f.state){f.state=d.s;f.t=d.t}
 }
 function stepPuppet(f,dt){
- f.t+=f.state==='attack'?dt*f.sty.atk:dt;f.flash=Math.max(0,f.flash-dt);f.parryFx=Math.max(0,f.parryFx-dt);f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);
+ f.t+=f.state==='attack'?dt*atkRate(f):dt;f.flash=Math.max(0,f.flash-dt);f.parryFx=Math.max(0,f.parryFx-dt);f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);
  if(f.tx!=null)f.x=Math.abs(f.tx-f.x)>140?f.tx:lerp(f.x,f.tx,1-Math.exp(-dt*20)); // teleports snap
  if(f.state==='cast'&&f.t>(POWERS[f.power]||POWERS.fireball).dur)setState(f,'idle');
  if(f.state==='attack'){const m=MOVES[f.move];if(f.t>f.su+m.active+m.recovery)setState(f,'idle')}
@@ -2318,6 +2372,7 @@ function onMsg(m){
   case 'pw':
    if(m.k==='tele')teleFx(m.x,m.tx);
    else if(m.k==='rage'){const f=fighters[m.s];if(f){ring(f.x,-110,120,'#ff2d4b');floater(f.x,-250,'RAGE!','#ff2d4b',26)}}
+   else if(m.k==='fx'&&m.fx==='smoke'){smokePuff(m.x0);smokePuff(m.x)}
    else if(m.k==='hz'&&m.h&&!hazards.some(h=>h.id===m.h.id)){const h=Object.assign({},m.h,{hit:{},t:0});hazards.push(h);if(h.kind==='shock'){shake(8);dust(h.x,14)}}
    break;
   case 'roundEnd':applyRoundEnd(m.w,m.wins,m.how);break;
@@ -2942,6 +2997,18 @@ const SHOP={
   {id:'gr_wreck',fs:'heavy',name:'Wrecking Ball',price:2400,icon:'💣',dmg:1.12,stBlock:1.6,desc:'Heavy gear: hit 12% harder and smash through guards (60% more guard damage).'},
   {id:'gr_sharp',fs:'ninja',name:'Sharp Stars',price:600,icon:'✴️',starDmg:1.5,desc:'Ninja gear: shurikens do 50% more damage.'},
   {id:'gr_draw',fs:'ninja',name:'Quick Draw',price:1200,icon:'🎯',cd:.75,desc:'Ninja gear: weapon cooldowns 25% shorter.'},
+  {id:'gr_pads',fs:'tanker',name:'Thick Pads',price:600,icon:'🧱',blockSt:.75,desc:'Tanker gear: blocking costs 25% less stamina.'},
+  {id:'gr_skin',fs:'tanker',name:'Iron Skin',price:1200,icon:'🪨',taken:.9,desc:'Tanker gear: take 10% less damage.'},
+  {id:'gr_jugg',fs:'tanker',name:'Juggernaut',price:2400,icon:'🗿',taken:.9,pushTaken:.5,desc:'Tanker gear: take 10% less damage and barely get pushed at all.'},
+  {id:'gr_bag',fs:'boxer',name:'Speed Bag',price:600,icon:'🎯',punchAtk:1.08,desc:'Boxer gear: punches come out 8% faster.'},
+  {id:'gr_handwrap',fs:'boxer',name:'Hand Wraps',price:1200,icon:'🩹',punchDmg:1.1,desc:'Boxer gear: punches do 10% more damage.'},
+  {id:'gr_champ',fs:'boxer',name:'Champion Belt',price:2400,icon:'🏆',punchDmg:1.12,cost:.85,desc:'Boxer gear: punches do 12% more damage and every attack costs 15% less stamina.'},
+  {id:'gr_fangs',fs:'vampire',name:'Sharp Fangs',price:600,icon:'🦷',steal:1.25,desc:'Vampire gear: heal 25% more from every hit.'},
+  {id:'gr_cape',fs:'vampire',name:'Night Cape',price:1200,icon:'🦇',taken:.9,desc:'Vampire gear: take 10% less damage.'},
+  {id:'gr_moon',fs:'vampire',name:'Blood Moon',price:2400,icon:'🌕',steal:1.5,dmg:1.05,desc:'Vampire gear: heal 50% more from every hit and hit 5% harder.'},
+  {id:'gr_paint',fs:'berserker',name:'War Paint',price:600,icon:'🎨',berserk:1.3,desc:'Berserker gear: your low-health damage boost is 30% bigger.'},
+  {id:'gr_will',fs:'berserker',name:'Iron Will',price:1200,icon:'⛓️',taken:.9,desc:'Berserker gear: take 10% less damage.'},
+  {id:'gr_fury',fs:'berserker',name:'Endless Fury',price:2400,icon:'🔥',berserk:1.5,regen:1.3,desc:'Berserker gear: a 50% bigger low-health boost and 30% faster stamina.'},
   {id:'gr_triple',fs:'ninja',name:'Triple Star',price:2400,icon:'🌟',triple:true,desc:'Ninja gear: throw three shurikens at once (head, chest and stomach height).'}];
 const LOOK_KEYS=Object.keys(SHOP),ITEM={};
 for(const cat of LOOK_KEYS)for(const it of SHOP[cat]){it.cat=cat;ITEM[it.id]=it;if(it.power){it.name=POWERS[it.power].name;it.icon=POWERS[it.power].icon}}
@@ -2949,23 +3016,31 @@ const DEFAULT_LOOK={gear:'gr_none',power:'pw_fireball',neck:'nk_none',tattoo:'tt
 const CAT_HINT={gear:'Gear made for your fighting style. It changes how you fight. Each style has its own gear.',power:'Super powers for Powers mode. Rarer ones are stronger. Tap one to see it in action.',neck:'Chains, medals and scarves',tattoo:'Ink on your front arm',legs:'Socks, tape, knee pads and shin guards',gloves:'Six glove shapes in lots of finishes',hair:'Hairstyles',face:'Shades, paint and masks',shoes:'Boots and high-tops',trail:'Colours your punch trails and dodge afterimages',headband:'Headbands',wristband:'Wristbands',shorts:'Shorts',celebration:'Plays when you win a round',explosion:'Goes off when you win the match'};
 // Fighting styles: picked once at the start (changeable from the menu). Stored as look.fstyle so it travels online with the rest of the look.
 const FSTYLES={
- light:{name:'LIGHT',icon:'⚡',c:'#7cdcff',tag:'Quick and agile',walk:1.3,atk:1.15,dmg:.85,taken:1.05,dodge:.7,regen:1.3,
-  points:['Moves 30% faster','Attacks come out 15% faster','Cheaper dodges, faster stamina','Hits 15% softer']},
+ light:{name:'LIGHT',icon:'⚡',c:'#7cdcff',tag:'Quick and agile',walk:1.3,atk:1.15,dmg:.85,taken:1.05,dodge:.7,regen:1.3,djump:true,cost:.8,dodgeDist:1.35,combo:.5,
+  points:['Moves 30% faster and attacks 15% faster','Double jump (press jump again in the air)','Attacks cost 20% less stamina','Dodges go 35% further and cost less','Combos keep their damage much longer','Hits 15% softer']},
  heavy:{name:'HEAVY',icon:'💪',c:'#ff7a3d',tag:'Hits like a truck',walk:.82,atk:.9,dmg:1.3,taken:.85,dodge:1.15,regen:.9,stBlock:1.2,
   points:['Hits 30% harder','Takes 15% less damage','Breaks guards faster','Moves and attacks slower']},
  ninja:{name:'NINJA',icon:'🥷',c:'#b9a8ff',tag:'Strikes from afar',walk:1.12,atk:1,dmg:.92,taken:1,dodge:.85,regen:1,ranged:true,cd:.65,
-  points:['The only style with long range weapons: shuriken, chain whip, boomerang and stun palm (keys 1–4)','Weapon cooldowns 35% shorter','Light on their feet','Close-up hits slightly softer']}
+  points:['The only style with ninja weapons: shuriken, chain whip, boomerang, stun palm, smoke bomb, kunai dash, spin slash and caltrops (keys 1–8)','Weapon cooldowns 35% shorter','Light on their feet','Close-up hits slightly softer']},
+ tanker:{name:'TANKER',icon:'🛡️',c:'#5ef08a',tag:'A walking wall',walk:.85,dodge:1.1,taken:.85,noKD:true,blockSt:.65,noChip:true,pushTaken:.5,
+  points:['Takes 15% less damage from every hit','Can\'t be knocked down','Blocking costs 35% less stamina and lets no damage through','Gets pushed back half as far','Moves 15% slower']},
+ boxer:{name:'BOXER',icon:'🥊',c:'#ffd84a',tag:'Hands of stone',punchDmg:1.2,punchAtk:1.12,kickDmg:.75,
+  points:['Punches do 20% more damage','Punches come out 12% faster','Kicks do 25% less damage']},
+ vampire:{name:'VAMPIRE',icon:'🧛',c:'#ff4d6d',tag:'Drinks their health',steal:.2,dmg:.95,taken:1.05,
+  points:['Heals 20% of all the damage you deal','Hits 5% softer','Takes 5% more damage']},
+ berserker:{name:'BERSERKER',icon:'🪓',c:'#ff8a3d',tag:'Gets angrier as they get hurt',berserk:.5,atk:1.05,taken:1.1,
+  points:['Hits harder the more hurt you are (up to +50% at low health)','Attacks come out 5% faster','Takes 10% more damage']}
 };
-const NO_STYLE={walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,ranged:true,cd:1};
-for(const k of ['throwstar','throwboom','whip','stunpalm'])MOVES[k].ninja=true;
+const NO_STYLE={walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,ranged:true,cd:1,cost:1,dodgeDist:1,combo:1};
+for(const k of ['throwstar','throwboom','whip','stunpalm','smoke','kunai','spinslash','caltrops'])MOVES[k].ninja=true;
 function fstats(look){
- const o=Object.assign({parry:1,starDmg:1,stBlock:1},FSTYLES[look.fstyle]||NO_STYLE),g=ITEM[look.gear];
- if(g&&g.fs&&g.fs===look.fstyle){for(const k of ['walk','atk','dmg','taken','dodge','cd','parry','starDmg','stBlock'])if(g[k])o[k]*=g[k];if(g.triple)o.triple=true}
+ const o=Object.assign({walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,cd:1,parry:1,starDmg:1,stBlock:1,cost:1,dodgeDist:1,combo:1,blockSt:1,pushTaken:1,punchDmg:1,kickDmg:1,punchAtk:1,steal:0,berserk:0},FSTYLES[look.fstyle]||NO_STYLE),g=ITEM[look.gear];
+ if(g&&g.fs&&g.fs===look.fstyle){for(const k of ['walk','atk','dmg','taken','dodge','cd','parry','starDmg','stBlock','blockSt','pushTaken','punchDmg','punchAtk','steal','berserk','cost','regen'])if(g[k])o[k]*=g[k];if(g.triple)o.triple=true}
  return o;
 }
 function lookOf(f){const l=f.look||DEFAULT_LOOK,o={};for(const k of LOOK_KEYS)o[k]=ITEM[l[k]||DEFAULT_LOOK[k]];return o}
 function randomLook(fstyle){const o={};for(const k of LOOK_KEYS){const list=SHOP[k];o[k]=list[Math.random()<.35?0:Math.floor(Math.random()*list.length)].id}
- o.gear='gr_none';o.fstyle=fstyle||Object.keys(FSTYLES)[Math.floor(Math.random()*3)];return o}
+ o.gear='gr_none';const ids=Object.keys(FSTYLES);o.fstyle=fstyle||ids[Math.floor(Math.random()*ids.length)];return o}
 
 const QUESTS=[
  {ev:'win',t:'Win {n} matches',n:[2,3,5],c:[150,220,350]},
