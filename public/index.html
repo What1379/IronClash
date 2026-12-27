@@ -73,19 +73,32 @@ button{font:inherit;cursor:pointer}
 
 /* touch controls */
 #pad{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:none}
-.tb{pointer-events:auto;touch-action:none;border:1.5px solid #ffffff33;background:radial-gradient(circle at 35% 30%,#ffffff22,#0a1020cc 70%);color:#fff;font-weight:900;font-size:11px;letter-spacing:.08em;border-radius:50%;width:70px;height:70px;display:grid;place-items:center;box-shadow:0 6px 18px #0009;padding:0}
+.tb{pointer-events:auto;touch-action:none;border:1.5px solid #ffffff33;background:radial-gradient(circle at 35% 30%,#ffffff22,#0a1020cc 70%);color:#fff;font-weight:900;font-size:11px;letter-spacing:.08em;border-radius:50%;width:var(--tb,70px);height:var(--tb,70px);display:grid;place-items:center;box-shadow:0 6px 18px #0009;padding:0}
 .tb.on{background:radial-gradient(circle,#2ef2d8aa,#0a1020cc 75%);border-color:var(--teal);transform:scale(.93)}
 .dpad{display:flex;gap:10px;align-items:flex-end}
-.vpad{display:flex;flex-direction:column;gap:8px}.tb.jump{border-color:#9cff6b99;width:62px;height:62px}
-.tb.duck{border-color:#7cf7ff99;width:62px;height:62px}
+.vpad{display:flex;flex-direction:column;gap:8px}.tb.jump{border-color:#9cff6b99;width:calc(var(--tb,70px)*.89);height:calc(var(--tb,70px)*.89)}
+.tb.duck{border-color:#7cf7ff99;width:calc(var(--tb,70px)*.89);height:calc(var(--tb,70px)*.89)}
+.leftPad{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.tb.uhide{display:none!important}
 .rightPad{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .tb.power{width:auto;height:46px;border-radius:14px;border-color:#b98cff;background:radial-gradient(circle at 35% 30%,#d38bff55,#1a1030cc 75%)}
-.acts{display:grid;grid-template-columns:repeat(5,60px);grid-auto-rows:56px;gap:6px}
-.acts .tb{width:60px;height:56px}.acts .tb.special{font-size:9px;letter-spacing:.02em}
+.acts{display:grid;grid-template-columns:repeat(var(--cols,5),var(--bw,60px));grid-auto-rows:var(--bh,56px);gap:6px}
+.acts .tb{width:var(--bw,60px);height:var(--bh,56px)}.acts .tb.special{font-size:9px;letter-spacing:.02em}
 .tb.jab,.tb.upper{border-color:#2ef2d899}.tb.heavy{border-color:#ff476699}.tb.kick{border-color:#b98cff99}.tb.dodge{border-color:#ffd25a88}
 .tb.special.ranged{border-color:#7cdcff99}
 .tb.special{border-color:#ff9a3d99;border-radius:16px;height:auto;font-size:10px}
-@media (max-height:520px){.tb{width:56px;height:56px;font-size:10px}.acts{grid-template-columns:repeat(5,46px);grid-auto-rows:42px;gap:5px}.acts .tb{width:46px;height:42px;font-size:8px}}
+@media (max-height:520px){.tb{font-size:10px}.acts{gap:5px}.acts .tb{font-size:8px}}
+/* settings */
+#scrSettings{max-height:calc(100dvh - 40px);overflow-y:auto}
+.cmbCard{background:#0b1222;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.cmbCard b{display:block;font:italic 900 18px system-ui,sans-serif;color:#ff5fc8;letter-spacing:.04em}
+.cmbCard .seq{margin-top:4px;font-size:13px;color:#e6ecf7}.cmbCard .seq kbd{background:#1b2540;border:1px solid #2f3b5e;border-radius:5px;padding:0 5px;font:700 11px system-ui;color:#fff}
+.cmbCard .fx{margin-top:3px;font-size:12px;color:#9fb0cc}.cmbCard .only{color:#ffd25a;font-weight:800}
+.tsList{display:flex;flex-wrap:wrap;gap:6px}
+.tsList button{border:1.5px solid #ff9a3d99;background:#1a1426;color:#fff;border-radius:999px;padding:7px 11px;font:800 11px system-ui;cursor:pointer}
+.tsList button.off{opacity:.35;border-style:dashed;text-decoration:line-through}
+#tsPreview{position:relative;height:320px;border:1px dashed var(--line);border-radius:14px;overflow:hidden;background:#05070d}
+#tsPreview>div{position:absolute!important;left:0;bottom:0;width:222%;transform:scale(.45);transform-origin:0 100%;pointer-events:none}
 
 /* menus */
 #overlay{position:fixed;inset:0;height:100vh;height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,#05070d44,#05070dd0 75%);overflow:auto}
@@ -368,6 +381,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <div class="row3">
    <button class="btn" id="openFriends">👥 FRIENDS<span class="badge" id="friendsBadge" hidden>0</span></button>
    <button class="btn" id="openBoard">🏆 RANKS</button>
+   <button class="btn" id="openSettings">⚙️ SETTINGS</button>
    <button class="btn" id="installBtn" hidden>⬇ INSTALL</button>
   </div>
 
@@ -405,7 +419,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Body Slam</b><span>V (or BODY SLAM). A close-range grab that can't be blocked: lift and slam them to the floor. 3s cooldown.</span>
     <b>Flurry</b><span>Shift+J (or FLURRY). Three rapid punches in a row.</span>
     <b>Dropkick</b><span>K or I while jumping (or DROPKICK). Leap and kick with both feet: knocks down and jumps over low attacks.</span>
-    <b>Skill combos</b><span>Land the first move, then the follow-up within 1.5 seconds for bonus damage, a big effect and 10 coins. Tornado Kick → Double Punch: HURRICANE COMBO (hits them while they're down and launches them). Uppercut → Jump Kick / Flying Elbow / Dropkick: SKY BREAKER. Leg Kick → Haymaker / Heavy: TIMBER! Body Hook → Uppercut: LIVER SHOT (drains stamina). Push Kick → Dropkick / Superman / Clothesline: FREIGHT TRAIN. Headbutt → Knee: SKULL CRUSHER. Backfist → Tornado: SPIN CYCLE. Hammer Fist → Uppercut: DRILL BIT. Sweep → Axe Kick / Hammer Fist: GUILLOTINE. Flurry → Haymaker: KNOCKOUT ARTIST. Stun Palm / Lightning Bolt / Thunder Dash → Haymaker / Heavy: LIGHTS OUT. Elbow → Knee: THE CLINCH. Clothesline → Body Slam: PILEDRIVER. Lasso → Heavy / Haymaker / Uppercut: YEEHAW! Kunai Dash → Spin Slash: SHADOW DANCE.</span>
+    <b>Skill combos</b><span>Land the first move, then the follow-up within 1.5 seconds for bonus damage, 10 coins and an effect that's different for every combo (launches, craters, freezes, steals stamina, heals you and more). See the full list in ⚙️ SETTINGS → COMBOS. Example: Tornado Kick → Double Punch = HURRICANE COMBO.</span>
     <b>Injuries</b><span>Hard hits to a weak spot leave a 4-second injury (🩹 shows above the fighter). Head (heavy head shots): 25% weaker hits, a bit slower. Ribs (body hooks, knees): 15% weaker hits, 20% slower. Leg (leg kicks, sweeps): a limp that makes you 40% slower.</span>
     <b>Pin</b><span>0 (or PIN). Grab your rival, even when they're knocked down, and pin them to the floor. It keeps doing damage until they break free (2.5s at most). Pinned? Mash any button to escape sooner. 3s cooldown.</span>
     <b>Electric abilities</b><span>Electric only, keys 1–4. Lightning Bolt: a fast spark shot that always ZAPs (duck under it). Thunder Dash: a lightning-fast dash that ZAPs. Overload: an electric blast all around you that ZAPs and knocks down. Thunderstorm: lightning strikes where your rival stands after a short warning (step away!).</span>
@@ -493,6 +507,34 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <div class="note" id="friendNote"></div>
   <div class="flist" id="friendList"></div>
   <button class="btn" id="closeFriends" style="width:100%;margin-top:14px">BACK</button>
+ </div>
+
+ <div class="card" id="scrSettings" hidden>
+  <div class="secRow"><h1 class="logo" style="font-size:clamp(34px,8vw,50px)">SETTI<span>NGS</span></h1></div>
+  <div class="tabs" id="setTabs"><button class="btn sel" data-t="combos">🔥 COMBOS</button><button class="btn" data-t="touch">📱 TOUCH CONTROLS</button></div>
+  <div id="setCombos">
+   <p class="note" style="font-size:13px">Land the first move, then the follow-up within 1.5 seconds. Each combo does bonus damage, a big effect and earns 10 coins.</p>
+   <div id="cmbList"></div>
+  </div>
+  <div id="setTouch" hidden>
+   <p class="note" style="font-size:13px">For iPad and phones: choose which ability buttons show up in a fight and how they're laid out. Saved on this device.</p>
+   <div class="sec">BUTTON SIZE</div>
+   <div class="seg" id="tsSize"><button class="btn" data-v="s">SMALL</button><button class="btn" data-v="m">MEDIUM</button><button class="btn" data-v="l">LARGE</button></div>
+   <div class="sec">ABILITY BUTTONS GO</div>
+   <div class="seg" id="tsWhere"><button class="btn" data-v="right">WITH ATTACKS</button><button class="btn" data-v="left">ABOVE MOVE PAD</button></div>
+   <div class="sec">COLUMNS</div>
+   <div class="seg" id="tsCols"><button class="btn" data-v="3">3</button><button class="btn" data-v="4">4</button><button class="btn" data-v="5">5</button><button class="btn" data-v="6">6</button><button class="btn" data-v="7">7</button></div>
+   <div class="sec">SEE-THROUGH</div>
+   <div class="seg" id="tsAlpha"><button class="btn" data-v="1">SOLID</button><button class="btn" data-v=".8">80%</button><button class="btn" data-v=".6">60%</button><button class="btn" data-v=".4">40%</button></div>
+   <div class="sec">SIDES</div>
+   <div class="seg" id="tsHand"><button class="btn" data-v="normal">MOVE LEFT · ATTACK RIGHT</button><button class="btn" data-v="swap">SWAPPED</button></div>
+   <div class="sec">ABILITY BUTTONS <span style="letter-spacing:0;text-transform:none;font-weight:600">(tap to show or hide)</span></div>
+   <div class="row3" style="margin-bottom:8px"><button class="btn" id="tsAll">SHOW ALL</button><button class="btn" id="tsNone">HIDE ALL</button><button class="btn" id="tsReset">RESET</button></div>
+   <div class="tsList" id="tsList"></div>
+   <div class="sec">PREVIEW</div>
+   <div id="tsPreview"></div>
+  </div>
+  <button class="btn" id="closeSettings" style="width:100%;margin-top:14px">BACK</button>
  </div>
 
  <div class="card" id="scrQuests" hidden>
@@ -642,21 +684,21 @@ const POWER_IDS=Object.keys(POWERS);
 // The defender's device spots them (it sees every hit it takes), so everyone agrees online.
 const COMBO_WINDOW=1.5;
 const COMBOS=[
- {a:['tornado'],b:['double','double2'],name:'HURRICANE COMBO',mult:1.7,fx:'launch'},
- {a:['upper'],b:['jumpkick','flyelbow','dropkick'],name:'SKY BREAKER',mult:1.5,fx:'down'},
- {a:['legkick'],b:['haymaker','heavy'],name:'TIMBER!',mult:1.6,fx:'down'},
- {a:['body'],b:['upper'],name:'LIVER SHOT',mult:1.5,fx:'drain'},
- {a:['pushkick'],b:['dropkick','superman','clothes'],name:'FREIGHT TRAIN',mult:1.5,fx:'down'},
- {a:['headbutt'],b:['knee'],name:'SKULL CRUSHER',mult:1.5,fx:'stun'},
- {a:['backfist'],b:['tornado'],name:'SPIN CYCLE',mult:1.4,fx:'launch'},
- {a:['hammer'],b:['upper'],name:'DRILL BIT',mult:1.5,fx:'launch'},
- {a:['sweep'],b:['axe','hammer'],name:'GUILLOTINE',mult:1.6,fx:'stun'},
- {a:['flurry3'],b:['haymaker'],name:'KNOCKOUT ARTIST',mult:1.6,fx:'stun'},
- {a:['stunpalm','spark','thunderdash'],b:['haymaker','heavy'],name:'LIGHTS OUT',mult:1.6,fx:'down'},
- {a:['elbow'],b:['knee'],name:'THE CLINCH',mult:1.4,fx:'drain'},
- {a:['clothes'],b:['slam'],name:'PILEDRIVER',mult:1.6,fx:'stun'},
- {a:['lasso'],b:['heavy','haymaker','upper'],name:'YEEHAW!',mult:1.5,fx:'down'},
- {a:['kunai'],b:['spinslash'],name:'SHADOW DANCE',mult:1.5,fx:'launch'}
+ {a:['tornado'],b:['double','double2'],name:'HURRICANE COMBO',mult:1.7,fx:'hurricane',desc:'launches them spinning into the air (and can hit them while they are down)'},
+ {a:['upper'],b:['jumpkick','flyelbow','dropkick'],name:'SKY BREAKER',mult:1.5,fx:'skybreak',desc:'spikes them into the floor with a crater'},
+ {a:['legkick'],b:['haymaker','heavy'],name:'TIMBER!',mult:1.6,fx:'timber',desc:'they topple over with an injured leg'},
+ {a:['body'],b:['upper'],name:'LIVER SHOT',mult:1.5,fx:'liver',desc:'empties their stamina and they double over'},
+ {a:['pushkick'],b:['dropkick','superman','clothes'],name:'FREIGHT TRAIN',mult:1.5,fx:'freight',desc:'sends them flying across the ring'},
+ {a:['headbutt'],b:['knee'],name:'SKULL CRUSHER',mult:1.5,fx:'skull',desc:'a long dizzy spell and a head injury'},
+ {a:['backfist'],b:['tornado'],name:'SPIN CYCLE',mult:1.4,fx:'spin',desc:'spins them back into range, dizzy'},
+ {a:['hammer'],b:['upper'],name:'DRILL BIT',mult:1.5,fx:'drill',desc:'launches them straight up for a juggle'},
+ {a:['sweep'],b:['axe','hammer'],name:'GUILLOTINE',mult:1.6,fx:'guillotine',desc:'floors them for a long time (and can hit them while they are down)'},
+ {a:['flurry3'],b:['haymaker'],name:'KNOCKOUT ARTIST',mult:1.6,fx:'heal',desc:'you heal 10 health'},
+ {a:['stunpalm','spark','thunderdash'],b:['haymaker','heavy'],name:'LIGHTS OUT',mult:1.6,fx:'freeze',desc:'freezes them solid for 1.2 seconds'},
+ {a:['elbow'],b:['knee'],name:'THE CLINCH',mult:1.4,fx:'steal',desc:'you steal 30 of their stamina'},
+ {a:['clothes'],b:['slam'],name:'PILEDRIVER',mult:1.9,fx:'pile',desc:'massive damage and a crater (hits them while they are down)'},
+ {a:['lasso'],b:['heavy','haymaker','upper'],name:'YEEHAW!',mult:1.5,fx:'throw',desc:'throws them over your shoulder'},
+ {a:['kunai'],b:['spinslash'],name:'SHADOW DANCE',mult:1.5,fx:'shadow',desc:'you vanish and reappear behind them, ready to punish'}
 ];
 const clock=()=>performance.now()/1000;
 function comboFor(a,d){
@@ -826,6 +868,7 @@ function stepFighter(f,inp,dt){
  const freeS=f.state==='idle'||f.state==='walk'||f.state==='block'||f.state==='duck';
  if(powersOn)f.pw=Math.min(100,f.pw+2*dt);
  for(const k in f.cds)f.cds[k]=Math.max(0,f.cds[k]-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);f.injT=Math.max(0,f.injT-dt);
+ f.spinT=Math.max(0,(f.spinT||0)-dt);
  f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);if(f.shieldT<=0)f.shieldHits=0;
  if(freeS&&o)f.face=o.x>=f.x?1:-1;
  f.regen-=dt;
@@ -996,10 +1039,23 @@ function resolveHit(a,d){
  if(part&&d.state!=='ko'&&d.state!=='held'){d.inj=part;d.injT=INJ_TIME;inj=part}
  if(cmb){
   d.lastHit=null;
-  if(cmb.fx==='launch'&&d.state==='hitstun'){d.jvy=-620;d.jy=-1;d.vx=a.face*260}
-  else if(cmb.fx==='down'&&d.state==='hitstun'&&!(d.sty&&d.sty.noKD))setState(d,'down',.9);
-  else if(cmb.fx==='drain'){d.st=Math.max(0,d.st-30);d.regen=1;if(d.st<=0)d.exhausted=true}
-  else if(cmb.fx==='stun'&&d.state==='hitstun'){setState(d,'stagger',.7);d.dizzyT=.7}
+  // every combo has its own effect on the defender (effects on the attacker are applied in fxRes on the attacker's device)
+  const alive=d.state!=='ko'&&d.state!=='held',canKD=alive&&!(d.sty&&d.sty.noKD);
+  switch(cmb.fx){
+   case 'hurricane':if(alive){d.jvy=-680;d.jy=-1;d.vx=a.face*240;d.spinT=.8}break;
+   case 'skybreak':if(canKD)setState(d,'down',1.1);break;
+   case 'timber':if(canKD)setState(d,'down',.9);if(alive){d.inj='leg';d.injT=INJ_TIME}break;
+   case 'liver':if(alive){d.st=0;d.exhausted=true;d.regen=1.2;setState(d,'stagger',.8)}break;
+   case 'freight':if(alive){d.vx=a.face*1500;setState(d,'hitstun',.75)}break;
+   case 'skull':if(alive){setState(d,'stagger',1.5);d.dizzyT=1.5;d.inj='head';d.injT=INJ_TIME}break;
+   case 'spin':if(alive){d.vx=-a.face*650;setState(d,'stagger',.6);d.dizzyT=.6;d.spinT=.6}break;
+   case 'drill':if(alive){d.jvy=-900;d.jy=-1;d.vx=0;d.spinT=.6}break;
+   case 'guillotine':if(canKD)setState(d,'down',1.8);break;
+   case 'freeze':if(alive){setState(d,'stagger',1.2);d.frozenT=1.2}break;
+   case 'steal':d.st=Math.max(0,d.st-30);d.regen=1;if(d.st<=0)d.exhausted=true;break;
+   case 'pile':if(canKD)setState(d,'down',1.2);break;
+   case 'throw':if(alive){d.x=clamp(a.x-a.face*85,WL,WR);d.vx=-a.face*200;if(canKD)setState(d,'down',.9)}break;
+  }
  }else d.lastHit={move:a.move,by:a.slot,t:clock()};
  let zap=false;
  if(d.state==='hitstun'&&(m.zapHit||(as&&as.zap&&Math.random()<as.zap))){zap=true;d.st=Math.max(0,d.st-15);d.regen=.8;if(d.st<=0)d.exhausted=true;setState(d,'stagger',.4);d.dizzyT=.4}
@@ -1610,6 +1666,19 @@ function fxRes(a,d,res){
     floater(d.x,-330,res.cmb,'#ff5fc8',30);ring(hx,hy,140,'#ff5fc8');ring(hx,hy,80,'#ffffff');sparks(hx,hy,a.face,34,'#ffd25a',6.3);
     flashA=Math.max(flashA,.25);shake(14);hitstop(.16);excite=1;sfx('fanfare');
     if((a.src||a)===me){earn(10,'Combo: '+res.cmb.replace('!',''));questEvent('combo')}
+    const C=COMBOS.find(c=>c.name===res.cmb),A=a.src||a;
+    if(C){
+     if(C.fx==='skybreak'||C.fx==='pile'){dust(d.x,34);ring(d.x,-6,200,'#ffb347');shake(20)}
+     else if(C.fx==='freight'){for(let i=0;i<14;i++)parts.push({k:'dot',x:d.x,y:-120+rnd(-60,60),vx:-a.face*rnd(200,500),vy:rnd(-40,40),g:0,life:.4,max:.4,col:'#ffffff',w:3})}
+     else if(C.fx==='freeze'){ring(d.x,-110,120,'#9fe8ff');sparks(d.x,-130,1,24,'#e6fbff',6.3)}
+     else if(C.fx==='liver'||C.fx==='steal'){floater(d.x,-260,'NO STAMINA!','#8fd0ff',16)}
+     // attacker-side effects run where the attacker is simulated
+     if(A&&A.owner==='local'&&A.state!=='ko'){
+      if(C.fx==='heal'){A.hp=Math.min(A.sty.maxHp||100,A.hp+10);floater(A.x,-235,'+10','#5ef08a',20)}
+      else if(C.fx==='steal'){A.st=Math.min(100,A.st+30);A.exhausted=false;floater(A.x,-235,'+30 STAMINA','#8fd0ff',16)}
+      else if(C.fx==='shadow'){smokePuff(A.x);const side=A.x<d.x?1:-1;A.x=clamp(d.x+side*78,WL,WR);A.face=-side;A.counterT=.8;smokePuff(A.x);if(mode==='online')send({type:'pw',k:'fx',fx:'smoke',x:Math.round(A.x),x0:Math.round(d.x-side*78)})}
+     }
+    }
    }
    if(res.inj&&INJURY[res.inj])floater(d.x,-290,INJURY[res.inj].name+' INJURED!','#ff6b6b',19);
    if(res.head)floater(d.x+(Math.random()-.5)*30,-205,'HEADSHOT','#ff8f8f',13);
@@ -1826,6 +1895,7 @@ function drawFighter(f,opt={}){
  const tm=f.state==='attack'&&(f.move==='tornado'||MOVES[f.move].spin)?MOVES[f.move]:null,spin=tm&&f.t<f.su+tm.active?f.t/(f.su+tm.active):0;
  if(f.state==='attack'&&f.move!=='tornado'&&MOVES[f.move].airborne&&f.t<f.su+MOVES[f.move].active)ctx.translate(0,-Math.sin(f.t/(f.su+MOVES[f.move].active)*Math.PI)*40);
  if(spin){ctx.translate(0,f.move==='tornado'?-Math.sin(spin*Math.PI)*55:0);const c=Math.cos(spin*Math.PI*2);ctx.scale(Math.abs(c)<.08?.08*Math.sign(c||1):c,1)}
+ else if(f.spinT>0){const c=Math.cos(f.spinT*Math.PI*5);ctx.scale(Math.abs(c)<.08?.08*Math.sign(c||1):c,1)} // twirled by a combo
  const flip=flipState(f);
  if(flip){ctx.translate(0,-flip.lift-90);ctx.rotate(-flip.ang);ctx.translate(0,90)}
  if(opt.alpha!=null)ctx.globalAlpha=opt.alpha;
@@ -2516,7 +2586,7 @@ function netTick(){
   if(!changed&&now-f.netT<33)continue;
   f.netKey=key;f.netT=now;
   const snap={k:f.slot,x:Math.round(f.x*10)/10,hp:f.hp,st:Math.round(f.st),s:f.state,t:f.t,m:f.move,su:f.su,id:f.atkId,f:f.face,sn:f.stunT,
-   pc:f.counterT>0?1:0,ex:f.exhausted?1:0,dd:f.dodgeDir,pf:f.parryFx,pt:f.parryT>0?1:0,w:f.win?1:0,pw:Math.round(f.pw),fz:f.frozenT>0?Math.round(f.frozenT*10)/10:0,rg:f.rageT>0?Math.round(f.rageT*10)/10:0,sh:f.shieldT>0?f.shieldHits:0,jy:Math.round(f.jy),ij:f.injT>0?f.inj:0,dz:f.dizzyT>0?Math.round(f.dizzyT*10)/10:0};
+   pc:f.counterT>0?1:0,ex:f.exhausted?1:0,dd:f.dodgeDir,pf:f.parryFx,pt:f.parryT>0?1:0,w:f.win?1:0,pw:Math.round(f.pw),fz:f.frozenT>0?Math.round(f.frozenT*10)/10:0,rg:f.rageT>0?Math.round(f.rageT*10)/10:0,sh:f.shieldT>0?f.shieldHits:0,jy:Math.round(f.jy),ij:f.injT>0?f.inj:0,sp:f.spinT>0?Math.round(f.spinT*10)/10:0,dz:f.dizzyT>0?Math.round(f.dizzyT*10)/10:0};
   (changed?net.sock:net.sock.volatile).emit('s',snap);
  }
 }
@@ -2525,7 +2595,7 @@ function onSnap(d){
  const f=fighters[d.k];
  if(!f||f.owner==='local')return;
  f.tx=d.x;f.hp=d.hp;f.st=d.st;f.face=d.f;f.exhausted=!!d.ex;f.counterT=d.pc?1:0;f.dodgeDir=d.dd;
- f.parryFx=Math.max(f.parryFx,d.pf||0);f.parryT=d.pt?PARRY_WIN:0;f.win=!!d.w;f.stunT=d.sn;f.pw=d.pw||0;f.frozenT=d.fz||0;f.rageT=d.rg||0;f.jy=d.jy||0;f.dizzyT=d.dz||0;if(d.ij){f.inj=d.ij;f.injT=Math.max(f.injT,.3)}else f.injT=0;f.shieldHits=d.sh||0;f.shieldT=d.sh?1:0;
+ f.parryFx=Math.max(f.parryFx,d.pf||0);f.parryT=d.pt?PARRY_WIN:0;f.win=!!d.w;f.stunT=d.sn;f.pw=d.pw||0;f.frozenT=d.fz||0;f.rageT=d.rg||0;f.jy=d.jy||0;f.dizzyT=d.dz||0;f.spinT=d.sp||0;if(d.ij){f.inj=d.ij;f.injT=Math.max(f.injT,.3)}else f.injT=0;f.shieldHits=d.sh||0;f.shieldT=d.sh?1:0;
  if(d.s==='attack'){
   if(d.id!==f.atkId){f.atkId=d.id;f.state='attack';f.move=d.m;f.su=d.su;f.t=d.t;f.hasHit=false;f.trail=[]}
  }else if(d.s!==f.state){f.state=d.s;f.t=d.t}
@@ -2988,7 +3058,7 @@ async function install(){
 
 // ---------------------------------------------------------------- menus
 function showScreen(id){
- for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney'])$(s).hidden=s!==id;
+ for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney','scrSettings'])$(s).hidden=s!==id;
  $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
@@ -3508,6 +3578,65 @@ if(!/^https?:$/.test(location.protocol)){
  $('serverInput').value=store('ic_server')||'';
 }
 if(isTouch){$('pad').hidden=false;$('keys').hidden=true}
+
+// ---------------------------------------------------------------- settings: combo list + touch layout
+const MOVE_NAMES={tornado:['Tornado Kick','N'],double:['Double Punch','Y'],double2:['Double Punch','Y'],upper:['Uppercut','U'],jumpkick:['Jump Kick','W then J'],flyelbow:['Flying Elbow','9'],dropkick:['Dropkick','W then K'],
+ legkick:['Leg Kick','Q'],haymaker:['Haymaker','Z'],heavy:['Heavy','K'],body:['Body Hook','M'],pushkick:['Push Kick','X'],superman:['Superman Punch','R'],clothes:['Clothesline','C'],headbutt:['Headbutt','P'],
+ knee:['Knee','G'],backfist:['Backfist','B'],hammer:['Hammer Fist','H'],sweep:['Sweep','back + I'],axe:['Axe Kick','T'],flurry3:['Flurry','Shift+J'],stunpalm:['Stun Palm','4'],spark:['Lightning Bolt','1'],
+ thunderdash:['Thunder Dash','2'],elbow:['Elbow','E'],slam:['Body Slam','V'],lasso:['Lasso','1'],kunai:['Kunai Dash','6'],spinslash:['Spin Slash','7']};
+function moveOnly(id){const m=MOVES[id==='spark'?'zapbolt':id];return m&&m.only?m.only.map(k=>FSTYLES[k].name[0]+FSTYLES[k].name.slice(1).toLowerCase()).join('/'):''}
+function renderCombos(){
+ const box=$('cmbList');box.innerHTML='';
+ const nm=list=>[...new Set(list.map(id=>(MOVE_NAMES[id]||[id])[0]))].map(n=>{const id=list.find(x=>(MOVE_NAMES[x]||[x])[0]===n),k=(MOVE_NAMES[id]||[])[1];return n+(k?` <kbd>${k}</kbd>`:'')}).join(' or ');
+ for(const c of COMBOS){
+  const only=[...new Set([...c.a,...c.b].map(moveOnly).filter(Boolean))];
+  const d=document.createElement('div');d.className='cmbCard';
+  d.innerHTML=`<b>${c.name}</b><div class="seq">${nm(c.a)} → ${nm(c.b)}</div><div class="fx">+${Math.round((c.mult-1)*100)}% damage, ${c.desc}${only.length?` · <span class="only">${only.join(', ')} only</span>`:''}</div>`;
+  box.appendChild(d);
+ }
+}
+const TS_DEF={size:'m',where:'right',cols:5,alpha:1,hand:'normal',hide:[]};
+let touchSet=(()=>{try{return Object.assign({},TS_DEF,JSON.parse(store('ic_touch')||'{}'))}catch(e){return Object.assign({},TS_DEF)}})();
+const SPECIALS=[...document.querySelectorAll('#pad .tb.special')];
+// a left-hand column that ability buttons can move to (above the move pad)
+{const dp=document.querySelector('#pad .dpad'),lp=document.createElement('div');lp.className='leftPad';dp.parentNode.insertBefore(lp,dp);const g=document.createElement('div');g.className='acts';g.id='specL';lp.appendChild(g);lp.appendChild(dp)}
+function applyTouch(){
+ const T=touchSet,pad=$('pad'),small=matchMedia('(max-height:520px)').matches,k={s:.78,m:1,l:1.22}[T.size]||1,b=small?.78:1;
+ pad.style.setProperty('--tb',Math.round(70*k*b)+'px');pad.style.setProperty('--bw',Math.round(60*k*b)+'px');pad.style.setProperty('--bh',Math.round(56*k*b)+'px');
+ pad.style.opacity=T.alpha;pad.style.flexDirection=T.hand==='swap'?'row-reverse':'';
+ const acts=pad.querySelector('.rightPad .acts'),left=$('specL'),dest=T.where==='left'?left:acts;
+ for(const btn of SPECIALS){dest.appendChild(btn);btn.classList.toggle('uhide',T.hide.includes(btn.dataset.k))}
+ left.style.setProperty('--cols',T.cols);acts.style.setProperty('--cols',T.where==='left'?3:T.cols);
+ left.style.display=T.where==='left'?'':'none';
+}
+function saveTouch(){store('ic_touch',JSON.stringify(touchSet));applyTouch();renderTouch()}
+function renderTouch(){
+ const T=touchSet;
+ for(const [id,v] of [['tsSize',T.size],['tsWhere',T.where],['tsCols',String(T.cols)],['tsAlpha',String(T.alpha)],['tsHand',T.hand]])for(const b of $(id).children)b.classList.toggle('sel',b.dataset.v===v||(id==='tsAlpha'&&+b.dataset.v===+v));
+ const list=$('tsList');list.innerHTML='';
+ for(const btn of SPECIALS){
+  const m=MOVES[btn.dataset.k.slice(2)],only=m&&m.only?' ('+m.only.map(k=>FSTYLES[k].name[0]+FSTYLES[k].name.slice(1).toLowerCase()).join('/')+')':'';
+  const c=document.createElement('button');c.textContent=btn.textContent.replace(/\u00ad/g,'')+only;c.className=T.hide.includes(btn.dataset.k)?'off':'';
+  c.onclick=()=>{const i=T.hide.indexOf(btn.dataset.k);if(i>=0)T.hide.splice(i,1);else T.hide.push(btn.dataset.k);saveTouch()};
+  list.appendChild(c);
+ }
+ // live preview: a scaled-down copy of the real controls
+ const pv=$('tsPreview');pv.innerHTML='';const cl=$('pad').cloneNode(true);cl.removeAttribute('id');cl.hidden=false;cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ cl.style.position='absolute';cl.style.display='flex';cl.style.justifyContent='space-between';cl.style.alignItems='flex-end';cl.style.padding='16px';pv.appendChild(cl);
+}
+segment('tsSize','v',v=>{touchSet.size=v;saveTouch()});
+segment('tsWhere','v',v=>{touchSet.where=v;saveTouch()});
+segment('tsCols','v',v=>{touchSet.cols=+v;saveTouch()});
+segment('tsAlpha','v',v=>{touchSet.alpha=+v;saveTouch()});
+segment('tsHand','v',v=>{touchSet.hand=v;saveTouch()});
+$('tsAll').onclick=()=>{touchSet.hide=[];saveTouch()};
+$('tsNone').onclick=()=>{touchSet.hide=SPECIALS.map(b=>b.dataset.k);saveTouch()};
+$('tsReset').onclick=()=>{touchSet=Object.assign({},TS_DEF,{hide:[]});saveTouch()};
+$('setTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;for(const x of $('setTabs').children)x.classList.toggle('sel',x===b);$('setCombos').hidden=b.dataset.t!=='combos';$('setTouch').hidden=b.dataset.t!=='touch';if(b.dataset.t==='touch')renderTouch()});
+$('openSettings').onclick=()=>{showScreen('scrSettings');renderCombos();renderTouch()};
+$('closeSettings').onclick=()=>showScreen('scrMain');
+addEventListener('resize',applyTouch);
+applyTouch();
 $('nameInput').value=store('ic_name')||'';
 function renderStyleBtn(){
  const st=FSTYLES[profile.equip.fstyle];
