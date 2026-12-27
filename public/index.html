@@ -288,7 +288,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div id="banner"><div class="big" id="bigText"></div><div class="sub" id="subText"></div></div>
  <div class="combo" id="combo1"><b></b><span></span></div>
  <div class="combo" id="combo2"><b></b><span></span></div>
- <div id="keys"><b>A D</b> move · <b>W</b> jump · <b>9</b> flying elbow · <b>0</b> pin · <b>,</b> haymaker · <b>.</b> push kick · <b>/</b> clothesline · <b>;</b> body slam · <b>'</b> flurry · <b>[</b> dropkick · <b>1</b> shuriken · <b>2</b> whip · <b>3</b> boomerang · <b>4</b> stun palm · <b>5</b> smoke · <b>6</b> kunai · <b>7</b> spin slash · <b>8</b> caltrops · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>Y</b> double · <b>H</b> hammer · <b>N</b> tornado · <b>E</b> elbow · <b>G</b> knee · <b>B</b> backfist · <b>M</b> body · <b>Q</b> leg kick · <b>R</b> superman · <b>T</b> axe kick · <b>F</b> charge · <b>P</b> headbutt · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge<span id="keysPower" hidden> · <b>O</b> power</span></div>
+ <div id="keys"><b>A D</b> move · <b>W</b> jump · <b>9</b> flying elbow · <b>0</b> pin · <b>Z</b> haymaker · <b>X</b> push kick · <b>C</b> clothesline · <b>V</b> body slam · <b>Shift+J</b> flurry · <b>K/I in air</b> dropkick · <b>1</b> shuriken · <b>2</b> whip · <b>3</b> boomerang · <b>4</b> stun palm · <b>5</b> smoke · <b>6</b> kunai · <b>7</b> spin slash · <b>8</b> caltrops · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>Y</b> double · <b>H</b> hammer · <b>N</b> tornado · <b>E</b> elbow · <b>G</b> knee · <b>B</b> backfist · <b>M</b> body · <b>Q</b> leg kick · <b>R</b> superman · <b>T</b> axe kick · <b>F</b> charge · <b>P</b> headbutt · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge<span id="keysPower" hidden> · <b>O</b> power</span></div>
  <div id="pad" hidden>
   <div class="dpad"><button class="tb" data-k="t_left">◀</button><span class="vpad"><button class="tb jump" data-k="t_jump">JUMP</button><button class="tb duck" data-k="t_duck">DUCK</button></span><button class="tb" data-k="t_right">▶</button></div>
   <div class="rightPad"><button class="tb power" data-k="t_power" id="powerBtn" hidden>⚡ POWER</button>
@@ -399,12 +399,13 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Boomerang</b><span>Ninja only. Flies out and comes back, hitting on the way out and on the way back. 2.5s cooldown.</span>
     <b>Stun Palm</b><span>Ninja only. Electric palm strike (blue glow) that stuns your rival for 1 second. 3s cooldown.</span>
     <b>Flying Elbow</b><span>9 (or FLYING ELBOW, or elbow while jumping). Leap in and drop an elbow from above: it hits duckers, jumps over low attacks and knocks rivals down.</span>
-    <b>Haymaker</b><span>, (or HAYMAKER). A huge, slow, glowing wind-up punch for big damage. Punish it if you see it coming.</span>
-    <b>Push Kick</b><span>. (or PUSH KICK). Shoves your rival far away and drains their stamina.</span>
-    <b>Clothesline</b><span>/ (or CLOTHESLINE). Charge in with your arm out and knock them flat.</span>
-    <b>Body Slam</b><span>; (or BODY SLAM). A close-range grab that can't be blocked: lift and slam them to the floor. 3s cooldown.</span>
-    <b>Flurry</b><span>' (or FLURRY). Three rapid punches in a row.</span>
-    <b>Dropkick</b><span>[ (or DROPKICK). Leap and kick with both feet: knocks down and jumps over low attacks.</span>
+    <b>Haymaker</b><span>Z (or HAYMAKER). A huge, slow, glowing wind-up punch for big damage. Punish it if you see it coming.</span>
+    <b>Push Kick</b><span>X (or PUSH KICK). Shoves your rival far away and drains their stamina.</span>
+    <b>Clothesline</b><span>C (or CLOTHESLINE). Charge in with your arm out and knock them flat.</span>
+    <b>Body Slam</b><span>V (or BODY SLAM). A close-range grab that can't be blocked: lift and slam them to the floor. 3s cooldown.</span>
+    <b>Flurry</b><span>Shift+J (or FLURRY). Three rapid punches in a row.</span>
+    <b>Dropkick</b><span>K or I while jumping (or DROPKICK). Leap and kick with both feet: knocks down and jumps over low attacks.</span>
+    <b>Skill combos</b><span>Land the first move, then the follow-up within 1.5 seconds for bonus damage, a big effect and 10 coins. Tornado Kick → Double Punch: HURRICANE COMBO (hits them while they're down and launches them). Uppercut → Jump Kick / Flying Elbow / Dropkick: SKY BREAKER. Leg Kick → Haymaker / Heavy: TIMBER! Body Hook → Uppercut: LIVER SHOT (drains stamina). Push Kick → Dropkick / Superman / Clothesline: FREIGHT TRAIN. Headbutt → Knee: SKULL CRUSHER. Backfist → Tornado: SPIN CYCLE. Hammer Fist → Uppercut: DRILL BIT. Sweep → Axe Kick / Hammer Fist: GUILLOTINE. Flurry → Haymaker: KNOCKOUT ARTIST. Stun Palm / Lightning Bolt / Thunder Dash → Haymaker / Heavy: LIGHTS OUT. Elbow → Knee: THE CLINCH. Clothesline → Body Slam: PILEDRIVER. Lasso → Heavy / Haymaker / Uppercut: YEEHAW! Kunai Dash → Spin Slash: SHADOW DANCE.</span>
     <b>Injuries</b><span>Hard hits to a weak spot leave a 4-second injury (🩹 shows above the fighter). Head (heavy head shots): 25% weaker hits, a bit slower. Ribs (body hooks, knees): 15% weaker hits, 20% slower. Leg (leg kicks, sweeps): a limp that makes you 40% slower.</span>
     <b>Pin</b><span>0 (or PIN). Grab your rival, even when they're knocked down, and pin them to the floor. It keeps doing damage until they break free (2.5s at most). Pinned? Mash any button to escape sooner. 3s cooldown.</span>
     <b>Electric abilities</b><span>Electric only, keys 1–4. Lightning Bolt: a fast spark shot that always ZAPs (duck under it). Thunder Dash: a lightning-fast dash that ZAPs. Overload: an electric blast all around you that ZAPs and knocks down. Thunderstorm: lightning strikes where your rival stands after a short warning (step away!).</span>
@@ -424,7 +425,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Stamina</b><span>Every action costs some. Empty it and you're exhausted and slow until it recovers.</span>
     <b>2 vs 2</b><span>Four fighters at once. You can only block attacks from the rival you're facing, so team up and hit from both sides. A team wins the round when both rivals are down.</span>
    </div>
-   <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd> / <kbd>↑</kbd> jump · <kbd>9</kbd> flying elbow · <kbd>0</kbd> pin · <kbd>,</kbd> haymaker · <kbd>.</kbd> push kick · <kbd>/</kbd> clothesline · <kbd>;</kbd> body slam · <kbd>'</kbd> flurry · <kbd>[</kbd> dropkick · <kbd>1</kbd> shuriken · <kbd>2</kbd> chain whip · <kbd>3</kbd> boomerang · <kbd>4</kbd> stun palm · <kbd>5</kbd> smoke bomb · <kbd>6</kbd> kunai dash · <kbd>7</kbd> spin slash · <kbd>8</kbd> caltrops (Ninja: 1–8) · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>Y</kbd> double punch · <kbd>H</kbd> hammer fist · <kbd>N</kbd> tornado kick · <kbd>E</kbd> elbow · <kbd>G</kbd> flying knee · <kbd>B</kbd> spinning backfist · <kbd>M</kbd> body hook · <kbd>Q</kbd> leg kick · <kbd>R</kbd> superman punch · <kbd>T</kbd> axe kick · <kbd>F</kbd> shoulder charge · <kbd>P</kbd> headbutt · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
+   <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd> / <kbd>↑</kbd> jump · <kbd>9</kbd> flying elbow · <kbd>0</kbd> pin · <kbd>Z</kbd> haymaker · <kbd>X</kbd> push kick · <kbd>C</kbd> clothesline · <kbd>V</kbd> body slam · <kbd>Shift</kbd>+<kbd>J</kbd> flurry · <kbd>K</kbd>/<kbd>I</kbd> in the air dropkick · <kbd>1</kbd> shuriken · <kbd>2</kbd> chain whip · <kbd>3</kbd> boomerang · <kbd>4</kbd> stun palm · <kbd>5</kbd> smoke bomb · <kbd>6</kbd> kunai dash · <kbd>7</kbd> spin slash · <kbd>8</kbd> caltrops (Ninja: 1–8) · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>Y</kbd> double punch · <kbd>H</kbd> hammer fist · <kbd>N</kbd> tornado kick · <kbd>E</kbd> elbow · <kbd>G</kbd> flying knee · <kbd>B</kbd> spinning backfist · <kbd>M</kbd> body hook · <kbd>Q</kbd> leg kick · <kbd>R</kbd> superman punch · <kbd>T</kbd> axe kick · <kbd>F</kbd> shoulder charge · <kbd>P</kbd> headbutt · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
   </details>
  </div>
 
@@ -637,6 +638,32 @@ const POWERS={
  breath:{name:'Dragon Breath',cost:75,icon:'🐉',col:'#ff6a1a',dur:1.35,spawn:.15,tip:'A cone of fire in front of you for 1.2s. Rivals must block or get out of range.'}
 };
 const POWER_IDS=Object.keys(POWERS);
+// Skill combos: land the first move, then the follow-up within COMBO_WINDOW seconds for bonus damage and an effect.
+// The defender's device spots them (it sees every hit it takes), so everyone agrees online.
+const COMBO_WINDOW=1.5;
+const COMBOS=[
+ {a:['tornado'],b:['double','double2'],name:'HURRICANE COMBO',mult:1.7,fx:'launch'},
+ {a:['upper'],b:['jumpkick','flyelbow','dropkick'],name:'SKY BREAKER',mult:1.5,fx:'down'},
+ {a:['legkick'],b:['haymaker','heavy'],name:'TIMBER!',mult:1.6,fx:'down'},
+ {a:['body'],b:['upper'],name:'LIVER SHOT',mult:1.5,fx:'drain'},
+ {a:['pushkick'],b:['dropkick','superman','clothes'],name:'FREIGHT TRAIN',mult:1.5,fx:'down'},
+ {a:['headbutt'],b:['knee'],name:'SKULL CRUSHER',mult:1.5,fx:'stun'},
+ {a:['backfist'],b:['tornado'],name:'SPIN CYCLE',mult:1.4,fx:'launch'},
+ {a:['hammer'],b:['upper'],name:'DRILL BIT',mult:1.5,fx:'launch'},
+ {a:['sweep'],b:['axe','hammer'],name:'GUILLOTINE',mult:1.6,fx:'stun'},
+ {a:['flurry3'],b:['haymaker'],name:'KNOCKOUT ARTIST',mult:1.6,fx:'stun'},
+ {a:['stunpalm','spark','thunderdash'],b:['haymaker','heavy'],name:'LIGHTS OUT',mult:1.6,fx:'down'},
+ {a:['elbow'],b:['knee'],name:'THE CLINCH',mult:1.4,fx:'drain'},
+ {a:['clothes'],b:['slam'],name:'PILEDRIVER',mult:1.6,fx:'stun'},
+ {a:['lasso'],b:['heavy','haymaker','upper'],name:'YEEHAW!',mult:1.5,fx:'down'},
+ {a:['kunai'],b:['spinslash'],name:'SHADOW DANCE',mult:1.5,fx:'launch'}
+];
+const clock=()=>performance.now()/1000;
+function comboFor(a,d){
+ const L=d.lastHit;
+ if(!L||L.by!==a.slot||clock()-L.t>COMBO_WINDOW)return null;
+ return COMBOS.find(c=>c.a.includes(L.move)&&c.b.includes(a.move))||null;
+}
 // Hard hits to a weak spot leave a short injury: slower movement and weaker attacks.
 const INJ_TIME=4,INJURY={head:{name:'HEAD',walk:.85,dmg:.75},ribs:{name:'RIBS',walk:.8,dmg:.85},leg:{name:'LEG',walk:.6,dmg:.9}};
 const PIN_TIME=2.5,PIN_TICK=.25,PIN_DMG=1.6;
@@ -844,7 +871,7 @@ function stepFighter(f,inp,dt){
   case 'jump':
    // Light fighters can jump a second time in mid-air
    if(inp.jumpP&&f.sty.djump&&!f.dj&&f.st>=6){f.dj=true;spend(f,6);f.jvy=-560;f.jdir=(inp.right?1:0)-(inp.left?1:0);sfx('whoosh');for(let k=0;k<8;k++)parts.push({k:'dot',x:f.x+rnd(-18,18),y:f.jy+rnd(-6,6),vx:rnd(-90,90),vy:rnd(40,140),g:0,life:.3,max:.3,col:'#bff4ff',w:3})}
-   if(f.buf&&f.buf.a!=='dodge'){const a=f.buf.a;f.buf=null;startAttack(f,a==='elbow'||a==='flyelbow'?'flyelbow':'jumpkick',false)}break; // any attack in the air is a jump kick
+   if(f.buf&&f.buf.a!=='dodge'){const a=f.buf.a;f.buf=null;startAttack(f,a==='elbow'||a==='flyelbow'?'flyelbow':a==='heavy'||a==='kick'||a==='dropkick'?'dropkick':'jumpkick',false)}break; // any attack in the air is a jump kick
   default:if(f.jy<0)setState(f,'jump');else free(f,inp,dt);
  }
  // jump physics (keeps going whatever state you're in, so you still fall if you get hit in the air)
@@ -905,7 +932,8 @@ function hurt(d,v){d.hp=Math.max(0,d.hp-v);if(d.hp<=0){setState(d,'ko');d.vx*=1.
 // Runs on whoever owns the defender (offline: always; online: the defender's own client).
 function resolveHit(a,d){
  const m=MOVES[a.move];
- if(d.state==='ko'||d.state==='getup'||d.state==='held'||d.state==='pinned'||(d.state==='down'&&!m.pin))return null;
+ const cmb=comboFor(a,d);
+ if(d.state==='ko'||d.state==='held'||d.state==='pinned'||((d.state==='getup'||d.state==='down')&&!m.pin&&!cmb)||(d.state==='getup'&&m.pin))return null;
  if(d.shieldHits>0&&d.shieldT>0){d.shieldHits--;if(!d.shieldHits)d.shieldT=0;return{r:'shield'}}
  if(d.state==='dodge'&&d.t>=DODGE.i0&&d.t<=DODGE.i1){d.counterT=.9;return{r:'dodge'}}
  if(d.state==='duck'&&m.high){d.counterT=.6;return{r:'duck'}}
@@ -945,6 +973,7 @@ function resolveHit(a,d){
  }
  if(d.sty)mult*=d.sty.taken;
  {const src=a.src||a;if(src.injT>0&&INJURY[src.inj])mult*=INJURY[src.inj].dmg}
+ if(cmb)mult*=cmb.mult;
  // head-height blows (jabs, uppercuts, backfists, headbutts...) hit 30% harder
  const head=m.hy<=-155&&d.state!=='duck';if(head)mult*=1.3;
  d.combo=d.state==='hitstun'?d.combo+1:1;
@@ -965,12 +994,20 @@ function resolveHit(a,d){
  const part=head&&dmg>=8?'head':a.move==='body'||a.move==='knee'?'ribs':a.move==='legkick'||a.move==='sweep'?'leg':null;
  let inj=null;
  if(part&&d.state!=='ko'&&d.state!=='held'){d.inj=part;d.injT=INJ_TIME;inj=part}
+ if(cmb){
+  d.lastHit=null;
+  if(cmb.fx==='launch'&&d.state==='hitstun'){d.jvy=-620;d.jy=-1;d.vx=a.face*260}
+  else if(cmb.fx==='down'&&d.state==='hitstun'&&!(d.sty&&d.sty.noKD))setState(d,'down',.9);
+  else if(cmb.fx==='drain'){d.st=Math.max(0,d.st-30);d.regen=1;if(d.st<=0)d.exhausted=true}
+  else if(cmb.fx==='stun'&&d.state==='hitstun'){setState(d,'stagger',.7);d.dizzyT=.7}
+ }else d.lastHit={move:a.move,by:a.slot,t:clock()};
  let zap=false;
  if(d.state==='hitstun'&&(m.zapHit||(as&&as.zap&&Math.random()<as.zap))){zap=true;d.st=Math.max(0,d.st-15);d.regen=.8;if(d.st<=0)d.exhausted=true;setState(d,'stagger',.4);d.dizzyT=.4}
- return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head,zap,inj};
+ return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head,zap,inj,cmb:cmb?cmb.name:null};
 }
 function applyAttacker(a,res){
  a.hasHit=true;
+ if(a.ai&&res.r==='hit'&&Math.random()<a.ai.L.chain*.7){const c=COMBOS.find(c=>c.a.includes(a.move));if(c)a.ai.combo=c.b[c.b.length>2?Math.floor(Math.random()*c.b.length):0]}
  if(res.r==='pin'){setState(a,'pinning');a.vx=0;a.buf=null;return}
  // Vampires heal part of the damage they deal (on the attacker's own device, which owns their health)
  const src=a.src||a;
@@ -1398,6 +1435,7 @@ function aiThink(ai,f,o,dt){
   else if(n==='legkick')inp.legkickP=true;else if(n==='superman')inp.supermanP=true;else if(n==='axe')inp.axeP=true;else if(n==='charge')inp.chargeP=true;else if(n==='headbutt')inp.headbuttP=true;
   else{inp.kickP=true;inp.left=inp.right=false;if(n==='round')go(tw);else if(n==='sweep')go(-tw)}
  };
+ if(ai.combo){const c=ai.combo;if(freeS||f.state==='jump'){ai.combo=null;if(['jumpkick','flyelbow','dropkick'].includes(c)&&f.state!=='jump'){inp.jumpP=true;ai.combo=c==='jumpkick'?'kick':c==='flyelbow'?'elbow':'kick'}else press(c==='double2'?'double':c);return inp}if(f.state!=='attack')ai.combo=null}
  // read incoming attacks after a human-like reaction delay
  const oKey=o.slot+':'+o.atkId;
  if(o.state==='attack'&&oKey!==ai.seen){ai.seen=oKey;ai.react=L.react*rnd(.8,1.3)}
@@ -1568,6 +1606,11 @@ function fxRes(a,d,res){
    if(res.ko&&teamGame()&&sideAliveExcept(d))floater(d.x,-300,'K.O.!','#ff4766',30);
    if(res.tag)floater(d.x,-240,res.tag+'!','#ffd25a',20);
    if(res.zap){floater(d.x,-262,'ZAP!','#7cdcff',24);sparks(hx,hy,a.face,20,'#bff4ff',6.3);ring(hx,hy,70,'#5fd8ff');flashA=Math.max(flashA,.08);sfx('parry')}
+   if(res.cmb){
+    floater(d.x,-330,res.cmb,'#ff5fc8',30);ring(hx,hy,140,'#ff5fc8');ring(hx,hy,80,'#ffffff');sparks(hx,hy,a.face,34,'#ffd25a',6.3);
+    flashA=Math.max(flashA,.25);shake(14);hitstop(.16);excite=1;sfx('fanfare');
+    if((a.src||a)===me){earn(10,'Combo: '+res.cmb.replace('!',''));questEvent('combo')}
+   }
    if(res.inj&&INJURY[res.inj])floater(d.x,-290,INJURY[res.inj].name+' INJURED!','#ff6b6b',19);
    if(res.head)floater(d.x+(Math.random()-.5)*30,-205,'HEADSHOT','#ff8f8f',13);
    if(a.move==='stunpalm'){floater(d.x,-270,'STUNNED!','#7cdcff',22);sparks(hx,hy,a.face,16,'#9fe8ff',6.3);sfx('parry')}
@@ -2299,8 +2342,8 @@ addEventListener('keydown',ev=>{
  if(ev.target.tagName==='INPUT')return;
  const k=ev.key.toLowerCase();
  if(fin&&(fin.role==='finish'||fin.role==='escape')){if(!ev.repeat&&k.length===1)finPress(k);ev.preventDefault();return}
- if(!ev.repeat)pressed[k]=true;held[k]=true;
- if([' ','arrowleft','arrowright','arrowup','arrowdown','/',"'",';',',','.','['].includes(k))ev.preventDefault();
+ if(!ev.repeat){pressed[k]=true;if(ev.shiftKey&&k.length===1)pressed['⇧'+k]=true}held[k]=true;
+ if([' ','arrowleft','arrowright','arrowup','arrowdown'].includes(k))ev.preventDefault();
  if(k==='escape'&&mode!=='demo')quit();
 });
 addEventListener('keyup',ev=>{held[ev.key.toLowerCase()]=false});
@@ -2326,13 +2369,13 @@ function readInput(){
   guard:h('l')||h('shift')||h('t_guard'),
   guardP:p('l')||p('shift')||p('t_guard'),
   duck:h('s')||h('arrowdown')||h('t_duck'),powerP:p('o')||p('t_power'),
-  jabP:p('j')||p('z')||p('t_jab'),heavyP:p('k')||p('x')||p('t_heavy'),
-  upperP:p('u')||p('v')||p('t_upper'),kickP:p('i')||p('c')||p('t_kick'),
+  jabP:p('j')||p('t_jab'),heavyP:p('k')||p('t_heavy'),
+  upperP:p('u')||p('t_upper'),kickP:p('i')||p('t_kick'),
   doubleP:p('y')||p('t_double'),hammerP:p('h')||p('t_hammer'),tornadoP:p('n')||p('t_tornado'),
   elbowP:p('e')||p('t_elbow'),kneeP:p('g')||p('t_knee'),backfistP:p('b')||p('t_backfist'),bodyP:p('m')||p('t_body'),
   jumpP:p('w')||p('arrowup')||p('t_jump'),
   throwstarP:p('1')||p('t_throwstar')||p('t_zapbolt'),whipP:p('2')||p('t_whip')||p('t_thunderdash'),throwboomP:p('3')||p('t_throwboom')||p('t_overload'),stunpalmP:p('4')||p('t_stunpalm')||p('t_thunderstorm'),
-  flyelbowP:p('9')||p('t_flyelbow'),haymakerP:p(',')||p('t_haymaker'),pushkickP:p('.')||p('t_pushkick'),clothesP:p('/')||p('t_clothes'),slamP:p(';')||p('t_slam'),flurryP:p("'")||p('t_flurry'),dropkickP:p('[')||p('t_dropkick'),lassoP:p('t_lasso'),pinP:p('0')||p('t_pin'),
+  flyelbowP:p('9')||p('t_flyelbow'),haymakerP:p('z')||p('t_haymaker'),pushkickP:p('x')||p('t_pushkick'),clothesP:p('c')||p('t_clothes'),slamP:p('v')||p('t_slam'),flurryP:p('⇧j')||p('t_flurry'),dropkickP:p('t_dropkick'),lassoP:p('t_lasso'),pinP:p('0')||p('t_pin'),
   smokeP:p('5')||p('t_smoke'),kunaiP:p('6')||p('t_kunai'),spinslashP:p('7')||p('t_spinslash'),caltropsP:p('8')||p('t_caltrops'),
   legkickP:p('q')||p('t_legkick'),supermanP:p('r')||p('t_superman'),axeP:p('t')||p('t_axe'),chargeP:p('f')||p('t_charge'),headbuttP:p('p')||p('t_headbutt'),dodgeP:p(' ')||p('t_dodge')
  };
