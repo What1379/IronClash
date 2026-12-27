@@ -92,7 +92,7 @@ function cleanLook(raw) {
   if (raw && typeof raw === "object") for (const k of LOOK_KEYS) if (typeof raw[k] === "string" && /^[a-z0-9_]{1,24}$/.test(raw[k])) out[k] = raw[k];
   return out;
 }
-const STYLE_IDS = ["light", "heavy", "ninja", "tanker", "boxer", "vampire", "berserker"];
+const STYLE_IDS = ["light", "heavy", "ninja", "tanker", "boxer", "vampire", "cowboy", "electric"];
 const POWER_IDS = ["fireball", "shock", "bolt", "tele", "triple", "freeze", "meteor", "rage", "shield", "drain", "quake", "hole", "breath"];
 const cleanPower = v => (POWER_IDS.includes(v) ? v : "fireball");
 function getOrCreate(pid, name) {

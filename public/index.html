@@ -298,7 +298,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    <button class="tb special" data-k="t_double">DOUBLE</button><button class="tb special" data-k="t_hammer">HAMMER</button><button class="tb special" data-k="t_tornado">TORNADO</button>
    <button class="tb special" data-k="t_elbow">ELBOW</button><button class="tb special" data-k="t_knee">KNEE</button><button class="tb special" data-k="t_backfist">BACKFIST</button><button class="tb special" data-k="t_body">BODY</button>
    <button class="tb special" data-k="t_legkick">LEG KICK</button><button class="tb special" data-k="t_superman">SUPERMAN</button><button class="tb special" data-k="t_axe">AXE KICK</button><button class="tb special" data-k="t_charge">CHARGE</button><button class="tb special" data-k="t_headbutt">HEADBUTT</button><button class="tb special" data-k="t_flyelbow">FLYING ELBOW</button><button class="tb special" data-k="t_pin">PIN</button>
-   <button class="tb special ranged" data-k="t_throwstar">SHURIKEN</button><button class="tb special ranged" data-k="t_whip">WHIP</button><button class="tb special ranged" data-k="t_throwboom">BOOMER&shy;ANG</button><button class="tb special ranged" data-k="t_stunpalm">STUN PALM</button><button class="tb special ranged" data-k="t_smoke">SMOKE</button><button class="tb special ranged" data-k="t_kunai">KUNAI</button><button class="tb special ranged" data-k="t_spinslash">SPIN SLASH</button><button class="tb special ranged" data-k="t_caltrops">CALTROPS</button>
+   <button class="tb special ranged" data-k="t_lasso">LASSO</button><button class="tb special ranged" data-k="t_throwstar">SHURIKEN</button><button class="tb special ranged" data-k="t_whip">WHIP</button><button class="tb special ranged" data-k="t_throwboom">BOOMER&shy;ANG</button><button class="tb special ranged" data-k="t_stunpalm">STUN PALM</button><button class="tb special ranged" data-k="t_smoke">SMOKE</button><button class="tb special ranged" data-k="t_kunai">KUNAI</button><button class="tb special ranged" data-k="t_spinslash">SPIN SLASH</button><button class="tb special ranged" data-k="t_caltrops">CALTROPS</button>
   </div></div>
  </div>
 </div>
@@ -392,14 +392,15 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Axe Kick</b><span>Heel dropped from above (orange glow). Beats ducking, crushes guards, knocks down.</span>
     <b>Charge</b><span>Shoulder charge that shoves rivals across the ring and shrugs off the first hit (armor).</span>
     <b>Headbutt</b><span>Very close range with a big stun.</span>
-    <b>Fighting Styles</b><span>Light is fast and agile, Heavy hits much harder and soaks up damage, Ninja is the only style with ninja weapons, Tanker takes 15% less damage and can't be knocked down, Boxer has killer punches, Vampire heals from every hit and Berserker gets stronger as they get hurt. Each style has its own gear in the shop. Change style from the menu.</span>
+    <b>Fighting Styles</b><span>Light is fast and agile, Heavy hits much harder and soaks up damage, Ninja is the only style with ninja weapons, Tanker takes 15% less damage and can't be knocked down, Boxer has killer punches, Vampire heals from every hit, Cowboy cracks a long whip and lassos rivals in and Electric is very fast with hits that can ZAP, but burns stamina and only has 70 health. Each style has its own gear in the shop. Change style from the menu.</span>
     <b>Headshots</b><span>Blows aimed at the head (jab, uppercut, double punch, backfist, superman punch, headbutt) do 30% more damage. Duck to make them miss.</span>
     <b>Shuriken</b><span>Ninja only. Throw a fast spinning star across the ring (high, so it can be ducked). 1.2s cooldown.</span>
-    <b>Chain Whip</b><span>Ninja only. Lashes out to almost twice normal reach after a slow wind-up. 1.5s cooldown.</span>
+    <b>Chain Whip</b><span>Ninja and Cowboy only. Lashes out to almost twice normal reach after a slow wind-up. 1.5s cooldown.</span>
     <b>Boomerang</b><span>Ninja only. Flies out and comes back, hitting on the way out and on the way back. 2.5s cooldown.</span>
     <b>Stun Palm</b><span>Ninja only. Electric palm strike (blue glow) that stuns your rival for 1 second. 3s cooldown.</span>
     <b>Flying Elbow</b><span>9 (or FLYING ELBOW, or elbow while jumping). Leap in and drop an elbow from above: it hits duckers, jumps over low attacks and knocks rivals down.</span>
     <b>Pin</b><span>0 (or PIN). Grab your rival, even when they're knocked down, and pin them to the floor. It keeps doing damage until they break free (2.5s at most). Pinned? Mash any button to escape sooner. 3s cooldown.</span>
+    <b>Lasso</b><span>Cowboy only (key 1 or LASSO). Throws a rope that yanks your rival right up to you. 3s cooldown.</span>
     <b>Smoke Bomb</b><span>Ninja only. Vanish in smoke and reappear behind your rival. Hit them straight away for a PUNISH. 4s cooldown.</span>
     <b>Kunai Dash</b><span>Ninja only. Dash forward with a blade, covering a lot of ground. 2s cooldown.</span>
     <b>Spin Slash</b><span>Ninja only. A spinning blade attack that hits on both sides. Great when you're surrounded. 2.5s cooldown.</span>
@@ -572,6 +573,7 @@ const MOVES={
  // long range: throws spawn a projectile when the wind-up ends; cooldown in seconds
  throwstar:{startup:.14,active:.05,recovery:.24,dmg:0,range:0,cost:8, limb:'fh',hy:-150,wind:'throwWind',hit:'throwHit',throws:'shuriken',cooldown:1.2},
  throwboom:{startup:.18,active:.05,recovery:.30,dmg:0,range:0,cost:12,limb:'rh',hy:-130,wind:'throwWind',hit:'throwHit',throws:'boomerang',cooldown:2.5},
+ lasso:  {startup:.28,active:.10,recovery:.45,dmg:3,range:250,cost:14,push:-760,hitstun:.55,blockstun:.20,stBlock:10,limb:'fh',hy:-150,wind:'whipWind',hit:'whipHit',whip:true,cooldown:3},
  whip:   {startup:.32,active:.10,recovery:.50,dmg:10,range:245,cost:16,push:200,hitstun:.40,blockstun:.24,stBlock:16,limb:'fh',hy:-150,wind:'whipWind',hit:'whipHit',whip:true,cooldown:1.5},
  stunpalm:{startup:.22,active:.07,recovery:.36,dmg:6,range:105,cost:16,push:60,hitstun:.30,blockstun:.20,stBlock:20,limb:'fh',hy:-150,wind:'jabWind',hit:'palmHit',tele:'120,220,255',stun:1,cooldown:3},
  flyelbow:{startup:.20,active:.16,recovery:.32,dmg:14,range:108,cost:20,push:260,hitstun:.50,blockstun:.26,stBlock:22,limb:'fh',hy:-150,wind:'elbowWind',hit:'elbowHit',antiDuck:true,airborne:true,knockdown:true},
@@ -630,7 +632,7 @@ const AI_LV=[
  {name:'CONTENDER',react:.27,parry:.18,dodge:.2, block:.45,punish:.7, aggro:.5, chain:.65,think:.33,chainDelay:.05},
  {name:'ELITE',    react:.17,parry:.4, dodge:.25,block:.3, punish:.95,aggro:.6, chain:.95,think:.2, chainDelay:.01}
 ];
-const NOIN=Object.freeze({left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,smokeP:false,kunaiP:false,spinslashP:false,caltropsP:false,flyelbowP:false,pinP:false,dodgeP:false,guardP:false,powerP:false});
+const NOIN=Object.freeze({left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,smokeP:false,kunaiP:false,spinslashP:false,caltropsP:false,flyelbowP:false,pinP:false,lassoP:false,dodgeP:false,guardP:false,powerP:false});
 let powersOn=false,hazards=[],hzSeq=0;
 
 // ---------------------------------------------------------------- state
@@ -668,7 +670,9 @@ function makeFighter(r){
   state:'idle',t:0,move:null,su:0,atkId:0,hasHit:false,seenActive:false,canChain:false,chain:0,buf:null,
   parryT:0,parryLock:0,parryFx:0,counterT:0,regen:0,exhausted:false,combo:0,stunT:0,flash:0,
   dodgeDir:0,walk:0,win:false,tiredT:0,pose:null,ghosts:[],ghostT:0,trail:[],tx:null};
- f.sty=fstats(f.look);return f;
+ f.sty=fstats(f.look);
+ if(f.sty.maxHp)f.hp=f.lastHp=f.chip=f.sty.maxHp; // Electric fighters start with less health
+ return f;
 }
 function phase(f){
  if(f.state!=='attack')return null;
@@ -680,7 +684,7 @@ function spend(f,c){f.st=Math.max(0,f.st-c);f.regen=.55;if(f.st<=0)f.exhausted=t
 function tired(f){if(f===me&&mode!=='demo'&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'TIRED','#ff9a3d',16)}}
 function startAttack(f,name,chained){
  const m=MOVES[name];
- if(m.ninja&&!f.sty.ranged){if(f===me&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'NINJA STYLE ONLY','#b9a8ff',14)}return false}
+ if(!canUse(f,name)){if(f===me&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,m.only.map(k=>FSTYLES[k].name).join(' / ')+' ONLY','#b9a8ff',14)}return false}
  if(m.cost>0&&f.rageT<=0&&(f.exhausted||f.st<m.cost*f.sty.cost)){tired(f);return false}
  if(m.cooldown&&f.cds[name]>0){if(f===me&&f.tiredT<=0){f.tiredT=.5;floater(f.x,-215,'COOLDOWN '+f.cds[name].toFixed(1)+'s','#9fb0cc',14)}return false}
  if(m.cooldown)f.cds[name]=m.cooldown*f.sty.cd;
@@ -747,7 +751,8 @@ function stepFighter(f,inp,dt){
  if(inp.axeP)f.buf={a:'axe',life:.16};
  if(inp.chargeP)f.buf={a:'charge',life:.16};
  if(inp.headbuttP)f.buf={a:'headbutt',life:.16};
- if(inp.throwstarP)f.buf={a:'throwstar',life:.16};
+ if(inp.throwstarP)f.buf={a:f.look.fstyle==='cowboy'?'lasso':'throwstar',life:.16};
+ if(inp.lassoP)f.buf={a:'lasso',life:.16};
  if(inp.whipP)f.buf={a:'whip',life:.16};
  if(inp.throwboomP)f.buf={a:'throwboom',life:.16};
  if(inp.stunpalmP)f.buf={a:'stunpalm',life:.16};
@@ -839,7 +844,7 @@ function separate(){
 }
 
 // ---------------------------------------------------------------- combat resolution
-function inRange(a,d){const m=MOVES[a.move],dx=(d.x-a.x)*a.face;return m.hitsBehind?Math.abs(dx)<m.range:dx>-20&&dx<m.range}
+function inRange(a,d){const m=MOVES[a.move],dx=(d.x-a.x)*a.face,r=m.range*(m.whip&&a.sty?a.sty.whipRange:1);return m.hitsBehind?Math.abs(dx)<r:dx>-20&&dx<r}
 // Any knockout (clean hit, chip damage through a block, guard break, armor) starts a finisher when one is allowed.
 function heldInstead(a,d,dmg){if(d.hp-dmg>0||!finisherAllowed(a,d))return false;d.hp=1;d.vx=0;setState(d,'held');return true}
 // how fast this fighter's current attack plays out (styles and gear speed some up)
@@ -888,7 +893,7 @@ function resolveHit(a,d){
   if(powersOn)d.pw=Math.min(100,d.pw+3);
   d.st-=m.stBlock*(((a.src||a).sty||NO_STYLE).stBlock||1)*(d.sty?d.sty.blockSt:1);d.regen=.6;d.vx=a.face*m.push*.8*(d.sty?d.sty.pushTaken:1);
   if(d.st<=0){d.st=0;d.exhausted=true;setState(d,'stagger',.9);const dmg=m.dmg*.5;if(heldInstead(a,d,dmg))return{r:'break',dmg,ko:false,fin:true};hurt(d,dmg);return{r:'break',dmg,ko:d.hp<=0}}
-  setState(d,'blockstun',m.blockstun);const dmg=d.sty&&d.sty.noChip?0:m.dmg*.1;if(heldInstead(a,d,dmg))return{r:'block',dmg,ko:false,fin:true};hurt(d,dmg);
+  setState(d,'blockstun',m.blockstun);const dmg=d.sty&&d.sty.noChip?0:m.dmg*(((a.src||a).sty||NO_STYLE).zapBlock?.3:.1);if(heldInstead(a,d,dmg))return{r:'block',dmg,ko:false,fin:true};hurt(d,dmg);
   return{r:'block',dmg,ko:d.hp<=0};
  }
  if(d.state==='attack'&&MOVES[d.move].armor&&!d.armorUsed&&d.t<d.su+MOVES[d.move].active){
@@ -921,14 +926,17 @@ function resolveHit(a,d){
  if(m.knockdown&&d.state!=='ko'&&!(d.sty&&d.sty.noKD))setState(d,'down',.85);
  if(m.freeze&&d.state!=='ko'){setState(d,'stagger',m.freeze);d.frozenT=m.freeze}
  if(m.stun&&d.state!=='ko'){setState(d,'stagger',m.stun);d.dizzyT=m.stun}
- return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head};
+ // Electric fighters: some hits ZAP (short stun + stamina drain). Decided here on the defender's device so everyone agrees.
+ let zap=false;
+ if(as&&as.zap&&d.state==='hitstun'&&Math.random()<as.zap){zap=true;d.st=Math.max(0,d.st-15);d.regen=.8;if(d.st<=0)d.exhausted=true;setState(d,'stagger',.4);d.dizzyT=.4}
+ return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head,zap};
 }
 function applyAttacker(a,res){
  a.hasHit=true;
  if(res.r==='pin'){setState(a,'pinning');a.vx=0;a.buf=null;return}
  // Vampires heal part of the damage they deal (on the attacker's own device, which owns their health)
  const src=a.src||a;
- if(src.sty&&src.sty.steal&&res.dmg>0&&(res.r==='hit'||res.r==='break')&&src.state!=='ko'&&src.hp>0){const h=res.dmg*src.sty.steal;src.hp=Math.min(100,src.hp+h);src.chip=Math.max(src.chip,src.hp);if(h>=1)floater(src.x,-235,'+'+Math.round(h),'#5ef08a',14)}
+ if(src.sty&&src.sty.steal&&res.dmg>0&&(res.r==='hit'||res.r==='break')&&src.state!=='ko'&&src.hp>0){const h=res.dmg*src.sty.steal;src.hp=Math.min(src.sty.maxHp||100,src.hp+h);src.chip=Math.max(src.chip,src.hp);if(h>=1)floater(src.x,-235,'+'+Math.round(h),'#5ef08a',14)}
  if(powersOn&&(res.r==='hit'||res.r==='break'))a.pw=Math.min(100,a.pw+7);
  if(res.r==='hit'||res.r==='block'||res.r==='break'){
   a.canChain=a.state==='attack'&&MOVES[a.move].chain;
@@ -1029,7 +1037,7 @@ function spawnHazard(f){
 }
 const PROJECTILES=new Set(['fireball','minifire','icebeam','drain','shuriken']);
 const TICKING={hole:.5,breath:.22}; // hazards that hit repeatedly
-function drainHeal(f){f.hp=Math.min(100,f.hp+MOVES.drain.heal);floater(f.x,-230,'+'+MOVES.drain.heal,'#7dff8a',22);ring(f.x,-110,70,'#c04bff')}
+function drainHeal(f){f.hp=Math.min(f.sty.maxHp||100,f.hp+MOVES.drain.heal);floater(f.x,-230,'+'+MOVES.drain.heal,'#7dff8a',22);ring(f.x,-110,70,'#c04bff')}
 function quakeFx(){shake(18);sfx('boom');for(let x=WL;x<=WR;x+=45){dust(x,2);if(Math.random()<.5)parts.push({k:'spark',x,y:-4,vx:rnd(-60,60),vy:rnd(-500,-200),g:900,life:.4,max:.4,col:'#c98a3d',w:3})}}
 function meteorFx(x){sparks(x,-20,1,26,'#ffb347',6.3);ring(x,-20,80,'#ff6a3d');dust(x,10);shake(9);sfx('heavy')}
 function hazardAttacker(h,d){
@@ -1317,7 +1325,7 @@ function renderFinisher(now){
 // ---------------------------------------------------------------- AI
 function makeAI(lv){return{L:typeof lv==='object'?lv:AI_LV[lv],seen:0,react:-1,guardT:0,dir:0,dirT:0,thinkT:0,vulnSeen:false,punishT:-1,chainFor:0,chainGo:false,chainT:0}}
 function aiThink(ai,f,o,dt){
- const L=ai.L,inp={jumpP:false,left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,smokeP:false,kunaiP:false,spinslashP:false,caltropsP:false,flyelbowP:false,pinP:false,dodgeP:false,guardP:false,powerP:false};
+ const L=ai.L,inp={jumpP:false,left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,smokeP:false,kunaiP:false,spinslashP:false,caltropsP:false,flyelbowP:false,pinP:false,lassoP:false,dodgeP:false,guardP:false,powerP:false};
  const dist=Math.abs(o.x-f.x),tw=o.x>f.x?1:-1,oph=phase(o),freeS=f.state==='idle'||f.state==='walk'||f.state==='block';
  const oDown=o.state==='down'||o.state==='getup'||o.state==='ko';
  const go=d=>{if(d>0)inp.right=true;else if(d<0)inp.left=true};
@@ -1325,7 +1333,7 @@ function aiThink(ai,f,o,dt){
   if(n==='jab')inp.jabP=true;else if(n==='heavy')inp.heavyP=true;else if(n==='upper')inp.upperP=true;
   else if(n==='double')inp.doubleP=true;else if(n==='hammer')inp.hammerP=true;else if(n==='tornado')inp.tornadoP=true;
   else if(n==='elbow')inp.elbowP=true;else if(n==='knee')inp.kneeP=true;else if(n==='backfist')inp.backfistP=true;else if(n==='body')inp.bodyP=true;
-  else if(n==='throwstar')inp.throwstarP=true;else if(n==='whip')inp.whipP=true;else if(n==='throwboom')inp.throwboomP=true;else if(n==='stunpalm')inp.stunpalmP=true;else if(n==='smoke')inp.smokeP=true;else if(n==='flyelbow')inp.flyelbowP=true;else if(n==='pin')inp.pinP=true;else if(n==='kunai')inp.kunaiP=true;else if(n==='spinslash')inp.spinslashP=true;else if(n==='caltrops')inp.caltropsP=true;
+  else if(n==='throwstar')inp.throwstarP=true;else if(n==='whip')inp.whipP=true;else if(n==='throwboom')inp.throwboomP=true;else if(n==='stunpalm')inp.stunpalmP=true;else if(n==='smoke')inp.smokeP=true;else if(n==='flyelbow')inp.flyelbowP=true;else if(n==='lasso')inp.lassoP=true;else if(n==='pin')inp.pinP=true;else if(n==='kunai')inp.kunaiP=true;else if(n==='spinslash')inp.spinslashP=true;else if(n==='caltrops')inp.caltropsP=true;
   else if(n==='legkick')inp.legkickP=true;else if(n==='superman')inp.supermanP=true;else if(n==='axe')inp.axeP=true;else if(n==='charge')inp.chargeP=true;else if(n==='headbutt')inp.headbuttP=true;
   else{inp.kickP=true;inp.left=inp.right=false;if(n==='round')go(tw);else if(n==='sweep')go(-tw)}
  };
@@ -1377,6 +1385,7 @@ function aiThink(ai,f,o,dt){
   ai.thinkT=L.think*rnd(.6,1.4);const r=Math.random(),turtle=o.state==='block'||o.state==='blockstun';
   if(oDown){ai.dir=dist<170?-tw:0;ai.dirT=rnd(.2,.4)}
   else if(f.exhausted||f.st<22){ai.dir=-tw;ai.dirT=rnd(.3,.6);if(Math.random()<.4)ai.guardT=.4}
+  else if(f.look.fstyle==='cowboy'&&dist>130&&dist<280&&r<L.aggro*.6)press(Math.random()<.6?'whip':'lasso');
   else if(dist>185&&f.sty.ranged&&r<L.aggro*(f.look.fstyle==='ninja'?.7:.45)){press(dist>250?['throwstar','throwboom','caltrops','throwstar'][Math.floor(Math.random()*4)]:['whip','throwstar','kunai','smoke'][Math.floor(Math.random()*4)])}
   else if(dist>185){ai.dir=tw;ai.dirT=rnd(.15,.45);if(L.parry>.3&&r<.12&&dist>240){inp.dodgeP=true;go(tw)}}
   else if(dist>130){
@@ -1495,6 +1504,7 @@ function fxRes(a,d,res){
    d.flash=.12;floater(d.x,-205,String(Math.round(res.dmg)),res.tag?'#ffd25a':'#ffffff',heavy?30:22);
    if(res.ko&&teamGame()&&sideAliveExcept(d))floater(d.x,-300,'K.O.!','#ff4766',30);
    if(res.tag)floater(d.x,-240,res.tag+'!','#ffd25a',20);
+   if(res.zap){floater(d.x,-262,'ZAP!','#7cdcff',24);sparks(hx,hy,a.face,20,'#bff4ff',6.3);ring(hx,hy,70,'#5fd8ff');flashA=Math.max(flashA,.08);sfx('parry')}
    if(res.head)floater(d.x+(Math.random()-.5)*30,-205,'HEADSHOT','#ff8f8f',13);
    if(a.move==='stunpalm'){floater(d.x,-270,'STUNNED!','#7cdcff',22);sparks(hx,hy,a.face,16,'#9fe8ff',6.3);sfx('parry')}
    else if(res.low)floater(d.x,-240,'LOW!','#7cc4ff',20);
@@ -1925,6 +1935,11 @@ function drawFighter(f,opt={}){
   else{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hd[0]+10,hd[1]-1,3.2,2.3,0,0,6.3);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(hd[0]+11.2,hd[1]-1,1.4,0,6.3);ctx.fill()}
   ctx.strokeStyle='#1a1010';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hd[0]+6,hd[1]-5.5);ctx.lineTo(hd[0]+14,hd[1]-4.5);ctx.stroke();
   ctx.fillStyle=T.main;rr(hd[0]+8,hd[1]+7,8,4,2);
+  if(f.look&&f.look.fstyle==='cowboy'){
+   ctx.fillStyle='#8a5a2b';ctx.beginPath();ctx.ellipse(hd[0]+2,hd[1]-13,31,5.5,0,0,6.3);ctx.fill();
+   ctx.beginPath();ctx.moveTo(hd[0]-14,hd[1]-14);ctx.quadraticCurveTo(hd[0]-15,hd[1]-36,hd[0]-2,hd[1]-33);ctx.quadraticCurveTo(hd[0]+2,hd[1]-29,hd[0]+6,hd[1]-33);ctx.quadraticCurveTo(hd[0]+19,hd[1]-36,hd[0]+18,hd[1]-14);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#3a2414';ctx.fillRect(hd[0]-14,hd[1]-19,32,4);
+  }
   if(f.look&&f.look.fstyle==='ninja'){ctx.fillStyle='#15161d';ctx.beginPath();ctx.moveTo(hd[0]-6,hd[1]+2);ctx.quadraticCurveTo(hd[0]+8,hd[1]+4,hd[0]+19,hd[1]+2);ctx.lineTo(hd[0]+17,hd[1]+12);ctx.quadraticCurveTo(hd[0]+6,hd[1]+19,hd[0]-6,hd[1]+14);ctx.closePath();ctx.fill()}
   if(f.dizzyT>0){for(let k=0;k<3;k++){const a=now*7+k*2.09,x=hd[0]+Math.cos(a)*22,y=hd[1]-26+Math.sin(a)*6;ctx.fillStyle='#ffe14d';ctx.beginPath();for(let q=0;q<10;q++){const aa=-Math.PI/2+q*Math.PI/5,rr2=q%2?2.2:5.5;ctx.lineTo(x+Math.cos(aa)*rr2,y+Math.sin(aa)*rr2)}ctx.closePath();ctx.fill()}}
   // face accessories
@@ -1940,11 +1955,19 @@ function drawFighter(f,opt={}){
  }
  // front arm
  limb(shF,aF.j,aF.e,14,T.skin,'#3a2014');tattoo(shF,aF.j);wrist(aF,14);
- if(!tint&&f.state==='attack'&&f.move==='whip'&&f.t>=f.su*.6){
-  const m=MOVES.whip,k=f.t<f.su?(f.t-f.su*.6)/(f.su*.4)*.4:f.t<f.su+m.active?.4+.6*(f.t-f.su)/m.active:Math.max(0,1-(f.t-f.su-m.active)/(m.recovery*.6));
-  const x0=aF.e[0],y0=aF.e[1],len=(m.range-60)*k;
-  ctx.strokeStyle='#c9ced8';ctx.lineWidth=3;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(x0+len*.5,y0-18*(1-k),x0+len,y0);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#e8ecf2';ctx.beginPath();ctx.moveTo(x0+len+12,y0);ctx.lineTo(x0+len,y0-6);ctx.lineTo(x0+len,y0+6);ctx.closePath();ctx.fill();
+ if(!tint&&f.state==='attack'&&MOVES[f.move].whip&&f.t>=f.su*.6){
+  const m=MOVES[f.move],cow=f.look&&f.look.fstyle==='cowboy',k=f.t<f.su?(f.t-f.su*.6)/(f.su*.4)*.4:f.t<f.su+m.active?.4+.6*(f.t-f.su)/m.active:Math.max(0,1-(f.t-f.su-m.active)/(m.recovery*.6));
+  const x0=aF.e[0],y0=aF.e[1],len=(m.range*(f.sty?f.sty.whipRange:1)-60)*k;
+  ctx.strokeStyle=f.move==='lasso'?'#d9b27a':cow?'#7a4a22':'#c9ced8';ctx.lineWidth=3;if(!cow&&f.move!=='lasso')ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(x0+len*.5,y0-18*(1-k),x0+len,y0);ctx.stroke();ctx.setLineDash([]);
+  if(f.move==='lasso'){ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(x0+len+14,y0,14,10,0,0,6.3);ctx.stroke()}
+  else if(cow){ctx.fillStyle='#e8d3a8';ctx.beginPath();ctx.arc(x0+len,y0,3,0,6.3);ctx.fill()}
+  else{ctx.fillStyle='#e8ecf2';ctx.beginPath();ctx.moveTo(x0+len+12,y0);ctx.lineTo(x0+len,y0-6);ctx.lineTo(x0+len,y0+6);ctx.closePath();ctx.fill()}
+ }
+ if(!tint&&f.look&&f.look.fstyle==='electric'){
+  ctx.save();ctx.strokeStyle='#9fe8ff';ctx.shadowColor='#5fd8ff';ctx.shadowBlur=10;ctx.lineWidth=1.8;ctx.lineCap='round';
+  for(const e of [aF.e,aR.e]){if(Math.random()<(f.state==='attack'?.9:.45)){ctx.beginPath();let x=e[0],y=e[1];ctx.moveTo(x,y);for(let k=0;k<4;k++){x+=rnd(-10,10);y+=rnd(-12,6);ctx.lineTo(x,y)}ctx.stroke()}}
+  ctx.restore();
  }
  if(!tint&&f.state==='attack'&&MOVES[f.move].blade&&f.t>=f.su*.4){
   const [ex,ey]=aF.e,dx=aF.e[0]-aF.j[0],dy=aF.e[1]-aF.j[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
@@ -2232,7 +2255,7 @@ function readInput(){
   elbowP:p('e')||p('t_elbow'),kneeP:p('g')||p('t_knee'),backfistP:p('b')||p('t_backfist'),bodyP:p('m')||p('t_body'),
   jumpP:p('w')||p('arrowup')||p('t_jump'),
   throwstarP:p('1')||p('t_throwstar'),whipP:p('2')||p('t_whip'),throwboomP:p('3')||p('t_throwboom'),stunpalmP:p('4')||p('t_stunpalm'),
-  flyelbowP:p('9')||p('t_flyelbow'),pinP:p('0')||p('t_pin'),
+  flyelbowP:p('9')||p('t_flyelbow'),lassoP:p('t_lasso'),pinP:p('0')||p('t_pin'),
   smokeP:p('5')||p('t_smoke'),kunaiP:p('6')||p('t_kunai'),spinslashP:p('7')||p('t_spinslash'),caltropsP:p('8')||p('t_caltrops'),
   legkickP:p('q')||p('t_legkick'),supermanP:p('r')||p('t_superman'),axeP:p('t')||p('t_axe'),chargeP:p('f')||p('t_charge'),headbuttP:p('p')||p('t_headbutt'),dodgeP:p(' ')||p('t_dodge')
  };
@@ -2280,7 +2303,7 @@ function applyRoundEnd(w,wins,how){
  for(const f of fighters)if(f.side===w&&f.state!=='ko')f.win=true;
  // the match winner's explosion goes off right away
  if(w>=0&&wins[w]>=WINS)for(const f of fighters)if(f.side===w)explode(f,(f.look&&f.look.explosion)||'ex_sparks');
- if(mode!=='demo'&&me&&w===me.side){questEvent('round');if(me.hp>=100)earn(30,'Flawless round')}
+ if(mode!=='demo'&&me&&w===me.side){questEvent('round');if(me.hp>=(me.sty.maxHp||100))earn(30,'Flawless round')}
  if(how==='KO'){slowmo(.3,1);flashA=.5;shake(14);sfx('ko');excite=1}
  if(mode!=='demo')banner(how==='KO'?'K.O.':'TIME',w<0?'DRAW':w===me.side?'ROUND WON':'ROUND LOST',2.2);
 }
@@ -3053,9 +3076,12 @@ const SHOP={
   {id:'gr_fangs',fs:'vampire',name:'Sharp Fangs',price:600,icon:'🦷',steal:1.25,desc:'Vampire gear: heal 25% more from every hit.'},
   {id:'gr_cape',fs:'vampire',name:'Night Cape',price:1200,icon:'🦇',taken:.9,desc:'Vampire gear: take 10% less damage.'},
   {id:'gr_moon',fs:'vampire',name:'Blood Moon',price:2400,icon:'🌕',steal:1.5,dmg:1.05,desc:'Vampire gear: heal 50% more from every hit and hit 5% harder.'},
-  {id:'gr_paint',fs:'berserker',name:'War Paint',price:600,icon:'🎨',berserk:1.3,desc:'Berserker gear: your low-health damage boost is 30% bigger.'},
-  {id:'gr_will',fs:'berserker',name:'Iron Will',price:1200,icon:'⛓️',taken:.9,desc:'Berserker gear: take 10% less damage.'},
-  {id:'gr_fury',fs:'berserker',name:'Endless Fury',price:2400,icon:'🔥',berserk:1.5,regen:1.3,desc:'Berserker gear: a 50% bigger low-health boost and 30% faster stamina.'},
+  {id:'gr_leather',fs:'cowboy',name:'Long Leather Whip',price:600,icon:'🪢',whipRange:1.15,desc:'Cowboy gear: your whip and lasso reach 15% further.'},
+  {id:'gr_spurs',fs:'cowboy',name:'Silver Spurs',price:1200,icon:'⭐',walk:1.12,desc:'Cowboy gear: move 12% faster.'},
+  {id:'gr_sheriff',fs:'cowboy',name:'Sheriff Badge',price:2400,icon:'🎖️',cd:.75,dmg:1.08,desc:'Cowboy gear: whip and lasso cooldowns 25% shorter and hit 8% harder.'},
+  {id:'gr_copper',fs:'electric',name:'Copper Wraps',price:600,icon:'🔌',zap:1.3,desc:'Electric gear: 30% more chance to ZAP.'},
+  {id:'gr_insul',fs:'electric',name:'Insulated Suit',price:1200,icon:'🧥',taken:.9,desc:'Electric gear: take 10% less damage.'},
+  {id:'gr_tesla',fs:'electric',name:'Tesla Coil',price:2400,icon:'🔋',zap:1.5,dmg:1.05,desc:'Electric gear: 50% more chance to ZAP and hit 5% harder.'},
   {id:'gr_triple',fs:'ninja',name:'Triple Star',price:2400,icon:'🌟',triple:true,desc:'Ninja gear: throw three shurikens at once (head, chest and stomach height).'}];
 const LOOK_KEYS=Object.keys(SHOP),ITEM={};
 for(const cat of LOOK_KEYS)for(const it of SHOP[cat]){it.cat=cat;ITEM[it.id]=it;if(it.power){it.name=POWERS[it.power].name;it.icon=POWERS[it.power].icon}}
@@ -3075,14 +3101,19 @@ const FSTYLES={
   points:['Punches do 20% more damage','Punches come out 12% faster','Kicks do 25% less damage']},
  vampire:{name:'VAMPIRE',icon:'🧛',c:'#ff4d6d',tag:'Drinks their health',steal:.2,dmg:.95,taken:1.05,
   points:['Heals 20% of all the damage you deal','Hits 5% softer','Takes 5% more damage']},
- berserker:{name:'BERSERKER',icon:'🪓',c:'#ff8a3d',tag:'Gets angrier as they get hurt',berserk:.5,atk:1.05,taken:1.1,
-  points:['Hits harder the more hurt you are (up to +50% at low health)','Attacks come out 5% faster','Takes 10% more damage']}
+ electric:{name:'ELECTRIC',icon:'🌩️',c:'#5fd8ff',tag:'Fast, crackling, fragile',walk:1.35,atk:1.15,dmg:.95,zap:.25,zapBlock:true,cost:1.5,regen:.8,dodge:1.3,maxHp:70,
+  points:['Very quick: moves 35% faster and attacks 15% faster','Every hit has a 25% chance to ZAP: a short stun that also drains 15 stamina','Electricity goes through guards: blocked hits do 3x the chip damage','Burns through stamina: attacks cost 50% more and it refills slower','Only 70 health instead of 100']},
+ cowboy:{name:'COWBOY',icon:'🤠',c:'#e0a458',tag:'Fastest whip in the West',dmg:.95,cd:.6,whipRange:1.2,
+  points:['Cracks a leather whip from long range (key 2), reaching 20% further than a ninja\'s','Lasso (key 1) yanks your rival right up to you','Whip and lasso cooldowns 40% shorter','Close-up hits 5% softer']}
 };
 const NO_STYLE={walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,ranged:true,cd:1,cost:1,dodgeDist:1,combo:1};
-for(const k of ['throwstar','throwboom','whip','stunpalm','smoke','kunai','spinslash','caltrops'])MOVES[k].ninja=true;
+// style-only weapons (fighters with no style, like the menu demo, can use everything)
+for(const k of ['throwstar','throwboom','stunpalm','smoke','kunai','spinslash','caltrops'])MOVES[k].only=['ninja'];
+MOVES.whip.only=['ninja','cowboy'];MOVES.lasso.only=['cowboy'];
+const canUse=(f,name)=>{const m=MOVES[name];return !m.only||!FSTYLES[f.look.fstyle]||m.only.includes(f.look.fstyle)};
 function fstats(look){
- const o=Object.assign({walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,cd:1,parry:1,starDmg:1,stBlock:1,cost:1,dodgeDist:1,combo:1,blockSt:1,pushTaken:1,punchDmg:1,kickDmg:1,punchAtk:1,steal:0,berserk:0},FSTYLES[look.fstyle]||NO_STYLE),g=ITEM[look.gear];
- if(g&&g.fs&&g.fs===look.fstyle){for(const k of ['walk','atk','dmg','taken','dodge','cd','parry','starDmg','stBlock','blockSt','pushTaken','punchDmg','punchAtk','steal','berserk','cost','regen'])if(g[k])o[k]*=g[k];if(g.triple)o.triple=true}
+ const o=Object.assign({walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,cd:1,parry:1,starDmg:1,stBlock:1,cost:1,dodgeDist:1,combo:1,blockSt:1,pushTaken:1,punchDmg:1,kickDmg:1,punchAtk:1,steal:0,berserk:0,zap:0,whipRange:1},FSTYLES[look.fstyle]||NO_STYLE),g=ITEM[look.gear];
+ if(g&&g.fs&&g.fs===look.fstyle){for(const k of ['walk','atk','dmg','taken','dodge','cd','parry','starDmg','stBlock','blockSt','pushTaken','punchDmg','punchAtk','steal','berserk','cost','regen','zap','whipRange'])if(g[k])o[k]*=g[k];if(g.triple)o.triple=true}
  return o;
 }
 function lookOf(f){const l=f.look||DEFAULT_LOOK,o={};for(const k of LOOK_KEYS)o[k]=ITEM[l[k]||DEFAULT_LOOK[k]];return o}
@@ -3356,7 +3387,7 @@ $('nameInput').value=store('ic_name')||'';
 function renderStyleBtn(){
  const st=FSTYLES[profile.equip.fstyle];
  $('styleBtn').textContent=st?`${st.icon} ${st.name} · ${st.tag.toUpperCase()} · CHANGE`:'CHOOSE A FIGHTING STYLE';
- for(const b of document.querySelectorAll('.tb.ranged'))b.style.display=st&&!st.ranged?'none':'';
+ for(const b of document.querySelectorAll('.tb.ranged')){const m=MOVES[b.dataset.k.slice(2)];b.style.display=st&&m.only&&!m.only.includes(profile.equip.fstyle)?'none':''}
 }
 function openStylePick(){
  const box=$('spCards');box.innerHTML='';
