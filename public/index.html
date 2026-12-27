@@ -230,6 +230,17 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .bracket .ent.me{color:var(--teal)}.bracket .ent.out{opacity:.35;text-decoration:line-through}.bracket .ent.won{color:#fff}
 .bracket .ent svg{flex:none}
 .bracket .champ{text-align:center;font-size:12px;font-weight:900;color:var(--gold);padding:8px;border:1px solid #ffd25a66;border-radius:10px}
+#stylePick{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 25%,#1b2440,#05070d 72%);display:flex;align-items:center;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px 20px;overflow-y:auto}
+#stylePick[hidden]{display:none}
+.spBox{max-width:980px;width:100%;text-align:center;margin:auto}
+.spTitle{font:italic 900 clamp(24px,5vw,44px)/1.05 system-ui,sans-serif;letter-spacing:.04em;color:#fff}
+.spSub{color:#9fb0cc;margin:10px auto 22px;font-size:14px;max-width:560px}
+.spCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.spCard{background:#0d1220;border:2px solid #2a3350;border-radius:18px;padding:20px 18px;color:#e6ecf7;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;font:inherit}
+.spCard:hover,.spCard.sel{transform:translateY(-3px);border-color:var(--c);box-shadow:0 0 28px -6px var(--c)}
+.spCard .ic{font-size:46px;line-height:1}.spCard .nm{font:italic 900 26px system-ui,sans-serif;color:var(--c);letter-spacing:.06em;margin-top:8px}
+.spCard .tg{color:#9fb0cc;font-size:13px;margin:2px 0 10px}.spCard ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+.spCard .go{margin-top:14px;font-weight:900;letter-spacing:.14em;font-size:12px;color:var(--c)}
 #rankUp{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 42%,#16224acc,#03050af5 70%);overflow:hidden;text-align:center;padding:20px}
 .ruStage{position:relative;width:260px;height:260px;display:grid;place-items:center}
 .ruRays{position:absolute;width:900px;height:900px;left:50%;top:50%;margin:-450px 0 0 -450px;background:repeating-conic-gradient(from 0deg,var(--rc) 0deg 5deg,transparent 5deg 18deg);opacity:0;-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%)}
@@ -293,6 +304,11 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 </div>
 
 <div id="questPop" hidden></div>
+<div id="stylePick" hidden><div class="spBox">
+ <div class="spTitle">CHOOSE YOUR FIGHTING STYLE</div>
+ <div class="spSub">It changes how you fight and which gear you can buy in the shop. You can switch any time from the menu.</div>
+ <div class="spCards" id="spCards"></div>
+</div></div>
 <div id="rankUp" hidden>
  <div class="ruStage"><div class="ruRays"></div><div class="ruFlash"></div><div id="ruBurst"></div><div class="ruOld" id="ruOld"></div><div class="ruNew" id="ruNew"></div></div>
  <div class="ruTitle" id="ruTitle">RANK UP!</div>
@@ -335,6 +351,8 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   </div>
   <div class="note" id="mainNote"></div>
 
+  <div class="sec">FIGHTING STYLE</div>
+  <button class="btn" id="styleBtn" style="width:100%"></button>
   <div class="sec">VS COMPUTER</div>
   <div class="seg" id="diff"><button class="btn" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">CONTENDER</button><button class="btn" data-d="2">ELITE</button></div>
   <div class="seg" id="cpuMode" style="margin-top:6px"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS MODE</button></div>
@@ -374,10 +392,12 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Axe Kick</b><span>Heel dropped from above (orange glow). Beats ducking, crushes guards, knocks down.</span>
     <b>Charge</b><span>Shoulder charge that shoves rivals across the ring and shrugs off the first hit (armor).</span>
     <b>Headbutt</b><span>Very close range with a big stun.</span>
-    <b>Shuriken</b><span>Throw a fast spinning star across the ring (high, so it can be ducked). 1.2s cooldown.</span>
-    <b>Chain Whip</b><span>Lashes out to almost twice normal reach after a slow wind-up. 1.5s cooldown.</span>
-    <b>Boomerang</b><span>Flies out and comes back, hitting on the way out and on the way back. 2.5s cooldown.</span>
-    <b>Stun Palm</b><span>Electric palm strike (blue glow) that stuns your rival for 1 second. 3s cooldown.</span>
+    <b>Fighting Styles</b><span>Light is fast and agile, Heavy hits much harder and soaks up damage, Ninja is the only style with long range weapons. Each style has its own gear in the shop. Change style from the menu.</span>
+    <b>Headshots</b><span>Blows aimed at the head (jab, uppercut, double punch, backfist, superman punch, headbutt) do 30% more damage. Duck to make them miss.</span>
+    <b>Shuriken</b><span>Ninja only. Throw a fast spinning star across the ring (high, so it can be ducked). 1.2s cooldown.</span>
+    <b>Chain Whip</b><span>Ninja only. Lashes out to almost twice normal reach after a slow wind-up. 1.5s cooldown.</span>
+    <b>Boomerang</b><span>Ninja only. Flies out and comes back, hitting on the way out and on the way back. 2.5s cooldown.</span>
+    <b>Stun Palm</b><span>Ninja only. Electric palm strike (blue glow) that stuns your rival for 1 second. 3s cooldown.</span>
     <b>Jump</b><span>W / ↑ (or JUMP). Hold a direction to jump that way, even over your rival. Low attacks, shockwaves and earthquakes miss you in the air. Attack while airborne for a jump kick that beats ducking, but you can't block up there.</span>
     <b>Duck</b><span>Hold S / ↓ (or DUCK) to crouch under jabs, heavies, roundhouses and fireballs, then punish. Kicks, sweeps and uppercuts still catch you.</span>
     <b>Powers</b><span>In Powers mode a purple meter fills as you fight. When it glows, press O / POWER for your super power: Fireball, Shockwave, Lightning or Teleport Strike.</span>
@@ -469,7 +489,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div class="card side" id="scrShop" hidden>
   <div class="secRow"><h1 class="logo" style="font-size:clamp(34px,8vw,50px)">SH<span>OP</span></h1><span class="coins" id="coinsShop">🪙 0</span></div>
   <div class="tabs" id="shopTabs">
-   <button class="btn" data-c="power">⚡ POWERS</button><button class="btn" data-c="gloves">GLOVES</button><button class="btn" data-c="headband">HEADBANDS</button><button class="btn" data-c="hair">HAIR</button><button class="btn" data-c="face">FACE</button><button class="btn" data-c="wristband">WRISTBANDS</button><button class="btn" data-c="neck">NECK</button><button class="btn" data-c="tattoo">TATTOOS</button><button class="btn" data-c="shorts">SHORTS</button><button class="btn" data-c="legs">LEGS</button><button class="btn" data-c="shoes">SHOES</button><button class="btn" data-c="trail">TRAILS</button><button class="btn" data-c="celebration">CELEBRATIONS</button><button class="btn" data-c="explosion">EXPLOSIONS</button>
+   <button class="btn" data-c="gear">🥋 STYLE GEAR</button><button class="btn" data-c="power">⚡ POWERS</button><button class="btn" data-c="gloves">GLOVES</button><button class="btn" data-c="headband">HEADBANDS</button><button class="btn" data-c="hair">HAIR</button><button class="btn" data-c="face">FACE</button><button class="btn" data-c="wristband">WRISTBANDS</button><button class="btn" data-c="neck">NECK</button><button class="btn" data-c="tattoo">TATTOOS</button><button class="btn" data-c="shorts">SHORTS</button><button class="btn" data-c="legs">LEGS</button><button class="btn" data-c="shoes">SHOES</button><button class="btn" data-c="trail">TRAILS</button><button class="btn" data-c="celebration">CELEBRATIONS</button><button class="btn" data-c="explosion">EXPLOSIONS</button>
   </div>
   <div class="note" id="shopHint"></div>
   <div class="items" id="shopItems"></div>
@@ -628,11 +648,12 @@ function makeFighter(r){
  const side=sideOf(r.slot),mates=roster.filter(q=>sideOf(q.slot)===side),i=mates.indexOf(r);
  const x=fmt==='1v1'?(side?630:370):(side?600+i*90:400-i*90);
  const team=(side===sideOf(mySlot())?'a':'b')+(i?String(Math.min(4,i+1)):'');
- return{slot:r.slot,side,team,name:r.name,owner:r.owner,ai:r.ai!=null?makeAI(r.ai):null,resolved:{},netKey:'',netT:0,human:!!r.human,
+ const f={slot:r.slot,side,team,name:r.name,owner:r.owner,ai:r.ai!=null?makeAI(r.ai):null,resolved:{},netKey:'',netT:0,human:!!r.human,
   look:Object.assign({},DEFAULT_LOOK,r.look||{}),power:r.power||'fireball',pw:0,frozenT:0,rageT:0,shieldT:0,shieldHits:0,jy:0,jvy:0,jdir:0,cds:{},dizzyT:0,thrown:false,castSpawned:false,x,vx:0,face:side?-1:1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
   state:'idle',t:0,move:null,su:0,atkId:0,hasHit:false,seenActive:false,canChain:false,chain:0,buf:null,
   parryT:0,parryLock:0,parryFx:0,counterT:0,regen:0,exhausted:false,combo:0,stunT:0,flash:0,
   dodgeDir:0,walk:0,win:false,tiredT:0,pose:null,ghosts:[],ghostT:0,trail:[],tx:null};
+ f.sty=fstats(f.look);return f;
 }
 function phase(f){
  if(f.state!=='attack')return null;
@@ -644,9 +665,10 @@ function spend(f,c){f.st=Math.max(0,f.st-c);f.regen=.55;if(f.st<=0)f.exhausted=t
 function tired(f){if(f===me&&mode!=='demo'&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'TIRED','#ff9a3d',16)}}
 function startAttack(f,name,chained){
  const m=MOVES[name];
+ if(m.ninja&&!f.sty.ranged){if(f===me&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'NINJA STYLE ONLY','#b9a8ff',14)}return false}
  if(m.cost>0&&f.rageT<=0&&(f.exhausted||f.st<m.cost)){tired(f);return false}
  if(m.cooldown&&f.cds[name]>0){if(f===me&&f.tiredT<=0){f.tiredT=.5;floater(f.x,-215,'COOLDOWN '+f.cds[name].toFixed(1)+'s','#9fb0cc',14)}return false}
- if(m.cooldown)f.cds[name]=m.cooldown;
+ if(m.cooldown)f.cds[name]=m.cooldown*f.sty.cd;
  f.state='attack';f.t=0;f.move=name;f.su=chained&&m.chainSu?m.chainSu:m.startup;
  f.hasHit=false;f.seenActive=false;f.canChain=false;f.atkId=++atkSeq;f.chain=chained?f.chain+1:1;
  f.parryT=0;f.trail=[];f.armorUsed=false;f.thrown=false;if(f.rageT<=0)spend(f,m.cost);
@@ -655,11 +677,11 @@ function startAttack(f,name,chained){
 }
 function startDodge(f,inp){
  f.dodgeDir=inp.right?1:inp.left?-1:-f.face;
- setState(f,'dodge');spend(f,DODGE.cost);f.parryT=0;
+ setState(f,'dodge');spend(f,DODGE.cost*f.sty.dodge);f.parryT=0;
  dust(f.x,8);sfx('whoosh');
 }
 function free(f,inp,dt){
- if(inp.guardP&&f.parryLock<=0){f.parryT=PARRY_WIN;f.parryLock=PARRY_LOCK}
+ if(inp.guardP&&f.parryLock<=0){f.parryT=PARRY_WIN*f.sty.parry;f.parryLock=PARRY_LOCK}
  if(inp.powerP&&powersOn&&tryPower(f))return;
  if(f.buf){
   const a=f.buf.a;f.buf=null;
@@ -672,7 +694,7 @@ function free(f,inp,dt){
  const dir=(inp.right?1:0)-(inp.left?1:0);
  if(dir){
   const fwd=dir===f.face;
-  f.x+=dir*(fwd?240:190)*(f.exhausted?.55:1)*dt;f.walk+=dt*11*(fwd?1:-1);
+  f.x+=dir*(fwd?240:190)*f.sty.walk*(f.exhausted?.55:1)*dt;f.walk+=dt*11*(fwd?1:-1);
   if(f.state!=='walk')setState(f,'walk');
  }else if(f.state!=='idle')setState(f,'idle');
 }
@@ -691,7 +713,7 @@ function pickTarget(f){
 }
 function stepFighter(f,inp,dt){
  const o=f.target&&f.target.state!=='ko'?f.target:nearestFoe(f);
- f.t+=dt;
+ f.t+=f.state==='attack'?dt*f.sty.atk:dt;
  f.flash=Math.max(0,f.flash-dt);f.parryT=Math.max(0,f.parryT-dt);f.parryLock=Math.max(0,f.parryLock-dt);
  f.parryFx=Math.max(0,f.parryFx-dt);f.counterT=Math.max(0,f.counterT-dt);f.tiredT-=dt;
  if(inp.jabP)f.buf={a:'jab',life:.16};
@@ -722,7 +744,7 @@ function stepFighter(f,inp,dt){
  f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);if(f.shieldT<=0)f.shieldHits=0;
  if(freeS&&o)f.face=o.x>=f.x?1:-1;
  f.regen-=dt;
- if(freeS&&f.regen<=0)f.st=Math.min(100,f.st+(f.state==='block'?8:26)*dt);
+ if(freeS&&f.regen<=0)f.st=Math.min(100,f.st+(f.state==='block'?8:26)*f.sty.regen*dt);
  if(f.exhausted&&f.st>=40)f.exhausted=false;
  switch(f.state){
   case 'attack':{
@@ -806,7 +828,7 @@ function resolveHit(a,d){
  const guarding=d.state==='block'||d.state==='blockstun';
  if(guarding&&facing&&!m.low&&!m.unblockable){
   if(powersOn)d.pw=Math.min(100,d.pw+3);
-  d.st-=m.stBlock;d.regen=.6;d.vx=a.face*m.push*.8;
+  d.st-=m.stBlock*(((a.src||a).sty||NO_STYLE).stBlock||1);d.regen=.6;d.vx=a.face*m.push*.8;
   if(d.st<=0){d.st=0;d.exhausted=true;setState(d,'stagger',.9);const dmg=m.dmg*.5;if(heldInstead(a,d,dmg))return{r:'break',dmg,ko:false,fin:true};hurt(d,dmg);return{r:'break',dmg,ko:d.hp<=0}}
   setState(d,'blockstun',m.blockstun);const dmg=m.dmg*.1;if(heldInstead(a,d,dmg))return{r:'block',dmg,ko:false,fin:true};hurt(d,dmg);
   return{r:'block',dmg,ko:d.hp<=0};
@@ -819,6 +841,11 @@ function resolveHit(a,d){
  if(ph==='startup'||ph==='recovery'||d.state==='stagger'||d.state==='cast'||(d.state==='duck'&&m.antiDuck)){mult=m.counter||1.3;tag='COUNTER'}
  if(a.counterT>0){mult=1.6;tag='PUNISH'}
  if((a.src||a).rageT>0)mult*=1.5;
+ const as=(a.src||a).sty;
+ if(as){mult*=as.dmg;if(a.move==='shuriken')mult*=as.starDmg}
+ if(d.sty)mult*=d.sty.taken;
+ // head-height blows (jabs, uppercuts, backfists, headbutts...) hit 30% harder
+ const head=m.hy<=-155&&d.state!=='duck';if(head)mult*=1.3;
  d.combo=d.state==='hitstun'?d.combo+1:1;
  if(m.stDmg){d.st=Math.max(0,d.st-m.stDmg);d.regen=.8;if(d.st<=0)d.exhausted=true}
  if(powersOn)d.pw=Math.min(100,d.pw+4);
@@ -832,7 +859,7 @@ function resolveHit(a,d){
  if(m.knockdown&&d.state!=='ko')setState(d,'down',.85);
  if(m.freeze&&d.state!=='ko'){setState(d,'stagger',m.freeze);d.frozenT=m.freeze}
  if(m.stun&&d.state!=='ko'){setState(d,'stagger',m.stun);d.dizzyT=m.stun}
- return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown};
+ return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head};
 }
 function applyAttacker(a,res){
  a.hasHit=true;
@@ -889,10 +916,14 @@ function teleFx(from,to){
 // Hazards are spawned by the device that runs the caster, then simulated on every device.
 // Thrown weapons (normal mode). Like powers, the thrower's device creates them and tells everyone.
 function spawnThrow(f,kind){
- const dir=f.face,h=kind==='shuriken'?{kind,x:f.x+dir*50,y:-150,vx:dir*820,life:1.3,delay:0}:{kind,x:f.x+dir*50,y:-130,vx:dir*600,life:1.8,delay:0,back:.55};
- Object.assign(h,{id:f.slot+'-'+(++hzSeq),slot:f.slot,side:f.side,dir,hit:{},t:0,d0:0});
- hazards.push(h);sfx('swing');
- if(mode==='online')send({type:'pw',k:'hz',h:{id:h.id,kind:h.kind,x:h.x,y:h.y,vx:h.vx,life:h.life,delay:0,d0:0,back:h.back,slot:h.slot,side:h.side,dir:h.dir}});
+ const dir=f.face,ys=kind==='shuriken'?(f.sty.triple?[-178,-150,-122]:[-150]):[-130];
+ for(const y of ys){
+  const h=kind==='shuriken'?{kind,x:f.x+dir*50,y,vx:dir*820,life:1.3,delay:0}:{kind,x:f.x+dir*50,y,vx:dir*600,life:1.8,delay:0,back:.55};
+  Object.assign(h,{id:f.slot+'-'+(++hzSeq),slot:f.slot,side:f.side,dir,hit:{},t:0,d0:0});
+  hazards.push(h);
+  if(mode==='online')send({type:'pw',k:'hz',h:{id:h.id,kind:h.kind,x:h.x,y:h.y,vx:h.vx,life:h.life,delay:0,d0:0,back:h.back,slot:h.slot,side:h.side,dir:h.dir}});
+ }
+ sfx('swing');
 }
 function spawnHazard(f){
  const o=nearestFoe(f),dir=f.face;let h;
@@ -1259,7 +1290,7 @@ function aiThink(ai,f,o,dt){
   ai.thinkT=L.think*rnd(.6,1.4);const r=Math.random(),turtle=o.state==='block'||o.state==='blockstun';
   if(oDown){ai.dir=dist<170?-tw:0;ai.dirT=rnd(.2,.4)}
   else if(f.exhausted||f.st<22){ai.dir=-tw;ai.dirT=rnd(.3,.6);if(Math.random()<.4)ai.guardT=.4}
-  else if(dist>185&&r<L.aggro*.45){press(dist>250?(Math.random()<.6?'throwstar':'throwboom'):Math.random()<.5?'whip':'throwstar')}
+  else if(dist>185&&f.sty.ranged&&r<L.aggro*(f.look.fstyle==='ninja'?.7:.45)){press(dist>250?(Math.random()<.6?'throwstar':'throwboom'):Math.random()<.5?'whip':'throwstar')}
   else if(dist>185){ai.dir=tw;ai.dirT=rnd(.15,.45);if(L.parry>.3&&r<.12&&dist>240){inp.dodgeP=true;go(tw)}}
   else if(dist>130){
    if(r<L.aggro*.55)press('kick');
@@ -1267,7 +1298,7 @@ function aiThink(ai,f,o,dt){
    else if(r<L.aggro+.1){ai.dir=tw;ai.dirT=rnd(.1,.25)}
    else ai.guardT=rnd(.25,.4);
   }
-  else if(dist<75){if(r<.08)press('stunpalm');else if(r<.18)press('jab');else if(r<.26)press('elbow');else if(r<.32)press('headbutt');else if(r<.38)press('double');else if(r<.55)press('upper');else if(r<.75){ai.dir=-tw;ai.dirT=.25}else ai.guardT=.35}
+  else if(dist<75){if(f.sty.ranged&&r<.08)press('stunpalm');else if(r<.18)press('jab');else if(r<.26)press('elbow');else if(r<.32)press('headbutt');else if(r<.38)press('double');else if(r<.55)press('upper');else if(r<.75){ai.dir=-tw;ai.dirT=.25}else ai.guardT=.35}
   else{
    if((turtle||o.state==='duck')&&r<L.aggro*.7){const q=Math.random();press(o.state==='duck'?(q<.35?'knee':q<.7?'axe':'hammer'):q<.25?'sweep':q<.45?'legkick':q<.6?'body':q<.8?'axe':'hammer')}
    else if(r<L.aggro*.18&&dist>150&&dist<240&&f.st>=8){inp.jumpP=true;go(tw)}
@@ -1373,6 +1404,7 @@ function fxRes(a,d,res){
    d.flash=.12;floater(d.x,-205,String(Math.round(res.dmg)),res.tag?'#ffd25a':'#ffffff',heavy?30:22);
    if(res.ko&&teamGame()&&sideAliveExcept(d))floater(d.x,-300,'K.O.!','#ff4766',30);
    if(res.tag)floater(d.x,-240,res.tag+'!','#ffd25a',20);
+   if(res.head)floater(d.x+(Math.random()-.5)*30,-205,'HEADSHOT','#ff8f8f',13);
    if(a.move==='stunpalm'){floater(d.x,-270,'STUNNED!','#7cdcff',22);sparks(hx,hy,a.face,16,'#9fe8ff',6.3);sfx('parry')}
    else if(res.low)floater(d.x,-240,'LOW!','#7cc4ff',20);
    if(res.kd&&!res.ko){dust(d.x-a.face*40,14);shake(9);floater(d.x,-270,'DOWN!','#ffffff',18)}
@@ -1799,6 +1831,7 @@ function drawFighter(f,opt={}){
   else{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hd[0]+10,hd[1]-1,3.2,2.3,0,0,6.3);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(hd[0]+11.2,hd[1]-1,1.4,0,6.3);ctx.fill()}
   ctx.strokeStyle='#1a1010';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hd[0]+6,hd[1]-5.5);ctx.lineTo(hd[0]+14,hd[1]-4.5);ctx.stroke();
   ctx.fillStyle=T.main;rr(hd[0]+8,hd[1]+7,8,4,2);
+  if(f.look&&f.look.fstyle==='ninja'){ctx.fillStyle='#15161d';ctx.beginPath();ctx.moveTo(hd[0]-6,hd[1]+2);ctx.quadraticCurveTo(hd[0]+8,hd[1]+4,hd[0]+19,hd[1]+2);ctx.lineTo(hd[0]+17,hd[1]+12);ctx.quadraticCurveTo(hd[0]+6,hd[1]+19,hd[0]-6,hd[1]+14);ctx.closePath();ctx.fill()}
   if(f.dizzyT>0){for(let k=0;k<3;k++){const a=now*7+k*2.09,x=hd[0]+Math.cos(a)*22,y=hd[1]-26+Math.sin(a)*6;ctx.fillStyle='#ffe14d';ctx.beginPath();for(let q=0;q<10;q++){const aa=-Math.PI/2+q*Math.PI/5,rr2=q%2?2.2:5.5;ctx.lineTo(x+Math.cos(aa)*rr2,y+Math.sin(aa)*rr2)}ctx.closePath();ctx.fill()}}
   // face accessories
   const fc=gear.face;
@@ -2037,7 +2070,7 @@ function buildHUD(){
    const T=TEAMS[f.team],u=document.createElement('div');u.className='unit';
    u.innerHTML='<div class="row"><span class="tag"></span>'+(i===0?'<span class="pips"><i></i><i></i></span>':'')+'</div><div class="hp"><div class="chip"></div><div class="fill"></div></div><div class="st"><div></div></div>'+(powersOn?'<div class="pw"><div></div></div>':'');
    const tag=u.querySelector('.tag');
-   tag.textContent=(f===me&&(teamGame()||mode==='online')?f.name+' · YOU':f.name).toUpperCase();tag.style.color=T.glow;
+   tag.textContent=(FSTYLES[f.look.fstyle]?FSTYLES[f.look.fstyle].icon+' ':'')+(f===me&&(teamGame()||mode==='online')?f.name+' · YOU':f.name).toUpperCase();tag.style.color=T.glow;
    u.querySelector('.fill').style.background=`linear-gradient(180deg,#ffffffaa,${T.main} 45%,${T.dark})`;
    if(powersOn)tag.textContent+=' '+(POWERS[f.power]||POWERS.fireball).icon;
    f.ui={pw:u.querySelector('.pw'),unit:u,hp:u.querySelector('.fill'),chip:u.querySelector('.chip'),hpb:u.querySelector('.hp'),st:u.querySelector('.st>div'),stb:u.querySelector('.st'),pips:u.querySelector('.pips')};
@@ -2254,7 +2287,7 @@ function onSnap(d){
  }else if(d.s!==f.state){f.state=d.s;f.t=d.t}
 }
 function stepPuppet(f,dt){
- f.t+=dt;f.flash=Math.max(0,f.flash-dt);f.parryFx=Math.max(0,f.parryFx-dt);f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);
+ f.t+=f.state==='attack'?dt*f.sty.atk:dt;f.flash=Math.max(0,f.flash-dt);f.parryFx=Math.max(0,f.parryFx-dt);f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);
  if(f.tx!=null)f.x=Math.abs(f.tx-f.x)>140?f.tx:lerp(f.x,f.tx,1-Math.exp(-dt*20)); // teleports snap
  if(f.state==='cast'&&f.t>(POWERS[f.power]||POWERS.fireball).dur)setState(f,'idle');
  if(f.state==='attack'){const m=MOVES[f.move];if(f.t>f.su+m.active+m.recovery)setState(f,'idle')}
@@ -2296,7 +2329,7 @@ function onStart(d){
  net.ranked=!!d.ranked;rankedGame=d.ranked?{type:'online',done:false,list:d.list||'ones'}:null;net.rated=null;powersOn=!!d.powers;
  if(d.ranked)d.slots.forEach(s=>{if(s.slot!==d.you&&s.mmr!=null)s.name+=' · '+rankOf(s.mmr).name});
  // The host's game runs the CPU fighters; everyone else sees them as remote players.
- roster=d.slots.map(s=>({slot:s.slot,power:s.slot===d.you?myPower:s.power,name:s.slot===d.you?myName():s.name,human:!s.bot,look:s.slot===d.you?profile.equip:s.bot?randomLook():s.look,owner:s.slot===d.you||(s.bot&&net.isHost)?'local':'remote',ai:s.bot&&net.isHost?1:null}));
+ roster=d.slots.map(s=>({slot:s.slot,power:s.slot===d.you?myPower:s.power,name:s.slot===d.you?myName():s.name,human:!s.bot,look:s.slot===d.you?profile.equip:s.bot?randomLook(s.look&&s.look.fstyle):s.look,owner:s.slot===d.you||(s.bot&&net.isHost)?'local':'remote',ai:s.bot&&net.isHost?1:null}));
  showScreen(null);$('hud').hidden=false;hideToast();
  if(net.isHost)startMatch();
  else{match={round:1,wins:{0:0,1:0},phase:'wait',phaseT:0,time:ROUND_TIME};startRound();match.phase='wait';banner('GET READY','',1)}
@@ -2899,12 +2932,40 @@ const SHOP={
   {id:'ex_sparks',name:'Sparks',price:0,icon:'✨'},{id:'ex_confetti',name:'Confetti',price:600,icon:'🎊'},{id:'ex_fireworks',name:'Fireworks',price:900,icon:'🎆'},
   {id:'ex_gold',name:'Gold Rain',price:1000,icon:'🪙'},{id:'ex_lightning',name:'Lightning',price:1200,icon:'⚡'},{id:'ex_nova',name:'Supernova',price:1500,icon:'💥'}]
 };
+ SHOP.gear=[
+  {id:'gr_none',name:'No Gear',price:0,icon:'▫️',desc:'No gear equipped.'},
+  {id:'gr_feather',fs:'light',name:'Feather Shoes',price:600,icon:'🪶',walk:1.1,desc:'Light gear: move 10% faster.'},
+  {id:'gr_wraps',fs:'light',name:'Quick Wraps',price:1200,icon:'🌀',atk:1.08,desc:'Light gear: attacks come out 8% faster.'},
+  {id:'gr_reflex',fs:'light',name:'Lightning Reflexes',price:2400,icon:'⚡',parry:1.6,dodge:.8,desc:'Light gear: a 60% bigger parry window and cheaper dodges.'},
+  {id:'gr_knuckle',fs:'heavy',name:'Iron Knuckles',price:600,icon:'🔩',dmg:1.08,desc:'Heavy gear: hit 8% harder.'},
+  {id:'gr_belt',fs:'heavy',name:'Tank Belt',price:1200,icon:'🛡️',taken:.88,desc:'Heavy gear: take 12% less damage.'},
+  {id:'gr_wreck',fs:'heavy',name:'Wrecking Ball',price:2400,icon:'💣',dmg:1.12,stBlock:1.6,desc:'Heavy gear: hit 12% harder and smash through guards (60% more guard damage).'},
+  {id:'gr_sharp',fs:'ninja',name:'Sharp Stars',price:600,icon:'✴️',starDmg:1.5,desc:'Ninja gear: shurikens do 50% more damage.'},
+  {id:'gr_draw',fs:'ninja',name:'Quick Draw',price:1200,icon:'🎯',cd:.75,desc:'Ninja gear: weapon cooldowns 25% shorter.'},
+  {id:'gr_triple',fs:'ninja',name:'Triple Star',price:2400,icon:'🌟',triple:true,desc:'Ninja gear: throw three shurikens at once (head, chest and stomach height).'}];
 const LOOK_KEYS=Object.keys(SHOP),ITEM={};
 for(const cat of LOOK_KEYS)for(const it of SHOP[cat]){it.cat=cat;ITEM[it.id]=it;if(it.power){it.name=POWERS[it.power].name;it.icon=POWERS[it.power].icon}}
-const DEFAULT_LOOK={power:'pw_fireball',neck:'nk_none',tattoo:'tt_none',legs:'lg_none',gloves:'gl_team',hair:'hr_default',face:'fc_none',shoes:'bt_default',trail:'tr_team',headband:'hb_team',wristband:'wb_none',shorts:'sh_default',celebration:'ce_flex',explosion:'ex_sparks'};
-const CAT_HINT={power:'Super powers for Powers mode. Rarer ones are stronger. Tap one to see it in action.',neck:'Chains, medals and scarves',tattoo:'Ink on your front arm',legs:'Socks, tape, knee pads and shin guards',gloves:'Six glove shapes in lots of finishes',hair:'Hairstyles',face:'Shades, paint and masks',shoes:'Boots and high-tops',trail:'Colours your punch trails and dodge afterimages',headband:'Headbands',wristband:'Wristbands',shorts:'Shorts',celebration:'Plays when you win a round',explosion:'Goes off when you win the match'};
+const DEFAULT_LOOK={gear:'gr_none',power:'pw_fireball',neck:'nk_none',tattoo:'tt_none',legs:'lg_none',gloves:'gl_team',hair:'hr_default',face:'fc_none',shoes:'bt_default',trail:'tr_team',headband:'hb_team',wristband:'wb_none',shorts:'sh_default',celebration:'ce_flex',explosion:'ex_sparks'};
+const CAT_HINT={gear:'Gear made for your fighting style. It changes how you fight. Each style has its own gear.',power:'Super powers for Powers mode. Rarer ones are stronger. Tap one to see it in action.',neck:'Chains, medals and scarves',tattoo:'Ink on your front arm',legs:'Socks, tape, knee pads and shin guards',gloves:'Six glove shapes in lots of finishes',hair:'Hairstyles',face:'Shades, paint and masks',shoes:'Boots and high-tops',trail:'Colours your punch trails and dodge afterimages',headband:'Headbands',wristband:'Wristbands',shorts:'Shorts',celebration:'Plays when you win a round',explosion:'Goes off when you win the match'};
+// Fighting styles: picked once at the start (changeable from the menu). Stored as look.fstyle so it travels online with the rest of the look.
+const FSTYLES={
+ light:{name:'LIGHT',icon:'⚡',c:'#7cdcff',tag:'Quick and agile',walk:1.3,atk:1.15,dmg:.85,taken:1.05,dodge:.7,regen:1.3,
+  points:['Moves 30% faster','Attacks come out 15% faster','Cheaper dodges, faster stamina','Hits 15% softer']},
+ heavy:{name:'HEAVY',icon:'💪',c:'#ff7a3d',tag:'Hits like a truck',walk:.82,atk:.9,dmg:1.3,taken:.85,dodge:1.15,regen:.9,stBlock:1.2,
+  points:['Hits 30% harder','Takes 15% less damage','Breaks guards faster','Moves and attacks slower']},
+ ninja:{name:'NINJA',icon:'🥷',c:'#b9a8ff',tag:'Strikes from afar',walk:1.12,atk:1,dmg:.92,taken:1,dodge:.85,regen:1,ranged:true,cd:.65,
+  points:['The only style with long range weapons: shuriken, chain whip, boomerang and stun palm (keys 1–4)','Weapon cooldowns 35% shorter','Light on their feet','Close-up hits slightly softer']}
+};
+const NO_STYLE={walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,ranged:true,cd:1};
+for(const k of ['throwstar','throwboom','whip','stunpalm'])MOVES[k].ninja=true;
+function fstats(look){
+ const o=Object.assign({parry:1,starDmg:1,stBlock:1},FSTYLES[look.fstyle]||NO_STYLE),g=ITEM[look.gear];
+ if(g&&g.fs&&g.fs===look.fstyle){for(const k of ['walk','atk','dmg','taken','dodge','cd','parry','starDmg','stBlock'])if(g[k])o[k]*=g[k];if(g.triple)o.triple=true}
+ return o;
+}
 function lookOf(f){const l=f.look||DEFAULT_LOOK,o={};for(const k of LOOK_KEYS)o[k]=ITEM[l[k]||DEFAULT_LOOK[k]];return o}
-function randomLook(){const o={};for(const k of LOOK_KEYS){const list=SHOP[k];o[k]=list[Math.random()<.35?0:Math.floor(Math.random()*list.length)].id}return o}
+function randomLook(fstyle){const o={};for(const k of LOOK_KEYS){const list=SHOP[k];o[k]=list[Math.random()<.35?0:Math.floor(Math.random()*list.length)].id}
+ o.gear='gr_none';o.fstyle=fstyle||Object.keys(FSTYLES)[Math.floor(Math.random()*3)];return o}
 
 const QUESTS=[
  {ev:'win',t:'Win {n} matches',n:[2,3,5],c:[150,220,350]},
@@ -2939,6 +3000,8 @@ function loadProfile(){
  for(const id in ITEM)if(ITEM[id].price===0&&!p.owned.includes(id))p.owned.push(id);
  p.equip=Object.assign({},DEFAULT_LOOK,p.equip||{});
  for(const k of LOOK_KEYS)if(!ITEM[p.equip[k]]||ITEM[p.equip[k]].cat!==k||!p.owned.includes(p.equip[k]))p.equip[k]=DEFAULT_LOOK[k];
+ if(!FSTYLES[p.equip.fstyle])delete p.equip.fstyle;
+ if(ITEM[p.equip.gear].fs&&ITEM[p.equip.gear].fs!==p.equip.fstyle)p.equip.gear='gr_none';
  p.quests=Array.isArray(p.quests)?p.quests.filter(q=>q&&QUESTS[q.q]&&q.goal>0).slice(0,3):[];
  while(p.quests.length<3)p.quests.push(newQuest(p.quests));
  return p;
@@ -3016,7 +3079,7 @@ function renderShop(){
  for(const b of $('shopTabs').children)b.classList.toggle('sel',b.dataset.c===shopCat);
  $('shopHint').textContent=CAT_HINT[shopCat];
  const box=$('shopItems'),keepScroll=box.scrollTop;box.innerHTML='';
- for(const it of SHOP[shopCat]){
+ for(const it of SHOP[shopCat].filter(it=>!it.fs||it.fs===profile.equip.fstyle)){
   const own=profile.owned.includes(it.id),eq=profile.equip[shopCat]===it.id,b=document.createElement('button');
   b.className='item'+((shopSel||profile.equip[shopCat])===it.id?' sel':'');
   b.innerHTML=swatch(it)+'<span class="nm"></span>'+(it.tier?`<span class="tier ${it.tier}">${it.tier.toUpperCase()} · ${POWERS[it.power].cost}%</span>`:'')+(eq?'<span class="pr eq">EQUIPPED</span>':own?'<span class="pr own">OWNED</span>':`<span class="pr">🪙 ${it.price}</span>`);
@@ -3027,6 +3090,7 @@ function renderShop(){
  box.scrollTop=keepScroll;
  const sel=ITEM[shopSel||profile.equip[shopCat]],act=$('shopAction');
  $('shopSelName').textContent=sel.name;
+ if(sel.desc)$('shopHint').textContent=sel.desc;
  if(sel.power)$('shopHint').textContent=`${sel.tier}: ${POWERS[sel.power].tip} Uses ${POWERS[sel.power].cost}% of the power meter.`;
  const own=profile.owned.includes(sel.id),eq=profile.equip[shopCat]===sel.id;
  act.disabled=eq||(!own&&profile.coins<sel.price);
@@ -3167,6 +3231,28 @@ if(!/^https?:$/.test(location.protocol)){
 }
 if(isTouch){$('pad').hidden=false;$('keys').hidden=true}
 $('nameInput').value=store('ic_name')||'';
+function renderStyleBtn(){
+ const st=FSTYLES[profile.equip.fstyle];
+ $('styleBtn').textContent=st?`${st.icon} ${st.name} · ${st.tag.toUpperCase()} · CHANGE`:'CHOOSE A FIGHTING STYLE';
+ for(const b of document.querySelectorAll('.tb.ranged'))b.style.display=st&&!st.ranged?'none':'';
+}
+function openStylePick(){
+ const box=$('spCards');box.innerHTML='';
+ for(const [id,st] of Object.entries(FSTYLES)){
+  const b=document.createElement('button');b.className='spCard'+(profile.equip.fstyle===id?' sel':'');b.style.setProperty('--c',st.c);
+  b.innerHTML=`<div class="ic">${st.icon}</div><div class="nm">${st.name}</div><div class="tg">${st.tag}</div><ul>${st.points.map(t=>`<li>${t}</li>`).join('')}</ul><div class="go">${profile.equip.fstyle===id?'CURRENT STYLE':'PICK '+st.name+' ›'}</div>`;
+  b.onclick=()=>{
+   profile.equip.fstyle=id;
+   if(ITEM[profile.equip.gear].fs&&ITEM[profile.equip.gear].fs!==id)profile.equip.gear='gr_none';
+   saveProfile();renderStyleBtn();$('stylePick').hidden=true;sfx('bell');hello();
+  };
+  box.appendChild(b);
+ }
+ $('stylePick').hidden=false;
+}
+$('styleBtn').onclick=openStylePick;
+renderStyleBtn();
+if(!FSTYLES[profile.equip.fstyle])openStylePick();
 onlineFmt=store('ic_fmt')==='2v2'?'2v2':'1v1';
 myPower=ITEM[profile.equip.power].power;renderPowerPicker();
 rankList=LISTS.includes(store('ic_rankList'))?store('ic_rankList'):'ones';

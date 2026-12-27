@@ -86,12 +86,13 @@ function cleanName(raw) {
   return name || "Fighter";
 }
 // Cosmetics are chosen on the client; the server only passes item ids along so other players see them.
-const LOOK_KEYS = ["gloves", "headband", "hair", "face", "wristband", "neck", "tattoo", "shorts", "legs", "shoes", "trail", "celebration", "explosion"];
+const LOOK_KEYS = ["fstyle", "gear", "gloves", "headband", "hair", "face", "wristband", "neck", "tattoo", "shorts", "legs", "shoes", "trail", "celebration", "explosion"];
 function cleanLook(raw) {
   const out = {};
   if (raw && typeof raw === "object") for (const k of LOOK_KEYS) if (typeof raw[k] === "string" && /^[a-z0-9_]{1,24}$/.test(raw[k])) out[k] = raw[k];
   return out;
 }
+const STYLE_IDS = ["light", "heavy", "ninja"];
 const POWER_IDS = ["fireball", "shock", "bolt", "tele", "triple", "freeze", "meteor", "rage", "shield", "drain", "quake", "hole", "breath"];
 const cleanPower = v => (POWER_IDS.includes(v) ? v : "fireball");
 function getOrCreate(pid, name) {
@@ -269,7 +270,7 @@ function startRoom(room) {
   let bots = 0;
   for (let i = 0; i < capOf(room.fmt); i++) {
     const p = bySlot[i];
-    if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true, power: POWER_IDS[Math.floor(Math.random() * POWER_IDS.length)] }); continue; }
+    if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true, power: POWER_IDS[Math.floor(Math.random() * POWER_IDS.length)], look: { fstyle: STYLE_IDS[Math.floor(Math.random() * STYLE_IDS.length)] } }); continue; }
     const sock = io.sockets.sockets.get(p.sid), look = sock ? sock.data.look : {}, power = sock ? sock.data.power : "fireball";
     slots.push(room.ranked ? { slot: i, name: p.name, look, power, mmr: mmrOf(p.pid, room.list) } : { slot: i, name: p.name, look, power });
   }
