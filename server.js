@@ -187,6 +187,109 @@ app.get("/api/leaderboard", (req, res) => {
   res.json({ list: lst, top, mine: myIndex >= 50 ? row(list[myIndex], myIndex) : null, total: list.length });
 });
 
+// ---------------------------------------------------------------- gyms
+// A gym is a club of up to 12 players with a public join code. Members team up for 3v3 gym battles against
+// other gyms (or the Bot Gym when no rival gym is searching). Players store the id of their gym in p.gym.
+// gid -> { name, code, owner: pid, members: [pid], w, l, pts, created }
+const gyms = new Map();
+const gymCodes = new Map(); // join code -> gid
+const GYM_FILE = path.join(process.env.DATA_DIR || __dirname, "gyms.json");
+const GYM_MAX = 12, GYM_WIN = 25, GYM_LOSS = 15, GYM_BOT_WIN = 10, GYM_BOT_LOSS = 5;
+let gymSaveTimer = null;
+async function initGyms() {
+  if (db) {
+    await db.query("CREATE TABLE IF NOT EXISTS ic_gyms (id TEXT PRIMARY KEY, data JSONB NOT NULL)");
+    const { rows } = await db.query("SELECT id, data FROM ic_gyms");
+    for (const row of rows) gyms.set(row.id, row.data);
+  } else {
+    try {
+      for (const [id, g] of Object.entries(JSON.parse(fs.readFileSync(GYM_FILE, "utf8")))) gyms.set(id, g);
+    } catch (err) {
+      if (err.code !== "ENOENT") console.error("Could not read gym file:", err.message);
+    }
+  }
+  for (const [id, g] of gyms) gymCodes.set(g.code, id);
+  console.log(`Gyms: ${gyms.size}`);
+}
+function persistGym(gid) {
+  if (db) {
+    const q = gyms.has(gid)
+      ? db.query("INSERT INTO ic_gyms (id, data) VALUES ($1, $2) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data", [gid, gyms.get(gid)])
+      : db.query("DELETE FROM ic_gyms WHERE id = $1", [gid]);
+    q.catch(err => console.error("Gym save failed:", err.message));
+    return;
+  }
+  clearTimeout(gymSaveTimer);
+  gymSaveTimer = setTimeout(() => {
+    const tmp = GYM_FILE + ".tmp";
+    fs.writeFile(tmp, JSON.stringify(Object.fromEntries(gyms)), err => {
+      if (err) return console.error("Gym save failed:", err.message);
+      fs.rename(tmp, GYM_FILE, err2 => { if (err2) console.error("Gym save failed:", err2.message); });
+    });
+  }, 500);
+}
+function cleanGymName(raw) {
+  const name = String(raw || "").replace(/[\u0000-\u001f\u007f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
+  return name.length >= 2 ? name : null;
+}
+function newGymCode() {
+  let code;
+  do code = randomCode(5); while (gymCodes.has(code));
+  return code;
+}
+const gymOf = pid => { const p = players.get(pid); return p && p.gym && gyms.has(p.gym) ? p.gym : null; };
+function topGyms(n) {
+  return [...gyms.values()].sort((a, b) => b.pts - a.pts || b.w - a.w).slice(0, n)
+    .map(g => ({ name: g.name, pts: g.pts, w: g.w, l: g.l, members: g.members.length }));
+}
+function gymInfo(pid) {
+  const p = players.get(pid), gid = gymOf(pid), g = gid && gyms.get(gid);
+  const invites = ((p && p.gymInvites) || []).filter(i => gyms.has(i.gid) && i.gid !== gid)
+    .map(i => ({ gym: gyms.get(i.gid).name, code: gyms.get(i.gid).code, from: i.from }));
+  let gym = null;
+  if (g) {
+    const order = [...gyms.values()].sort((a, b) => b.pts - a.pts || b.w - a.w);
+    gym = {
+      name: g.name, code: g.code, w: g.w, l: g.l, pts: g.pts, owner: g.owner === pid, max: GYM_MAX, rank: order.indexOf(g) + 1,
+      members: g.members.filter(id => players.has(id))
+        .map(id => ({ name: players.get(id).name, code: players.get(id).code, owner: id === g.owner, you: id === pid, ...presence(id) }))
+        .sort((a, b) => b.online - a.online || b.owner - a.owner || a.name.localeCompare(b.name))
+    };
+  }
+  return { gym, invites, top: topGyms(10) };
+}
+function pushGymTo(pid) {
+  const set = online.get(pid);
+  if (set) { const info = gymInfo(pid); for (const s of set) s.emit("gym", info); }
+}
+function pushGym(gid) {
+  const g = gyms.get(gid);
+  if (g) for (const id of g.members) pushGymTo(id);
+}
+function leaveGym(pid) {
+  const p = players.get(pid), gid = gymOf(pid);
+  if (!gid) return;
+  const g = gyms.get(gid);
+  g.members = g.members.filter(id => id !== pid);
+  p.gym = null;
+  persist([pid]);
+  if (!g.members.length) { gyms.delete(gid); gymCodes.delete(g.code); persistGym(gid); return; }
+  if (g.owner === pid) g.owner = g.members[0];
+  persistGym(gid);
+  pushGym(gid);
+}
+function joinGym(pid, gid) {
+  const p = players.get(pid), g = gyms.get(gid);
+  g.members.push(pid);
+  p.gym = gid;
+  p.gymInvites = (p.gymInvites || []).filter(i => i.gid !== gid);
+  persist([pid]);
+  persistGym(gid);
+  pushGym(gid);
+}
+
+app.get("/api/gyms", (_req, res) => { res.set("Access-Control-Allow-Origin", "*"); res.json({ top: topGyms(20), total: gyms.size }); });
+
 // ---------------------------------------------------------------- presence & friends
 const online = new Map(); // pid -> Set<socket>
 const STATUS_ORDER = ["playing", "lobby", "queue", "menu"];
@@ -216,6 +319,8 @@ function pushFriends(pid) {
 function notifyFriendsOf(pid) {
   const p = players.get(pid);
   if (p) for (const f of p.friends) pushFriends(f);
+  const gid = gymOf(pid);
+  if (gid) pushGym(gid); // gym members see who's online too
 }
 function setStatus(socket, status) {
   socket.data.status = status;
@@ -270,7 +375,7 @@ function startRoom(room) {
   let bots = 0;
   for (let i = 0; i < capOf(room.fmt); i++) {
     const p = bySlot[i];
-    if (!p) { slots.push({ slot: i, name: `CPU ${++bots}`, bot: true, power: POWER_IDS[Math.floor(Math.random() * POWER_IDS.length)], look: { fstyle: STYLE_IDS[Math.floor(Math.random() * STYLE_IDS.length)] } }); continue; }
+    if (!p) { slots.push({ slot: i, name: room.gym && !room.gym.b && sideOfSlot(i, room.fmt) === 1 ? `Bot Gym ${++bots}` : `CPU ${++bots}`, bot: true, power: POWER_IDS[Math.floor(Math.random() * POWER_IDS.length)], look: { fstyle: STYLE_IDS[Math.floor(Math.random() * STYLE_IDS.length)] } }); continue; }
     const sock = io.sockets.sockets.get(p.sid), look = sock ? sock.data.look : {}, power = sock ? sock.data.power : "fireball";
     slots.push(room.ranked ? { slot: i, name: p.name, look, power, mmr: mmrOf(p.pid, room.list) } : { slot: i, name: p.name, look, power });
   }
@@ -278,7 +383,7 @@ function startRoom(room) {
   for (const p of room.players.values()) {
     const s = io.sockets.sockets.get(p.sid);
     if (!s) continue;
-    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, list: room.list || null, powers: !!room.powers && (!room.quick || room.ranked), you: p.slot, host: hostSlot, slots });
+    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, list: room.list || null, powers: !!room.powers && (!room.quick || room.ranked), gym: room.gym ? room.gym.names : null, you: p.slot, host: hostSlot, slots });
     setStatus(s, "playing");
   }
 }
@@ -330,7 +435,7 @@ function quickFillLeft(q) {
   return ms;
 }
 function leaveQueue(socket) {
-  for (const q of Object.values(queues)) {
+  for (const q of [...Object.values(queues), gymQ]) {
     const i = q.findIndex(e => e.sid === socket.id);
     if (i >= 0) q.splice(i, 1);
   }
@@ -376,7 +481,57 @@ function tryRanked(list) {
     if (s) s.emit("queue", { fmt: "ranked", list, n: q.length, need, waited: Math.round((now - e.t) / 1000) });
   }
 }
+// Gym battles: members of the same gym who search together form a squad of up to 3 (waiting up to 10s for teammates).
+// Squads from different gyms are matched 3v3; a squad with no rival gym after 30s fights the Bot Gym. CPUs fill gaps.
+const gymQ = [];
+const GYM_TEAM_WAIT = 10000, GYM_BOT_WAIT = 30000;
+function tryGym() {
+  const now = Date.now();
+  for (let i = gymQ.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(gymQ[i].sid) || !gyms.has(gymQ[i].gid)) gymQ.splice(i, 1);
+  const byGym = new Map(), squads = [];
+  for (const e of gymQ) { if (!byGym.has(e.gid)) byGym.set(e.gid, []); byGym.get(e.gid).push(e); }
+  for (const [gid, list] of byGym) for (let i = 0; i < list.length; i += 3) squads.push({ gid, members: list.slice(i, i + 3), t: list[i].t });
+  squads.sort((a, b) => a.t - b.t);
+  const ready = squads.filter(s => s.members.length === 3 || now - s.t >= GYM_TEAM_WAIT), used = new Set();
+  for (let i = 0; i < ready.length; i++) {
+    if (used.has(i)) continue;
+    const j = ready.findIndex((b, k) => k > i && !used.has(k) && b.gid !== ready[i].gid);
+    if (j >= 0) { used.add(i); used.add(j); startGym(ready[i], ready[j]); }
+    else if (now - ready[i].t >= GYM_BOT_WAIT) { used.add(i); startGym(ready[i], null); }
+  }
+  for (const sq of squads) {
+    if (!sq.members.every(e => gymQ.includes(e))) continue;
+    const waited = now - sq.t, g = gyms.get(sq.gid);
+    for (const e of sq.members) {
+      const s = io.sockets.sockets.get(e.sid);
+      if (s) s.emit("queue", { fmt: "gym", gym: g.name, n: sq.members.length, teamIn: Math.max(0, Math.ceil((GYM_TEAM_WAIT - waited) / 1000)), botIn: Math.max(0, Math.ceil((GYM_BOT_WAIT - waited) / 1000)) });
+    }
+  }
+}
+function startGym(A, B) {
+  for (const sq of [A, B]) if (sq) for (const e of sq.members) { const i = gymQ.indexOf(e); if (i >= 0) gymQ.splice(i, 1); }
+  const room = makeRoom("3v3", true);
+  room.gym = { a: A.gid, b: B ? B.gid : null, names: [gyms.get(A.gid).name, B ? gyms.get(B.gid).name : "Bot Gym"] };
+  A.members.forEach((e, i) => { const s = io.sockets.sockets.get(e.sid); if (s) addPlayer(room, s, i); });
+  if (B) B.members.forEach((e, i) => { const s = io.sockets.sockets.get(e.sid); if (s) addPlayer(room, s, 3 + i); });
+  if (!room.players.size) { rooms.delete(room.code); return; }
+  startRoom(room);
+}
+// Gym trophies: beating another gym is worth the most; the Bot Gym is worth a little.
+function settleGym(room, w) {
+  const { a, b } = room.gym, win = w === 0 ? a : b, lose = w === 0 ? b : a, deltas = {};
+  const gW = win && gyms.get(win), gL = lose && gyms.get(lose);
+  if (gW) { const d = b ? GYM_WIN : GYM_BOT_WIN; gW.w++; gW.pts += d; deltas[win] = d; persistGym(win); }
+  if (gL) { const d = Math.min(gL.pts, b ? GYM_LOSS : GYM_BOT_LOSS); gL.l++; gL.pts -= d; deltas[lose] = -d; persistGym(lose); }
+  for (const p of room.players.values()) {
+    const s = io.sockets.sockets.get(p.sid), gid = sideOfSlot(p.slot, room.fmt) === 0 ? a : b;
+    if (s && gid && gyms.has(gid)) s.emit("gymResult", { won: sideOfSlot(p.slot, room.fmt) === w, delta: deltas[gid] || 0, pts: gyms.get(gid).pts, gym: gyms.get(gid).name });
+  }
+  if (gW) pushGym(win);
+  if (gL) pushGym(lose);
+}
 function tryMatch() {
+  tryGym();
   for (const l of LISTS) tryRanked(l);
   for (const fmt of ["1v1", "2v2"]) {
     const q = queues[fmt];
@@ -463,6 +618,79 @@ io.on("connection", socket => {
     if (!set || !set.size) return cb({ error: `${players.get(fid).name} is offline.` });
     for (const s of set) s.emit("invited", { from: socket.data.name, room: room.code, fmt: room.fmt });
     cb({ ok: true });
+  });
+
+  // ---- gyms
+  const gymReply = (cb, v) => { if (typeof cb === "function") cb(v); };
+  socket.on("gymGet", cb => { const pid = socket.data.pid; gymReply(cb, pid ? gymInfo(pid) : { gym: null, invites: [], top: topGyms(10) }); });
+  socket.on("gymCreate", (raw, cb) => {
+    const pid = socket.data.pid;
+    if (!pid) return gymReply(cb, { error: "Still connecting. Try again in a moment." });
+    if (gymOf(pid)) return gymReply(cb, { error: "Leave your gym first." });
+    const name = cleanGymName(raw);
+    if (!name) return gymReply(cb, { error: "Give your gym a name (at least 2 letters)." });
+    if ([...gyms.values()].some(g => g.name.toLowerCase() === name.toLowerCase())) return gymReply(cb, { error: "A gym already has that name." });
+    let gid; do gid = randomCode(10); while (gyms.has(gid));
+    const g = { name, code: newGymCode(), owner: pid, members: [], w: 0, l: 0, pts: 0, created: Date.now() };
+    gyms.set(gid, g); gymCodes.set(g.code, gid);
+    joinGym(pid, gid);
+    gymReply(cb, { ok: true });
+  });
+  socket.on("gymJoin", (raw, cb) => {
+    const pid = socket.data.pid, gid = gymCodes.get(String(raw || "").trim().toUpperCase());
+    if (!pid) return gymReply(cb, { error: "Still connecting. Try again in a moment." });
+    if (!gid) return gymReply(cb, { error: "No gym has that code." });
+    if (gymOf(pid) === gid) return gymReply(cb, { error: "You're already in that gym." });
+    if (gyms.get(gid).members.length >= GYM_MAX) return gymReply(cb, { error: "That gym is full." });
+    leaveQueue(socket);
+    leaveGym(pid);
+    joinGym(pid, gid);
+    gymReply(cb, { ok: true, name: gyms.get(gid).name });
+  });
+  socket.on("gymLeave", cb => {
+    const pid = socket.data.pid;
+    if (pid) { leaveQueue(socket); leaveGym(pid); pushGymTo(pid); }
+    gymReply(cb, { ok: true });
+  });
+  socket.on("gymInvite", (raw, cb) => {
+    const pid = socket.data.pid, gid = pid && gymOf(pid), fid = codes.get(String(raw || "").trim().toUpperCase());
+    if (!gid) return gymReply(cb, { error: "Join or create a gym first." });
+    if (!fid) return gymReply(cb, { error: "No player has that friend code." });
+    if (fid === pid) return gymReply(cb, { error: "That's your own friend code!" });
+    const g = gyms.get(gid), f = players.get(fid);
+    if (g.members.includes(fid)) return gymReply(cb, { error: `${f.name} is already in your gym.` });
+    if (g.members.length >= GYM_MAX) return gymReply(cb, { error: "Your gym is full." });
+    f.gymInvites = (f.gymInvites || []).filter(i => i.gid !== gid && gyms.has(i.gid)).slice(-9);
+    f.gymInvites.push({ gid, from: socket.data.name });
+    persist([fid]);
+    const set = online.get(fid);
+    if (set) for (const s of set) s.emit("gymInvited", { from: socket.data.name, gym: g.name, code: g.code });
+    pushGymTo(fid);
+    gymReply(cb, { ok: true, name: f.name });
+  });
+  socket.on("gymDecline", raw => {
+    const pid = socket.data.pid, gid = gymCodes.get(String(raw || "").trim().toUpperCase()), p = pid && players.get(pid);
+    if (!p || !gid) return;
+    p.gymInvites = (p.gymInvites || []).filter(i => i.gid !== gid);
+    persist([pid]);
+    pushGymTo(pid);
+  });
+  socket.on("gymKick", raw => {
+    const pid = socket.data.pid, gid = pid && gymOf(pid), fid = codes.get(String(raw || "").trim().toUpperCase());
+    if (!gid || !fid || fid === pid || gyms.get(gid).owner !== pid || gymOf(fid) !== gid) return;
+    for (const s of online.get(fid) || []) leaveQueue(s);
+    leaveGym(fid);
+    pushGymTo(fid);
+  });
+  socket.on("gymBattle", cb => {
+    const pid = socket.data.pid, gid = pid && gymOf(pid);
+    if (!gid) return gymReply(cb, { error: "Join or create a gym first." });
+    leaveRoom(socket);
+    leaveQueue(socket);
+    gymQ.push({ sid: socket.id, pid, gid, t: Date.now() });
+    setStatus(socket, "queue");
+    gymReply(cb, { ok: true });
+    tryMatch();
   });
 
   socket.on("create", (a, b) => {
@@ -586,7 +814,7 @@ io.on("connection", socket => {
   // Players report the winning side; the match counts once someone on each team agrees.
   socket.on("matchResult", info => {
     const room = rooms.get(socket.data.room);
-    if (!room || !room.started || !room.ranked || room.rankedDone || !info) return;
+    if (!room || !room.started || !(room.ranked || room.gym) || room.rankedDone || !info) return;
     const n = Number(info.n), w = Number(info.w);
     if (!Number.isInteger(n) || n < 1 || n > 1000 || ![0, 1].includes(w)) return;
     const me = room.players.get(socket.id);
@@ -594,9 +822,11 @@ io.on("connection", socket => {
     const r = room.results[n] || (room.results[n] = { 0: null, 1: null });
     const side = sideOfSlot(me.slot, room.fmt);
     if (r[side] == null) r[side] = w;
-    if (r[0] == null || r[1] == null) return;
+    const solo = room.gym && !room.gym.b; // the Bot Gym has nobody to agree with
+    if (!solo && (r[0] == null || r[1] == null)) return;
     room.rankedDone = true;
-    if (r[0] !== r[1]) return;
+    if (!solo && r[0] !== r[1]) return;
+    if (room.gym) return settleGym(room, r[0]);
     const leavers = room.leavers || new Set(), team = s => Object.values(room.slots).filter(p => p.pid && !leavers.has(p.pid) && sideOfSlot(p.slot, room.fmt) === s).map(p => p.pid);
     const winners = team(r[0]), losers = team(1 - r[0]);
     if (new Set([...winners, ...losers]).size < winners.length + losers.length) return; // same person on both sides
@@ -640,5 +870,6 @@ setInterval(() => {
 
 const port = process.env.PORT || 3000;
 initStore()
+  .then(initGyms)
   .catch(err => { db = null; console.error("Player storage failed to load, continuing without saved data:", err.message); })
   .finally(() => server.listen(port, () => console.log(`IRON CLASH server running at http://localhost:${port}`)));

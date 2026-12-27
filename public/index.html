@@ -96,6 +96,12 @@ button{font:inherit;cursor:pointer}
 .cmbCard .fx{margin-top:3px;font-size:12px;color:#9fb0cc}.cmbCard .only{color:#ffd25a;font-weight:800}
 .tsList{display:flex;flex-wrap:wrap;gap:6px}
 .tsList button{border:1.5px solid #ff9a3d99;background:#1a1426;color:#fff;border-radius:999px;padding:7px 11px;font:800 11px system-ui;cursor:pointer}
+.tsList button.on{background:#2ef2d833;border-color:var(--teal);box-shadow:0 0 12px -4px var(--teal)}
+#scrLoadout{max-height:calc(100dvh - 40px);overflow-y:auto}
+#scrGym{max-height:calc(100dvh - 40px);overflow-y:auto}
+.gymHead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.gymName{font:italic 900 clamp(24px,6vw,34px)/1.05 system-ui,sans-serif;color:#fff}
+.gymRec{color:var(--mute);font-size:13px;font-weight:700}
+.frow .crown{font-size:13px}
 .tsList button.off{opacity:.35;border-style:dashed;text-decoration:line-through}
 #tsPreview{position:relative;height:320px;border:1px dashed var(--line);border-radius:14px;overflow:hidden;background:#05070d}
 #tsPreview>div{position:absolute!important;left:0;bottom:0;width:222%;transform:scale(.45);transform-origin:0 100%;pointer-events:none}
@@ -253,6 +259,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .spCard:hover,.spCard.sel{transform:translateY(-3px);border-color:var(--c);box-shadow:0 0 28px -6px var(--c)}
 .spCard .ic{font-size:46px;line-height:1}.spCard .nm{font:italic 900 26px system-ui,sans-serif;color:var(--c);letter-spacing:.06em;margin-top:8px}
 .spCard .tg{color:#9fb0cc;font-size:13px;margin:2px 0 10px}.spCard ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+.spCard .mu{margin-top:10px;font-size:12px;color:#c9d3e6;line-height:1.6}.spCard .mu b{color:var(--c)}
 .spCard .go{margin-top:14px;font-weight:900;letter-spacing:.14em;font-size:12px;color:var(--c)}
 #rankUp{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 42%,#16224acc,#03050af5 70%);overflow:hidden;text-align:center;padding:20px}
 .ruStage{position:relative;width:260px;height:260px;display:grid;place-items:center}
@@ -368,7 +375,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <button class="btn" id="styleBtn" style="width:100%"></button>
   <div class="sec">VS COMPUTER</div>
   <div class="seg" id="diff"><button class="btn" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">CONTENDER</button><button class="btn" data-d="2">ELITE</button></div>
-  <div class="seg" id="cpuMode" style="margin-top:6px"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS MODE</button></div>
+  <div class="seg" id="cpuMode" style="margin-top:6px"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS MODE</button><button class="btn" data-m="loadout">🎒 5 ABILITIES</button></div>
   <div class="row2" style="margin-top:10px"><button class="btn go" id="playCpu">FIGHT CPU</button><button class="btn go" id="playCpu2" style="flex:0 0 38%;font-size:14px">2v2 + CPU ALLY</button></div>
   <div class="sec">YOUR SUPER POWER <span style="letter-spacing:0;text-transform:none;font-weight:600">(Powers mode)</span></div>
   <div class="seg" id="powerSeg"></div>
@@ -377,6 +384,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    <button class="btn" id="openQuests">📜 QUESTS<span class="badge" id="questBadge" hidden>0</span></button>
    <button class="btn" id="openShop">🛒 SHOP</button>
    <button class="btn" id="openTourney">🎖️ TOURNEYS</button>
+   <button class="btn" id="openGym">🏋️ GYM</button>
   </div>
   <div class="row3">
    <button class="btn" id="openFriends">👥 FRIENDS<span class="badge" id="friendsBadge" hidden>0</span></button>
@@ -419,6 +427,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Body Slam</b><span>V (or BODY SLAM). A close-range grab that can't be blocked: lift and slam them to the floor. 3s cooldown.</span>
     <b>Flurry</b><span>Shift+J (or FLURRY). Three rapid punches in a row.</span>
     <b>Dropkick</b><span>K or I while jumping (or DROPKICK). Leap and kick with both feet: knocks down and jumps over low attacks.</span>
+    <b>Style matchups</b><span>Every style hits two others 25% harder: Ninja beats Electric and Heavy, Electric beats Tanker and Cowboy, Heavy beats Light and Boxer, Light beats Ninja and Tanker, Tanker beats Boxer and Vampire, Boxer beats Cowboy and Light, Vampire beats Heavy and Electric, Cowboy beats Ninja and Vampire. The style picker shows yours.</span>
     <b>Skill combos</b><span>Land the first move, then the follow-up within 1.5 seconds for bonus damage, 10 coins and an effect that's different for every combo (launches, craters, freezes, steals stamina, heals you and more). See the full list in ⚙️ SETTINGS → COMBOS. Example: Tornado Kick → Double Punch = HURRICANE COMBO.</span>
     <b>Injuries</b><span>Hard hits to a weak spot leave a 4-second injury (🩹 shows above the fighter). Head (heavy head shots): 25% weaker hits, a bit slower. Ribs (body hooks, knees): 15% weaker hits, 20% slower. Leg (leg kicks, sweeps): a limp that makes you 40% slower.</span>
     <b>Pin</b><span>0 (or PIN). Grab your rival, even when they're knocked down, and pin them to the floor. It keeps doing damage until they break free (2.5s at most). Pinned? Mash any button to escape sooner. 3s cooldown.</span>
@@ -509,6 +518,42 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <button class="btn" id="closeFriends" style="width:100%;margin-top:14px">BACK</button>
  </div>
 
+ <div class="card" id="scrGym" hidden>
+  <div class="secRow"><h1 class="logo" style="font-size:clamp(36px,9vw,56px)">G<span>YM</span></h1><span class="coins" id="gymPts"></span></div>
+  <div id="gymNone">
+   <p class="note" style="font-size:13px">A gym is a club for up to 12 fighters. Team up with your gym mates for 3 vs 3 gym battles against other gyms. If no rival gym is searching, you fight the Bot Gym.</p>
+   <div class="sec">CREATE A GYM</div>
+   <div class="row2"><input class="field" id="gymNameIn" placeholder="GYM NAME" maxlength="20" autocomplete="off" spellcheck="false"><button class="btn go" id="gymCreate" style="flex:0 0 110px">CREATE</button></div>
+   <div class="sec">JOIN WITH A GYM CODE</div>
+   <div class="row2"><input class="field" id="gymCodeIn" placeholder="GYM CODE" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="gymJoin" style="flex:0 0 110px">JOIN</button></div>
+  </div>
+  <div id="gymHave" hidden>
+   <div class="gymHead"><div class="gymName" id="gymName"></div><div class="gymRec" id="gymRec"></div></div>
+   <div class="row2" style="align-items:center;margin-top:8px"><span class="note" style="margin:0">Gym code</span><div class="mycode" id="gymCode" style="font-size:26px;flex:1"></div><button class="btn" id="gymCopy" style="flex:0 0 auto">COPY</button></div>
+   <button class="btn go" id="gymBattle" style="width:100%;margin-top:12px">⚔️ GYM BATTLE · 3 VS 3</button>
+   <div class="note" style="font-size:12px;margin-top:6px">Gym mates who press GYM BATTLE within 10 seconds of each other fight on the same team (CPUs fill any empty spots). Beat another gym: +25 trophies (lose: −15). No rival gym after 30 seconds? You fight the Bot Gym: +10 (lose: −5).</div>
+   <div class="sec" id="gymMemTitle">MEMBERS</div>
+   <div class="flist" id="gymMembers"></div>
+   <div class="sec">INVITE A PLAYER</div>
+   <div class="row2"><input class="field" id="gymInvIn" placeholder="FRIEND CODE" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="gymInv" style="flex:0 0 110px">INVITE</button></div>
+   <div class="flist" id="gymFriends"></div>
+   <button class="btn ghost" id="gymLeave" style="width:100%;margin-top:12px">LEAVE GYM</button>
+  </div>
+  <div id="gymInvWrap"><div class="sec">GYM INVITES</div><div class="flist" id="gymInvites"></div></div>
+  <div class="note" id="gymNote"></div>
+  <div class="sec">TOP GYMS</div>
+  <div class="flist" id="gymTop"></div>
+  <button class="btn" id="closeGym" style="width:100%;margin-top:14px">BACK</button>
+ </div>
+
+ <div class="card" id="scrLoadout" hidden>
+  <div class="secRow"><h1 class="logo" style="font-size:clamp(30px,7vw,46px)">PICK <span>5</span></h1><span class="coins" id="loCount">0 / 5</span></div>
+  <p class="note" style="font-size:13px">5 Abilities mode: you keep the basics (jab, heavy, uppercut, kick, dodge, guard, jump, duck) plus the 5 abilities you pick. The CPU gets 5 too. Only abilities your fighting style can use are shown.</p>
+  <div class="tsList" id="loList" style="margin-top:12px"></div>
+  <div class="row2" style="margin-top:14px"><button class="btn" id="loClear" style="flex:0 0 110px">CLEAR</button><button class="btn go" id="loFight" disabled>FIGHT</button></div>
+  <button class="btn" id="loBack" style="width:100%;margin-top:8px">BACK</button>
+ </div>
+
  <div class="card" id="scrSettings" hidden>
   <div class="secRow"><h1 class="logo" style="font-size:clamp(34px,8vw,50px)">SETTI<span>NGS</span></h1></div>
   <div class="tabs" id="setTabs"><button class="btn sel" data-t="combos">🔥 COMBOS</button><button class="btn" data-t="touch">📱 TOUCH CONTROLS</button></div>
@@ -533,6 +578,8 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    <div class="tsList" id="tsList"></div>
    <div class="sec">PREVIEW</div>
    <div id="tsPreview"></div>
+   <button class="btn go" id="tsSave" style="width:100%;margin-top:12px">💾 SAVE LAYOUT</button>
+   <div class="note" id="tsSaved" style="text-align:center;margin-top:6px"></div>
   </div>
   <button class="btn" id="closeSettings" style="width:100%;margin-top:14px">BACK</button>
  </div>
@@ -576,6 +623,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <div class="score" id="resScore">2 — 0</div>
   <div id="resRank"></div>
   <div class="note" id="resNote" style="margin:-6px 0 8px"></div>
+  <div class="note" id="resGym" style="font-weight:800;color:#ffd25a"></div>
   <div class="resCoins" id="resCoins"></div>
   <button class="btn go" id="rematch">REMATCH</button>
   <button class="btn" id="resBoard" style="width:100%;margin-top:8px">🏆 LEADERBOARD</button>
@@ -727,7 +775,11 @@ const AI_LV=[
  {name:'ELITE',    react:.11,parry:.55,dodge:.32,block:.38,punish:1,  aggro:.70,chain:1,  think:.13,chainDelay:0}
 ];
 const NOIN=Object.freeze({left:false,right:false,guard:false,duck:false,jabP:false,heavyP:false,upperP:false,kickP:false,doubleP:false,hammerP:false,tornadoP:false,elbowP:false,kneeP:false,backfistP:false,bodyP:false,legkickP:false,supermanP:false,axeP:false,chargeP:false,headbuttP:false,jumpP:false,throwstarP:false,whipP:false,throwboomP:false,stunpalmP:false,smokeP:false,kunaiP:false,spinslashP:false,caltropsP:false,flyelbowP:false,pinP:false,lassoP:false,haymakerP:false,pushkickP:false,clothesP:false,slamP:false,flurryP:false,dropkickP:false,dodgeP:false,guardP:false,powerP:false});
-let powersOn=false,hazards=[],hzSeq=0;
+let powersOn=false,hazards=[],hzSeq=0,loadoutOn=false;
+// 5 Abilities mode: only the basic moves plus 5 chosen abilities can be used
+const LOADOUT_SIZE=5,BASIC_MOVES=new Set(['jab','heavy','upper','kick','round','sweep','jumpkick']);
+const CHAIN_ROOT={double2:'double',flurry2:'flurry',flurry3:'flurry'};
+function inLoadout(f,name){return !loadoutOn||!f.loadout||BASIC_MOVES.has(name)||f.loadout.has(CHAIN_ROOT[name]||name)}
 
 // ---------------------------------------------------------------- state
 // roster: who is in the match. owner 'local' = this device runs that fighter (you, or CPUs offline/as host).
@@ -760,7 +812,7 @@ function makeFighter(r){
  const x=fmt==='1v1'?(side?630:370):(side?600+i*90:400-i*90);
  const team=(side===sideOf(mySlot())?'a':'b')+(i?String(Math.min(4,i+1)):'');
  const f={slot:r.slot,side,team,name:r.name,owner:r.owner,ai:r.ai!=null?makeAI(r.ai):null,resolved:{},netKey:'',netT:0,human:!!r.human,
-  look:Object.assign({},DEFAULT_LOOK,r.look||{}),power:r.power||'fireball',pw:0,frozenT:0,rageT:0,shieldT:0,shieldHits:0,jy:0,jvy:0,jdir:0,cds:{},dizzyT:0,thrown:false,inj:null,injT:0,castSpawned:false,x,vx:0,face:side?-1:1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
+  look:Object.assign({},DEFAULT_LOOK,r.look||{}),power:r.power||'fireball',loadout:r.loadout?new Set(r.loadout):null,pw:0,frozenT:0,rageT:0,shieldT:0,shieldHits:0,jy:0,jvy:0,jdir:0,cds:{},dizzyT:0,thrown:false,inj:null,injT:0,castSpawned:false,x,vx:0,face:side?-1:1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
   state:'idle',t:0,move:null,su:0,atkId:0,hasHit:false,seenActive:false,canChain:false,chain:0,buf:null,
   parryT:0,parryLock:0,parryFx:0,counterT:0,regen:0,exhausted:false,combo:0,stunT:0,flash:0,
   dodgeDir:0,walk:0,win:false,tiredT:0,pose:null,ghosts:[],ghostT:0,trail:[],tx:null};
@@ -778,6 +830,7 @@ function spend(f,c){f.st=Math.max(0,f.st-c);f.regen=.55;if(f.st<=0)f.exhausted=t
 function tired(f){if(f===me&&mode!=='demo'&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'TIRED','#ff9a3d',16)}}
 function startAttack(f,name,chained){
  const m=MOVES[name];
+ if(!inLoadout(f,name)){if(f===me&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,'NOT IN YOUR 5','#9fb0cc',14)}return false}
  if(!canUse(f,name)){if(f===me&&f.tiredT<=0){f.tiredT=.6;floater(f.x,-215,m.only.map(k=>FSTYLES[k].name).join(' / ')+' ONLY','#b9a8ff',14)}return false}
  if(m.cost>0&&f.rageT<=0&&(f.exhausted||f.st<m.cost*f.sty.cost)){tired(f);return false}
  if(m.cooldown&&f.cds[name]>0){if(f===me&&f.tiredT<=0){f.tiredT=.5;floater(f.x,-215,'COOLDOWN '+f.cds[name].toFixed(1)+'s','#9fb0cc',14)}return false}
@@ -1015,6 +1068,7 @@ function resolveHit(a,d){
   if(as.berserk)mult*=1+(1-clamp((a.src||a).hp,0,100)/100)*as.berserk;
  }
  if(d.sty)mult*=d.sty.taken;
+ const edge=hasEdge(a.src||a,d);if(edge)mult*=STYLE_EDGE;
  {const src=a.src||a;if(src.injT>0&&INJURY[src.inj])mult*=INJURY[src.inj].dmg}
  if(cmb)mult*=cmb.mult;
  // head-height blows (jabs, uppercuts, backfists, headbutts...) hit 30% harder
@@ -1059,7 +1113,7 @@ function resolveHit(a,d){
  }else d.lastHit={move:a.move,by:a.slot,t:clock()};
  let zap=false;
  if(d.state==='hitstun'&&(m.zapHit||(as&&as.zap&&Math.random()<as.zap))){zap=true;d.st=Math.max(0,d.st-15);d.regen=.8;if(d.st<=0)d.exhausted=true;setState(d,'stagger',.4);d.dizzyT=.4}
- return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head,zap,inj,cmb:cmb?cmb.name:null};
+ return{r:'hit',dmg,tag,combo:d.combo,ko:d.hp<=0,low:!!(m.low&&guarding),kd:!!m.knockdown,head,zap,inj,cmb:cmb?cmb.name:null,edge};
 }
 function applyAttacker(a,res){
  a.hasHit=true;
@@ -1680,6 +1734,7 @@ function fxRes(a,d,res){
      }
     }
    }
+   {const A=a.src||a;if(res.edge&&A&&!A.edgeShown){A.edgeShown=true;floater(d.x,-312,`${FSTYLES[A.look.fstyle].name} BEATS ${FSTYLES[d.look.fstyle].name}!`,'#7cff9e',17)}}
    if(res.inj&&INJURY[res.inj])floater(d.x,-290,INJURY[res.inj].name+' INJURED!','#ff6b6b',19);
    if(res.head)floater(d.x+(Math.random()-.5)*30,-205,'HEADSHOT','#ff8f8f',13);
    if(a.move==='stunpalm'){floater(d.x,-270,'STUNNED!','#7cdcff',22);sparks(hx,hy,a.face,16,'#9fe8ff',6.3);sfx('parry')}
@@ -2475,7 +2530,7 @@ function startRound(){
   buildHUD();
   const fin=match.wins[0]===WINS-1&&match.wins[1]===WINS-1;
   $('roundLabel').textContent=fin?'FINAL ROUND':'ROUND '+match.round;
-  banner(fin?'FINAL ROUND':'ROUND '+match.round,match.round===1?(rankedGame?'RANKED':fmt!=='1v1'?fmt.toUpperCase().replace('V',' VS '):''):'',1.2);sfx('bell');
+  banner(fin?'FINAL ROUND':'ROUND '+match.round,match.round===1?(rankedGame?'RANKED':mode==='online'&&net.gym?'GYM BATTLE · '+net.gym.join(' VS '):fmt!=='1v1'?fmt.toUpperCase().replace('V',' VS '):''):'',1.2);sfx('bell');
  }
 }
 // A side wins the round when every rival is knocked out, or with more total health at the buzzer.
@@ -2524,7 +2579,7 @@ function showResult(w){
  if(rankedGame)msg='Updating your rank…';
  else if(mode==='online')msg=net.isHost?'Press rematch to play again with the same players.':'Waiting for the host to start a rematch…';
  else msg=won?'Clean work. Try a higher difficulty?':'Watch for the glowing wind-ups, then parry them.';
- $('resNote').textContent=msg;$('resRank').innerHTML='';
+ $('resNote').textContent=msg;$('resRank').innerHTML='';$('resGym').textContent=mode==='online'&&net.gym?'Counting gym trophies…':'';
  questEvent('match');if(won)questEvent('win');if(mode==='online')questEvent('online');if(rankedGame)questEvent('ranked');
  if(tourney&&tourney.fighting)tourneyResult(won);else matchReward(won);
  renderResCoins();
@@ -2643,7 +2698,7 @@ function onMsg(m){
 }
 function onStart(d){
  mode='online';fmt=d.fmt;net.code=d.code;net.you=d.you;net.host=d.host;net.isHost=d.you===d.host;net.quick=!!d.quick;net.lobby=null;
- net.ranked=!!d.ranked;rankedGame=d.ranked?{type:'online',done:false,list:d.list||'ones'}:null;net.rated=null;powersOn=!!d.powers;
+ net.ranked=!!d.ranked;rankedGame=d.ranked?{type:'online',done:false,list:d.list||'ones'}:null;net.rated=null;powersOn=!!d.powers;loadoutOn=false;net.gym=d.gym||null;
  if(d.ranked)d.slots.forEach(s=>{if(s.slot!==d.you&&s.mmr!=null)s.name+=' · '+rankOf(s.mmr).name});
  // The host's game runs the CPU fighters; everyone else sees them as remote players.
  roster=d.slots.map(s=>({slot:s.slot,power:s.slot===d.you?myPower:s.power,name:s.slot===d.you?myName():s.name,human:!s.bot,look:s.slot===d.you?profile.equip:s.bot?randomLook(s.look&&s.look.fstyle):s.look,owner:s.slot===d.you||(s.bot&&net.isHost)?'local':'remote',ai:s.bot&&net.isHost?1:null}));
@@ -2697,6 +2752,13 @@ async function connect(){
  s.on('roomExpired',()=>{if(!$('scrLobby').hidden){net.lobby=null;showScreen('scrMain');note('Your room expired. Create a new one.',true)}});
  s.on('friends',list=>{net.friends=list;renderFriends()});
  s.on('invited',showInvite);
+ s.on('gym',d=>{net.gymInfo=d;renderGym()});
+ s.on('gymInvited',d=>{
+  if(mode==='online'&&!$('hud').hidden)return;
+  $('toastText').textContent=`${d.from} invited you to join the gym ${d.gym}`;$('toast').hidden=false;
+  $('toastJoin').onclick=()=>{hideToast();gymJoin(d.code)};clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,30000);sfx('bell');
+ });
+ s.on('gymResult',d=>{$('resGym').textContent=`🏋️ ${d.gym}: ${d.delta>=0?'+':''}${d.delta} trophies (${d.pts} total)`});
  s.on('rated',r=>{net.rated=r;showStat(r);if(!$('scrResult').hidden)showRated()});
  s.on('disconnect',()=>{
   net.friends.forEach(f=>{f.online=false;f.status='offline'});renderFriends();
@@ -2798,6 +2860,7 @@ async function quickMatch(){
 }
 function onQueue(d){
  if($('scrQueue').hidden)return;
+ if(d.fmt==='gym'){$('queueNote').textContent=`${d.n} of 3 ${d.gym} fighters ready. `+(d.n<3&&d.teamIn>0?`Waiting ${d.teamIn}s for more gym mates… `:'Looking for a rival gym… ')+`If no gym is found, you'll fight the Bot Gym in ${d.botIn}s.`;return}
  if(d.fmt==='ranked'){$('queueNote').textContent=(d.need>2?`${Math.min(d.n,d.need)} of ${d.need} players found. `:'')+`Searching for ${d.waited}s… The allowed rank gap widens the longer you wait.`;return}
  let msg=`${d.n} of ${d.need} players found.`;
  if(d.fmt==='2v2'&&d.n>=2&&d.fillIn!=null)msg+=d.n>=3?` Starting with a CPU in the last spot in ${d.fillIn}s if nobody else joins.`:` Starting with CPU teammates in ${d.fillIn}s if nobody else joins.`;
@@ -2820,7 +2883,7 @@ const pid=(()=>{
 const cleanName=v=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
 function myName(){return cleanName($('nameInput').value)||'Fighter'}
 function hello(){if(connected())net.sock.emit('hello',{id:pid,name:myName(),look:profile.equip,power:myPower},r=>{if(r){showStat(r);net.myCode=r.code||'';$('myCode').textContent=net.myCode||'——————'}})}
-function reportResult(w){if(connected()&&net.ranked)net.sock.emit('matchResult',{n:net.matchNo,w})}
+function reportResult(w){if(connected()&&(net.ranked||net.gym))net.sock.emit('matchResult',{n:net.matchNo,w})}
 // r is either {ranks:{ones,twos,powers}} (on connect) or one playlist's stats with r.list (after a ranked game)
 function showStat(r){
  if(!r)return;
@@ -2972,7 +3035,7 @@ async function rankedBot(){
   await connect();
   const r=await emitAck('rankedBot',list);
   if(!r||r.error)throw new Error((r&&r.error)||"Couldn't start a ranked game.");
-  mode='cpu';fmt=list==='twos'?'2v2':'1v1';net.rated=null;net.ranked=false;powersOn=list==='powers';
+  mode='cpu';fmt=list==='twos'?'2v2':'1v1';net.rated=null;net.ranked=false;powersOn=list==='powers';loadoutOn=false;
   rankedGame={type:'bot',token:r.token,done:false,list};
   const bot=(slot,name,rating)=>({slot,name,owner:'local',ai:aiForRating(rating),look:randomLook(),power:powerForRating(rating)});
   const tier=rankOf(r.botRating).name;
@@ -3059,16 +3122,16 @@ async function install(){
 
 // ---------------------------------------------------------------- menus
 function showScreen(id){
- for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney','scrSettings'])$(s).hidden=s!==id;
+ for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney','scrSettings','scrLoadout','scrGym'])$(s).hidden=s!==id;
  $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
 function startDemo(){
- mode='demo';fmt='1v1';powersOn=false;
+ mode='demo';fmt='1v1';powersOn=false;loadoutOn=false;
  roster=[{slot:0,name:'Blue',owner:'local',ai:2,look:randomLook()},{slot:1,name:'Red',owner:'local',ai:1,look:randomLook()}];
  startMatch();
 }
-function showMenu(){fin=null;$('finUI').hidden=true;$('hud').hidden=true;showScreen('scrMain');rankedGame=null;net.ranked=false;startDemo()}
+function showMenu(){loadoutOn=false;applyTouch();fin=null;$('finUI').hidden=true;$('hud').hidden=true;showScreen('scrMain');rankedGame=null;net.ranked=false;startDemo()}
 // Leaving a ranked game early is a loss, so the first press only asks.
 let quitArmed=0;
 function quit(){
@@ -3083,9 +3146,9 @@ function quit(){
  if(mode==='online')leaveRoom();
  showMenu();note(rankedLive?'You left a ranked game, so it counted as a loss.':'',rankedLive);
 }
-let cpuPowers=false,myPower='fireball';
+let cpuPowers=false,cpuModeSel='classic',myPower='fireball';
 function startCpu(format){
- mode='cpu';fmt=format;rankedGame=null;net.ranked=false;powersOn=cpuPowers;tourney=null;
+ mode='cpu';fmt=format;rankedGame=null;net.ranked=false;powersOn=cpuPowers;tourney=null;loadoutOn=cpuModeSel==='loadout';
  const lvl=difficulty,name=AI_LV[lvl].name;
  const mine={slot:0,name:myName(),owner:'local',human:true,look:profile.equip,power:myPower};
  // tougher CPUs get access to better powers
@@ -3093,6 +3156,8 @@ function startCpu(format){
  roster=format==='1v1'
   ?[mine,{slot:1,name:'CPU · '+name,owner:'local',ai:lvl,look:randomLook(),power:rp()}]
   :[mine,{slot:1,name:'Partner',owner:'local',ai:Math.max(1,lvl),look:randomLook(),power:rp()},{slot:2,name:'CPU 1 · '+name,owner:'local',ai:lvl,look:randomLook(),power:rp()},{slot:3,name:'CPU 2 · '+name,owner:'local',ai:lvl,look:randomLook(),power:rp()}];
+ if(loadoutOn){mine.loadout=myLoadout();for(const r of roster)if(r!==mine)r.loadout=randomLoadout(r.look)}
+ applyTouch();
  startMatch();
 }
 async function copyText(t){
@@ -3111,7 +3176,7 @@ function segment(id,attr,onPick){
  });
 }
 segment('diff','d',v=>{difficulty=+v});
-segment('cpuMode','m',v=>{cpuPowers=v==='powers';store('ic_cpuPowers',cpuPowers?'1':'0')});
+segment('cpuMode','m',v=>{cpuModeSel=v;cpuPowers=v==='powers';store('ic_cpuMode',v)});
 segment('lobbyPowers','p',v=>{net.sock.emit('setPowers',v==='1')});
 function renderPowerPicker(){
  const owned=SHOP.power.filter(it=>profile.owned.includes(it.id));
@@ -3126,10 +3191,10 @@ segment('fmtSeg','f',v=>{onlineFmt=v;store('ic_fmt',v)});
 // the host picks each team's size (1-4); a format that can't fit everyone already in the room is ignored by the server
 segment('lobbyA','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',v+'v'+teamsOf(L.fmt)[1])});
 segment('lobbyB','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',teamsOf(L.fmt)[0]+'v'+v)});
-$('playCpu').onclick=()=>startCpu('1v1');
-$('playCpu2').onclick=()=>startCpu('2v2');
+$('playCpu').onclick=()=>cpuModeSel==='loadout'?openLoadout('1v1'):startCpu('1v1');
+$('playCpu2').onclick=()=>cpuModeSel==='loadout'?openLoadout('2v2'):startCpu('2v2');
 $('quick').onclick=quickMatch;
-$('cancelQueue').onclick=()=>{if(connected())net.sock.emit('quickCancel');showScreen($('queueBot').hidden?'scrMain':'scrRanked')};
+$('cancelQueue').onclick=()=>{if(connected())net.sock.emit('quickCancel');if($('queueTitle').textContent==='GYM BATTLE')return openGym();showScreen($('queueBot').hidden?'scrMain':'scrRanked')};
 $('create').onclick=createRoom;
 $('join').onclick=()=>joinRoom($('codeInput').value);
 $('codeInput').addEventListener('input',ev=>{ev.target.value=ev.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
@@ -3298,6 +3363,11 @@ const FSTYLES={
  cowboy:{name:'COWBOY',icon:'🤠',c:'#e0a458',tag:'Fastest whip in the West',dmg:.95,cd:.6,whipRange:1.2,
   points:['Cracks a leather whip from long range (key 2), reaching 20% further than a ninja\'s','Lasso (key 1) yanks your rival right up to you','Whip and lasso cooldowns 40% shorter','Close-up hits 5% softer']}
 };
+// Style matchups: each style hits two others 25% harder (and two others hit it 25% harder).
+const STYLE_EDGE=1.25,STRONG_VS={ninja:['electric','heavy'],electric:['tanker','cowboy'],heavy:['light','boxer'],light:['ninja','tanker'],
+ tanker:['boxer','vampire'],boxer:['cowboy','light'],vampire:['heavy','electric'],cowboy:['ninja','vampire']};
+const weakVs=id=>Object.keys(STRONG_VS).filter(k=>STRONG_VS[k].includes(id));
+const hasEdge=(a,d)=>!!(a&&d&&a.look&&d.look&&(STRONG_VS[a.look.fstyle]||[]).includes(d.look.fstyle));
 const NO_STYLE={walk:1,atk:1,dmg:1,taken:1,dodge:1,regen:1,ranged:true,cd:1,cost:1,dodgeDist:1,combo:1};
 // style-only weapons (fighters with no style, like the menu demo, can use everything)
 for(const k of ['throwstar','throwboom','stunpalm','smoke','kunai','spinslash','caltrops'])MOVES[k].only=['ninja'];
@@ -3400,7 +3470,7 @@ function claimQuest(i){
 // The shop shows your fighter on the left; tapping an item tries it on (celebrations and explosions play).
 let shopCat='gloves',shopSel=null;
 function openShop(){
- mode='preview';fmt='1v1';rankedGame=null;powersOn=false;
+ mode='preview';fmt='1v1';rankedGame=null;powersOn=false;loadoutOn=false;
  roster=[{slot:0,name:myName(),owner:'local',look:profile.equip}];
  fighters=roster.map(makeFighter);me=fighters[0];me.x=500;
  match={round:1,wins:{0:0,1:0},phase:'preview',phaseT:0,time:ROUND_TIME};
@@ -3553,7 +3623,7 @@ function renderBracket(){
 }
 function fightTourney(){
  const t=tourney,opp=myPair().find(e=>!e.me);
- mode='cpu';fmt='1v1';rankedGame=null;net.ranked=false;powersOn=t.powers;t.fighting=true;
+ mode='cpu';fmt='1v1';rankedGame=null;net.ranked=false;powersOn=t.powers;t.fighting=true;loadoutOn=false;
  roster=[{slot:0,name:myName(),owner:'local',human:true,look:profile.equip,power:myPower},
   {slot:1,name:`${opp.name} · ${rankOf(opp.rating).name}`,owner:'local',ai:aiForRating(opp.rating),look:randomLook(),power:powerForRating(opp.rating)}];
  startMatch();
@@ -3606,11 +3676,12 @@ function applyTouch(){
  pad.style.setProperty('--tb',Math.round(70*k*b)+'px');pad.style.setProperty('--bw',Math.round(60*k*b)+'px');pad.style.setProperty('--bh',Math.round(56*k*b)+'px');
  pad.style.opacity=T.alpha;pad.style.flexDirection=T.hand==='swap'?'row-reverse':'';
  const acts=pad.querySelector('.rightPad .acts'),left=$('specL'),dest=T.where==='left'?left:acts;
- for(const btn of SPECIALS){dest.appendChild(btn);btn.classList.toggle('uhide',T.hide.includes(btn.dataset.k))}
+ const mine=loadoutOn&&roster.find(r=>r.human&&r.owner==='local'),lo=mine&&mine.loadout;
+ for(const btn of SPECIALS){dest.appendChild(btn);btn.classList.toggle('uhide',lo?!lo.includes(btn.dataset.k.slice(2)):T.hide.includes(btn.dataset.k))}
  left.style.setProperty('--cols',T.cols);acts.style.setProperty('--cols',T.where==='left'?3:T.cols);
  left.style.display=T.where==='left'?'':'none';
 }
-function saveTouch(){store('ic_touch',JSON.stringify(touchSet));applyTouch();renderTouch()}
+function saveTouch(){store('ic_touch',JSON.stringify(touchSet));applyTouch();renderTouch();if($('tsSaved'))$('tsSaved').textContent=''}
 function renderTouch(){
  const T=touchSet;
  for(const [id,v] of [['tsSize',T.size],['tsWhere',T.where],['tsCols',String(T.cols)],['tsAlpha',String(T.alpha)],['tsHand',T.hand]])for(const b of $(id).children)b.classList.toggle('sel',b.dataset.v===v||(id==='tsAlpha'&&+b.dataset.v===+v));
@@ -3632,8 +3703,94 @@ segment('tsAlpha','v',v=>{touchSet.alpha=+v;saveTouch()});
 segment('tsHand','v',v=>{touchSet.hand=v;saveTouch()});
 $('tsAll').onclick=()=>{touchSet.hide=[];saveTouch()};
 $('tsNone').onclick=()=>{touchSet.hide=SPECIALS.map(b=>b.dataset.k);saveTouch()};
+$('tsSave').onclick=()=>{saveTouch();$('tsSaved').textContent='Saved! Your fight controls will look exactly like the preview.';sfx('bell')};
 $('tsReset').onclick=()=>{touchSet=Object.assign({},TS_DEF,{hide:[]});saveTouch()};
 $('setTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;for(const x of $('setTabs').children)x.classList.toggle('sel',x===b);$('setCombos').hidden=b.dataset.t!=='combos';$('setTouch').hidden=b.dataset.t!=='touch';if(b.dataset.t==='touch')renderTouch()});
+// ---- gyms
+function gymMsg(t,err){$('gymNote').textContent=t||'';$('gymNote').classList.toggle('err',!!err)}
+function gymCall(ev,arg){return new Promise(res=>{if(!connected())return res({error:'Not connected to the game server.'});if(arg===undefined)net.sock.emit(ev,res);else net.sock.emit(ev,arg,res)})}
+async function openGym(){
+ showScreen('scrGym');gymMsg('Connecting…');renderGym();
+ try{await connect();const d=await gymCall('gymGet');net.gymInfo=d;gymMsg('');renderGym()}catch(err){gymMsg(err.message,true)}
+}
+function renderGym(){
+ if($('scrGym').hidden)return;
+ const d=net.gymInfo||{gym:null,invites:[],top:[]},g=d.gym;
+ $('gymNone').hidden=!!g;$('gymHave').hidden=!g;$('gymPts').textContent=g?`🏆 ${g.pts}`:'';
+ if(g){
+  $('gymName').textContent=g.name;$('gymRec').textContent=`${g.w}W · ${g.l}L${g.rank?` · #${g.rank} gym`:''}`;$('gymCode').textContent=g.code;
+  $('gymMemTitle').textContent=`MEMBERS (${g.members.length}/${g.max})`;
+  const box=$('gymMembers');box.innerHTML='';
+  for(const m of g.members){
+   const row=document.createElement('div');row.className='frow';
+   row.innerHTML=`<i class="dot${m.online?' on':''}"></i><span class="fname"></span><span class="fstat"></span>`;
+   row.querySelector('.fname').textContent=(m.owner?'👑 ':'')+m.name+(m.you?' (you)':'');row.querySelector('.fstat').textContent=statusText(m);
+   if(g.owner&&!m.you){const x=document.createElement('button');x.className='btn mini ghost';x.textContent='KICK';x.onclick=()=>{net.sock.emit('gymKick',m.code)};row.appendChild(x)}
+   box.appendChild(row);
+  }
+  // quick-invite online friends who aren't in the gym yet
+  const fb=$('gymFriends');fb.innerHTML='';
+  for(const f of net.friends.filter(f=>!g.members.some(m=>m.code===f.code))){
+   const row=document.createElement('div');row.className='frow';
+   row.innerHTML=`<i class="dot${f.online?' on':''}"></i><span class="fname"></span>`;row.querySelector('.fname').textContent=f.name;
+   const b=document.createElement('button');b.className='btn mini';b.textContent='INVITE';b.onclick=()=>gymInvite(f.code,b);row.appendChild(b);fb.appendChild(row);
+  }
+ }
+ const ib=$('gymInvites');ib.innerHTML='';$('gymInvWrap').hidden=!d.invites.length;
+ for(const i of d.invites){
+  const row=document.createElement('div');row.className='frow';
+  row.innerHTML='<span class="fname"></span><span class="fstat"></span>';row.querySelector('.fname').textContent=i.gym;row.querySelector('.fstat').textContent='from '+i.from;
+  const y=document.createElement('button');y.className='btn mini';y.textContent='JOIN';y.onclick=()=>gymJoin(i.code);
+  const n=document.createElement('button');n.className='btn mini ghost';n.textContent='✕';n.onclick=()=>net.sock.emit('gymDecline',i.code);
+  row.appendChild(y);row.appendChild(n);ib.appendChild(row);
+ }
+ const tb=$('gymTop');tb.innerHTML='';
+ if(!d.top.length)tb.innerHTML='<div class="note">No gyms yet. Be the first!</div>';
+ d.top.forEach((t,i)=>{const row=document.createElement('div');row.className='frow';row.innerHTML=`<span class="fstat" style="width:22px">#${i+1}</span><span class="fname"></span><span class="fstat"></span>`;row.querySelector('.fname').textContent=t.name;row.querySelector('.fstat:last-child').textContent=`🏆 ${t.pts} · ${t.w}W ${t.l}L · ${t.members} members`;tb.appendChild(row)});
+}
+async function gymJoin(code){
+ if(!code)return gymMsg('Enter a gym code.',true);
+ try{await connect()}catch(err){return gymMsg(err.message,true)}
+ const r=await gymCall('gymJoin',code);if(r.error){if($('scrGym').hidden)note(r.error,true);return gymMsg(r.error,true)}
+ if($('scrGym').hidden)openGym();gymMsg(`Welcome to ${r.name}!`);sfx('bell');
+}
+async function gymInvite(code,btn){
+ const r=await gymCall('gymInvite',code);if(r.error)return gymMsg(r.error,true);
+ gymMsg(`Invite sent to ${r.name}.`);if(btn){btn.disabled=true;btn.textContent='SENT'}
+}
+$('openGym').onclick=openGym;
+$('closeGym').onclick=()=>showScreen('scrMain');
+$('gymCreate').onclick=async()=>{const r=await gymCall('gymCreate',$('gymNameIn').value);if(r.error)return gymMsg(r.error,true);gymMsg('Your gym is open! Invite your friends.');sfx('fanfare')};
+$('gymJoin').onclick=()=>gymJoin($('gymCodeIn').value.trim().toUpperCase());
+$('gymInv').onclick=()=>gymInvite($('gymInvIn').value.trim().toUpperCase());
+$('gymCopy').onclick=async()=>{const ok=await copyText($('gymCode').textContent);gymMsg(ok?'Gym code copied.':'Copy failed. Write the code down instead.')};
+$('gymLeave').onclick=async()=>{
+ if($('gymLeave').dataset.armed!=='1'){$('gymLeave').dataset.armed='1';$('gymLeave').textContent='TAP AGAIN TO LEAVE';setTimeout(()=>{$('gymLeave').dataset.armed='';$('gymLeave').textContent='LEAVE GYM'},3000);return}
+ $('gymLeave').dataset.armed='';$('gymLeave').textContent='LEAVE GYM';await gymCall('gymLeave');gymMsg('You left the gym.');
+};
+$('gymBattle').onclick=async()=>{
+ const r=await gymCall('gymBattle');if(r.error)return gymMsg(r.error,true);
+ $('queueTitle').textContent='GYM BATTLE';$('queueBot').hidden=true;$('queueNote').textContent='Gathering your gym mates…';showScreen('scrQueue');
+};
+// ---- 5 Abilities mode
+const abilityIds=look=>SPECIALS.map(b=>b.dataset.k.slice(2)).filter(id=>MOVES[id]&&canUse({look},id));
+function myLoadout(){let l=[];try{l=JSON.parse(store('ic_loadout')||'[]')}catch(e){}return l.filter(id=>abilityIds(profile.equip).includes(id)).slice(0,LOADOUT_SIZE)}
+function randomLoadout(look){return abilityIds(look).sort(()=>Math.random()-.5).slice(0,LOADOUT_SIZE)}
+let loFormat='1v1',loPick=[];
+function openLoadout(format){loFormat=format;loPick=myLoadout();showScreen('scrLoadout');renderLoadout()}
+function renderLoadout(){
+ const box=$('loList');box.innerHTML='';
+ for(const id of abilityIds(profile.equip)){
+  const btn=SPECIALS.find(b=>b.dataset.k==='t_'+id),k=(MOVE_NAMES[id]||[])[1],c=document.createElement('button');
+  c.textContent=btn.textContent.replace(/\u00ad/g,'')+(k?' · '+k:'');c.className=loPick.includes(id)?'on':'';
+  c.onclick=()=>{const i=loPick.indexOf(id);if(i>=0)loPick.splice(i,1);else if(loPick.length<LOADOUT_SIZE)loPick.push(id);else{loPick.shift();loPick.push(id)}store('ic_loadout',JSON.stringify(loPick));renderLoadout()};
+  box.appendChild(c);
+ }
+ $('loCount').textContent=`${loPick.length} / ${LOADOUT_SIZE}`;$('loFight').disabled=loPick.length!==LOADOUT_SIZE;
+}
+$('loClear').onclick=()=>{loPick=[];store('ic_loadout','[]');renderLoadout()};
+$('loBack').onclick=()=>showScreen('scrMain');
+$('loFight').onclick=()=>{if(loPick.length===LOADOUT_SIZE)startCpu(loFormat)};
 $('openSettings').onclick=()=>{showScreen('scrSettings');renderCombos();renderTouch()};
 $('closeSettings').onclick=()=>showScreen('scrMain');
 addEventListener('resize',applyTouch);
@@ -3648,7 +3805,7 @@ function openStylePick(){
  const box=$('spCards');box.innerHTML='';
  for(const [id,st] of Object.entries(FSTYLES)){
   const b=document.createElement('button');b.className='spCard'+(profile.equip.fstyle===id?' sel':'');b.style.setProperty('--c',st.c);
-  b.innerHTML=`<div class="ic">${st.icon}</div><div class="nm">${st.name}</div><div class="tg">${st.tag}</div><ul>${st.points.map(t=>`<li>${t}</li>`).join('')}</ul><div class="go">${profile.equip.fstyle===id?'CURRENT STYLE':'PICK '+st.name+' ›'}</div>`;
+  b.innerHTML=`<div class="ic">${st.icon}</div><div class="nm">${st.name}</div><div class="tg">${st.tag}</div><ul>${st.points.map(t=>`<li>${t}</li>`).join('')}</ul><div class="mu"><b>Strong vs</b> ${STRONG_VS[id].map(k=>FSTYLES[k].icon+' '+FSTYLES[k].name).join(', ')}<br><b>Weak vs</b> ${weakVs(id).map(k=>FSTYLES[k].icon+' '+FSTYLES[k].name).join(', ')}</div><div class="go">${profile.equip.fstyle===id?'CURRENT STYLE':'PICK '+st.name+' ›'}</div>`;
   b.onclick=()=>{
    profile.equip.fstyle=id;
    if(ITEM[profile.equip.gear].fs&&ITEM[profile.equip.gear].fs!==id)profile.equip.gear='gr_none';
@@ -3664,7 +3821,8 @@ if(!FSTYLES[profile.equip.fstyle])openStylePick();
 onlineFmt=store('ic_fmt')==='2v2'?'2v2':'1v1';
 myPower=ITEM[profile.equip.power].power;renderPowerPicker();
 rankList=LISTS.includes(store('ic_rankList'))?store('ic_rankList'):'ones';
-cpuPowers=store('ic_cpuPowers')==='1';for(const b of $('cpuMode').children)b.classList.toggle('sel',(b.dataset.m==='powers')===cpuPowers);
+cpuModeSel=store('ic_cpuMode')||(store('ic_cpuPowers')==='1'?'powers':'classic');if(!['classic','powers','loadout'].includes(cpuModeSel))cpuModeSel='classic';
+cpuPowers=cpuModeSel==='powers';for(const b of $('cpuMode').children)b.classList.toggle('sel',b.dataset.m===cpuModeSel);
 for(const b of $('fmtSeg').children)b.classList.toggle('sel',b.dataset.f===onlineFmt);
 $('installBtn').hidden=isStandalone()||!(isIOS||installPrompt);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
