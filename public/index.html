@@ -185,6 +185,24 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .rkBar>div{height:100%;border-radius:4px}
 .rk.big b{font-size:24px}.rk.big span{font-size:13px}
 #myRank{margin-top:10px}
+/* wide main menu: brand + party on top, three columns below */
+.card.wide{width:min(1180px,100%);min-width:0}
+#overlay{grid-template-columns:minmax(0,1fr)}
+.mainTop{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.mainTop .brand{flex:none}.mainTop .logo{font-size:clamp(38px,6vw,64px)}
+.mainCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+.mainCols .mcol>.secRow:first-child,.mainCols .mcol>.sec:first-child{margin-top:16px}
+.party{flex:1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;min-width:0}
+#scrLobby .party{justify-content:center;margin-bottom:10px}
+.pm{width:122px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(ellipse at 50% 85%,#2ef2d822,#0000 70%),#0a1124cc;padding:4px 4px 6px;text-align:center;position:relative}
+.pm.you{border-color:#2ef2d888}
+.pm canvas{position:static;inset:auto;width:112px;height:140px;display:block;margin:0 auto;touch-action:auto}
+.pm b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm small{display:block;font-size:10px;color:var(--mute);font-weight:700;letter-spacing:.06em}
+.pm .crown{position:absolute;top:4px;left:6px;font-size:13px}
+.pm.empty canvas{opacity:.18}
+@media (max-width:900px){.mainCols{grid-template-columns:repeat(2,minmax(0,1fr))}.mainCols .mcol:last-child{grid-column:1/-1}}
+@media (max-width:620px){.mainCols{grid-template-columns:minmax(0,1fr)}.mainCols .mcol:last-child{grid-column:auto}.mainTop{justify-content:center}.party{justify-content:center}.pm{width:92px}.pm canvas{width:84px;height:104px}}
 .btn.rankedBtn{width:100%;padding:15px;font-size:16px;font-weight:900;border:0;color:#2a1600;background:linear-gradient(90deg,#ffb52e,#ffe08a)}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;margin-top:14px;text-align:center}
 .ladder div{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--mute);line-height:1.3}
@@ -351,14 +369,23 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 <div id="toast" hidden><span id="toastText"></span><button class="btn mini" id="toastJoin" style="background:var(--teal);color:#03201d;border:0">JOIN</button><button class="btn mini ghost" id="toastClose">✕</button></div>
 
 <div id="overlay">
- <div class="card" id="scrMain">
-  <h1 class="logo">IRON<br><span>CLASH</span></h1>
-  <div class="tagline">SKILL WINS FIGHTS</div>
-
+ <div class="card wide" id="scrMain">
+  <div class="mainTop">
+   <div class="brand"><h1 class="logo">IRON<br><span>CLASH</span></h1><div class="tagline">SKILL WINS FIGHTS</div></div>
+   <div class="party" id="partyMain"></div>
+  </div>
+  <div class="mainCols">
+  <div class="mcol">
   <div class="secRow"><div class="sec">YOUR FIGHTER NAME</div><span class="coins" id="coinsMenu" style="margin-bottom:6px">🪙 0</span></div>
   <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
   <div id="myRank"></div>
-
+  <div class="sec">FIGHTING STYLE</div>
+  <button class="btn" id="styleBtn" style="width:100%"></button>
+  <div class="sec">YOUR SUPER POWER <span style="letter-spacing:0;text-transform:none;font-weight:600">(Powers mode)</span></div>
+  <div class="seg" id="powerSeg"></div>
+  <div class="note" id="powerTip" style="margin-top:6px"></div>
+  </div>
+  <div class="mcol">
   <div class="sec">RANKED</div>
   <button class="btn rankedBtn" id="openRanked">🏅 RANKED</button>
 
@@ -375,16 +402,12 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    <button class="btn" id="join" style="flex:0 0 110px">JOIN</button>
   </div>
   <div class="note" id="mainNote"></div>
-
-  <div class="sec">FIGHTING STYLE</div>
-  <button class="btn" id="styleBtn" style="width:100%"></button>
+  </div>
+  <div class="mcol">
   <div class="sec">VS COMPUTER</div>
   <div class="seg" id="diff"><button class="btn" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">CONTENDER</button><button class="btn" data-d="2">ELITE</button></div>
   <div class="seg" id="cpuMode" style="margin-top:6px"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS MODE</button><button class="btn" data-m="loadout">🎒 5 ABILITIES</button></div>
   <div class="row2" style="margin-top:10px"><button class="btn go" id="playCpu">FIGHT CPU</button><button class="btn go" id="playCpu2" style="flex:0 0 38%;font-size:14px">2v2 + CPU ALLY</button></div>
-  <div class="sec">YOUR SUPER POWER <span style="letter-spacing:0;text-transform:none;font-weight:600">(Powers mode)</span></div>
-  <div class="seg" id="powerSeg"></div>
-  <div class="note" id="powerTip" style="margin-top:6px"></div>
   <div class="row3">
    <button class="btn" id="openQuests">📜 QUESTS<span class="badge" id="questBadge" hidden>0</span></button>
    <button class="btn" id="openShop">🛒 SHOP</button>
@@ -396,6 +419,8 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    <button class="btn" id="openBoard">🏆 RANKS</button>
    <button class="btn" id="openSettings">⚙️ SETTINGS</button>
    <button class="btn" id="installBtn" hidden>⬇ INSTALL</button>
+  </div>
+  </div>
   </div>
 
   <details>
@@ -444,7 +469,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>Caltrops</b><span>Ninja only. Scatter spikes on the floor ahead of you. Whoever steps on them gets hurt. Jump or dodge over them. 5s cooldown.</span>
     <b>Jump</b><span>W / ↑ (or JUMP). Hold a direction to jump that way, even over your rival. Low attacks, shockwaves and earthquakes miss you in the air. Attack while airborne for a jump kick that beats ducking, but you can't block up there.</span>
     <b>Duck</b><span>Hold S / ↓ (or DUCK) to crouch under jabs, heavies, roundhouses and fireballs, then punish. Kicks, sweeps and uppercuts still catch you.</span>
-    <b>Powers</b><span>In Powers mode a purple meter fills as you fight. When it glows, press O / POWER for your super power: Fireball, Shockwave, Lightning or Teleport Strike.</span>
+    <b>Powers</b><span>In Powers mode a purple meter fills as you fight. When it glows, press O / POWER for your super power. There are 21 to unlock in the shop, from Fireball and Lightning to Tornado, Laser Beam, Poison Cloud, Healing Light and Time Warp.</span>
     <b>Finishers</b><span>Land the knockout blow and you go first-person: after a 2-second countdown, hit the keys shown before the timer runs out to finish them. Against a CPU in a room it's a race: the CPU completes its pattern in 7 seconds, so you have 7 seconds for all 4 keys (not in ranked). Miss one and they get back up with 25% health, and you're frozen for 1.5s. Online against a real player it's a race: they get their own keys to break free, and whoever finishes first wins. If a CPU takes you down, hit the keys to break free. You get about 4–6 seconds per key.</span>
     <b>Guard</b><span>Hold it to block. Every blocked hit drains stamina, and running dry means a guard break.</span>
     <b>Parry</b><span>Tap guard just as a hit lands. The attacker is frozen solid for 1.5 seconds, wide open.</span>
@@ -458,6 +483,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  </div>
 
  <div class="card" id="scrLobby" hidden>
+  <div class="party" id="partyLobby"></div>
   <div class="sec" style="margin-top:0;text-align:center">ROOM CODE</div>
   <div class="code" id="codeBig">-----</div>
   <div class="link" id="linkText"></div>
@@ -644,7 +670,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a,b)=>a+Math.random()*(b-a);
 const easeOut=t=>1-Math.pow(1-clamp(t,0,1),3);
-const cv=$('game'),ctx=cv.getContext('2d');
+const cv=$('game');let ctx=cv.getContext('2d');
 const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 let W=1,H=1,DPR=1,floorY=1,vignette=null;
 
@@ -717,7 +743,11 @@ const MOVES={
  drain:{dmg:8,push:150,hitstun:.36,blockstun:.22,stBlock:12,hy:-140,heal:10},
  quake:{dmg:10,push:80,hitstun:.4,blockstun:.2,stBlock:0,hy:-10,unblockable:true,knockdown:true,low:true},
  hole:{dmg:2.5,push:0,hitstun:.22,blockstun:.15,stBlock:6,hy:-110,unblockable:true},
- breath:{dmg:3.5,push:90,hitstun:.25,blockstun:.18,stBlock:7,hy:-150}
+ breath:{dmg:3.5,push:90,hitstun:.25,blockstun:.18,stBlock:7,hy:-150},
+ spikes:{dmg:8,push:120,hitstun:.4,blockstun:.2,stBlock:10,hy:-20,low:true,knockdown:true},
+ cyclone:{dmg:3,push:40,hitstun:.22,blockstun:.18,stBlock:8,hy:-120},
+ laser:{dmg:13,push:220,hitstun:.45,blockstun:.25,stBlock:18,hy:-152,high:true},
+ poison:{dmg:2.5,push:0,hitstun:.12,blockstun:.1,stBlock:0,hy:-120,unblockable:true,stDmg:5}
 };
 const POWERS={
  fireball:{name:'Fireball',cost:30,icon:'🔥',col:'#ff7a1a',dur:.4,spawn:.2,tip:'Shoots a fireball. Rivals can duck, dodge, block or parry it back.'},
@@ -732,7 +762,15 @@ const POWERS={
  drain:{name:'Life Drain',cost:55,icon:'🧛',col:'#c04bff',dur:.4,spawn:.2,tip:'A purple orb that heals you 10 health when it hits.'},
  quake:{name:'Earthquake',cost:60,icon:'🌍',col:'#c98a3d',dur:.55,spawn:.35,tip:'The ground shakes, then knocks down every rival. Dodge right as it hits!'},
  hole:{name:'Black Hole',cost:85,icon:'🕳️',col:'#7b4bff',dur:.45,spawn:.25,tip:'Pulls your rival in and grinds them down for 2.5s. Dodge out of it.'},
- breath:{name:'Dragon Breath',cost:75,icon:'🐉',col:'#ff6a1a',dur:1.35,spawn:.15,tip:'A cone of fire in front of you for 1.2s. Rivals must block or get out of range.'}
+ breath:{name:'Dragon Breath',cost:75,icon:'🐉',col:'#ff6a1a',dur:1.35,spawn:.15,tip:'A cone of fire in front of you for 1.2s. Rivals must block or get out of range.'},
+ spikes:{name:'Earth Spikes',cost:50,icon:'🪨',col:'#b08a5a',dur:.5,spawn:.25,tip:'Rock spikes burst out of the floor one after another toward your rival. Low and knocks down: jump them!'},
+ cyclone:{name:'Tornado',cost:55,icon:'🌪️',col:'#bfe8e0',dur:.45,spawn:.2,tip:'A slow tornado drifts forward, sucking rivals in and hitting again and again. Block it or dodge through.'},
+ laser:{name:'Laser Beam',cost:60,icon:'🔴',col:'#ff3a5a',dur:.7,spawn:.15,tip:'Charges for a moment, then fires a beam across the whole arena. Duck or block it!'},
+ poison:{name:'Poison Cloud',cost:55,icon:'☠️',col:'#7dff5a',dur:.4,spawn:.2,tip:'A toxic cloud on your rival for 4s: unblockable damage that also drains stamina. Walk out of it.'},
+ heal:{name:'Healing Light',cost:60,icon:'💚',col:'#5dff9a',dur:.5,spawn:.2,tip:'Heals you 30 health over 3 seconds.'},
+ haste:{name:'Super Speed',cost:45,icon:'💨',col:'#6ff0ff',dur:.35,spawn:.15,tip:'For 6 seconds you move 50% faster and attack 30% faster.'},
+ stone:{name:'Stone Skin',cost:50,icon:'🗿',col:'#9aa0a8',dur:.4,spawn:.2,tip:'For 5 seconds you take half damage and barely get pushed.'},
+ slow:{name:'Time Warp',cost:80,icon:'⏳',col:'#d9a6ff',dur:.5,spawn:.2,tip:'Slows every rival to half speed for 4 seconds.'}
 };
 const POWER_IDS=Object.keys(POWERS);
 // Skill combos: land the first move, then the follow-up within COMBO_WINDOW seconds for bonus damage and an effect.
@@ -823,7 +861,7 @@ function makeFighter(r){
  const x=fmt==='1v1'?(side?630:370):(side?600+i*90:400-i*90);
  const team=(side===sideOf(mySlot())?'a':'b')+(i?String(Math.min(4,i+1)):'');
  const f={slot:r.slot,side,team,name:r.name,owner:r.owner,ai:r.ai!=null?makeAI(r.ai):null,resolved:{},netKey:'',netT:0,human:!!r.human,
-  look:Object.assign({},DEFAULT_LOOK,r.look||{}),power:r.power||'fireball',loadout:r.loadout?new Set(r.loadout):null,pw:0,frozenT:0,rageT:0,shieldT:0,shieldHits:0,jy:0,jvy:0,jdir:0,cds:{},dizzyT:0,thrown:false,inj:null,injT:0,castSpawned:false,x,vx:0,face:side?-1:1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
+  look:Object.assign({},DEFAULT_LOOK,r.look||{}),power:r.power||'fireball',loadout:r.loadout?new Set(r.loadout):null,pw:0,frozenT:0,rageT:0,shieldT:0,hasteT:0,stoneT:0,slowT:0,healT:0,shieldHits:0,jy:0,jvy:0,jdir:0,cds:{},dizzyT:0,thrown:false,inj:null,injT:0,castSpawned:false,x,vx:0,face:side?-1:1,hp:100,lastHp:100,chip:100,chipDelay:0,st:100,
   state:'idle',t:0,move:null,su:0,atkId:0,hasHit:false,seenActive:false,canChain:false,chain:0,buf:null,
   parryT:0,parryLock:0,parryFx:0,counterT:0,regen:0,exhausted:false,combo:0,stunT:0,flash:0,
   dodgeDir:0,walk:0,win:false,tiredT:0,pose:null,ghosts:[],ghostT:0,trail:[],tx:null};
@@ -872,7 +910,7 @@ function free(f,inp,dt){
  const dir=(inp.right?1:0)-(inp.left?1:0);
  if(dir){
   const fwd=dir===f.face;
-  f.x+=dir*(fwd?240:190)*f.sty.walk*(f.injT>0?INJURY[f.inj].walk:1)*(f.exhausted?.55:1)*dt;f.walk+=dt*11*(fwd?1:-1);
+  f.x+=dir*(fwd?240:190)*f.sty.walk*speedMul(f)*(f.injT>0?INJURY[f.inj].walk:1)*(f.exhausted?.55:1)*dt;f.walk+=dt*11*(fwd?1:-1);
   if(f.state!=='walk')setState(f,'walk');
  }else if(f.state!=='idle')setState(f,'idle');
 }
@@ -934,6 +972,7 @@ function stepFighter(f,inp,dt){
  for(const k in f.cds)f.cds[k]=Math.max(0,f.cds[k]-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);f.injT=Math.max(0,f.injT-dt);
  f.spinT=Math.max(0,(f.spinT||0)-dt);
  f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);if(f.shieldT<=0)f.shieldHits=0;
+ stepBuffs(f,dt);if(f.healT>0&&f.state!=='ko'&&f.state!=='held')f.hp=Math.min(f.sty.maxHp||100,f.hp+10*dt);
  if(freeS&&o)f.face=o.x>=f.x?1:-1;
  f.regen-=dt;
  if(freeS&&f.regen<=0)f.st=Math.min(100,f.st+(f.state==='block'?8:26)*f.sty.regen*dt);
@@ -1015,7 +1054,9 @@ function inRange(a,d){const m=MOVES[a.move],dx=(d.x-a.x)*a.face,r=m.range*(m.whi
 // Any knockout (clean hit, chip damage through a block, guard break, armor) starts a finisher when one is allowed.
 function heldInstead(a,d,dmg){if(d.hp-dmg>0||!finisherAllowed(a,d))return false;d.hp=1;d.vx=0;setState(d,'held');return true}
 // how fast this fighter's current attack plays out (styles and gear speed some up)
-function atkRate(f){const m=MOVES[f.move];return f.sty.atk*(m&&m.limb&&m.limb[1]==='h'?f.sty.punchAtk:1)}
+function atkRate(f){const m=MOVES[f.move];return f.sty.atk*(m&&m.limb&&m.limb[1]==='h'?f.sty.punchAtk:1)*(f.hasteT>0?1.3:1)*(f.slowT>0?.5:1)}
+// Super Speed and Time Warp
+function speedMul(f){return (f.hasteT>0?1.5:1)*(f.slowT>0?.5:1)}
 // Runs on the pinned fighter's own device (it owns their health): damage ticks, and mashing any button shortens the pin.
 function stepPinned(f,inp,dt){
  f.vx=0;
@@ -1079,6 +1120,7 @@ function resolveHit(a,d){
   if(as.berserk)mult*=1+(1-clamp((a.src||a).hp,0,100)/100)*as.berserk;
  }
  if(d.sty)mult*=d.sty.taken;
+ if(d.stoneT>0)mult*=.5;
  const edge=hasEdge(a.src||a,d);if(edge)mult*=STYLE_EDGE;
  {const src=a.src||a;if(src.injT>0&&INJURY[src.inj])mult*=INJURY[src.inj].dmg}
  if(cmb)mult*=cmb.mult;
@@ -1090,7 +1132,7 @@ function resolveHit(a,d){
  mult*=Math.max(.5,1-(d.combo-1)*.1*(as?as.combo:1));
  const dmg=m.dmg*mult, lag=mode==='online'?Math.min(.1,net.rtt/1000):0;
  setState(d,'hitstun',m.hitstun*(tag?1.2:1)+lag);
- d.vx=a.face*m.push*(tag?1.3:1)*(d.sty?d.sty.pushTaken:1);d.flash=.12;d.parryT=0;d.buf=null;
+ d.vx=a.face*m.push*(tag?1.3:1)*(d.sty?d.sty.pushTaken:1)*(d.stoneT>0?.25:1);d.flash=.12;d.parryT=0;d.buf=null;
  // the blow that would knock someone out starts a finisher instead (when a human is involved)
  if(heldInstead(a,d,dmg))return{r:'hit',dmg,tag,combo:d.combo,ko:false,fin:true};
  hurt(d,dmg);
@@ -1237,6 +1279,11 @@ function spawnHazard(f){
  if(f.power==='quake'){list.push({kind:'quake',x:500,y:0,vx:0,life:.12,delay:.6});shake(6)}
  if(f.power==='hole'){const tx=o?clamp(o.x+(o.x>f.x?60:-60),WL,WR):f.x+dir*220;list.push({kind:'hole',x:tx,y:-100,vx:0,life:2.5,delay:0})}
  if(f.power==='breath')list.push({kind:'breath',x:f.x,y:-150,vx:0,life:1.2,delay:0});
+ if(f.power==='spikes')for(let k=0;k<5;k++)list.push({kind:'spikes',x:clamp(f.x+dir*(90+k*75),WL,WR),y:0,vx:0,life:.3,delay:.12+k*.13});
+ if(f.power==='cyclone')list.push({kind:'cyclone',x:f.x+dir*70,y:-100,vx:dir*230,life:2.6,delay:0});
+ if(f.power==='laser')list.push({kind:'laser',x:f.x+dir*40,y:-152,vx:0,life:.22,delay:.38});
+ if(f.power==='poison'){const tx=o?o.x:f.x+dir*220;list.push({kind:'poison',x:clamp(tx,WL,WR),y:-100,vx:0,life:4,delay:0})}
+ if(BUFFS[f.power]){applyBuff(f,f.power);if(mode==='online')send({type:'pw',k:'buff',b:f.power,s:f.slot,side:f.side});return}
  if(f.power==='rage'){f.rageT=7;ring(f.x,-110,120,'#ff2d4b');sfx('ko');shake(6);floater(f.x,-250,'RAGE!','#ff2d4b',26);if(mode==='online')send({type:'pw',k:'rage',s:f.slot});return}
  for(const h of list){
   Object.assign(h,{id:f.slot+'-'+(++hzSeq),slot:f.slot,side:f.side,dir,hit:{},t:0,d0:h.delay});
@@ -1245,13 +1292,28 @@ function spawnHazard(f){
  }
 }
 const PROJECTILES=new Set(['fireball','minifire','icebeam','drain','shuriken','spark']);
-const TICKING={hole:.5,breath:.22}; // hazards that hit repeatedly
+const TICKING={hole:.5,breath:.22,cyclone:.35,poison:.5}; // hazards that hit repeatedly
+// Buff powers: the caster's device starts them; Time Warp slows the caster's rivals on whichever device runs them.
+const BUFFS={heal:{t:'healT',v:3,col:'#5dff9a',txt:'HEALING!'},haste:{t:'hasteT',v:6,col:'#6ff0ff',txt:'SUPER SPEED!'},stone:{t:'stoneT',v:5,col:'#9aa0a8',txt:'STONE SKIN!'},slow:{t:'slowT',v:4,col:'#d9a6ff',txt:'TIME WARP!'}};
+function applyBuff(f,b,remote){
+ const B=BUFFS[b];if(!B||!f)return;
+ if(b==='slow'){for(const o of fighters)if(o.side!==f.side&&o.owner==='local'&&o.state!=='ko')o.slowT=B.v;
+  flashA=Math.max(flashA,.2);for(const o of fighters)if(o.side!==f.side)ring(o.x,-110,90,B.col)}
+ else if(!remote)f[B.t]=B.v;
+ ring(f.x,-110,110,B.col);floater(f.x,-250,B.txt,B.col,24);sfx('parry');
+}
+function stepBuffs(f,dt){
+ f.hasteT=Math.max(0,f.hasteT-dt);f.stoneT=Math.max(0,f.stoneT-dt);f.slowT=Math.max(0,f.slowT-dt);f.healT=Math.max(0,f.healT-dt);
+ if(f.healT>0&&Math.random()<dt*25)parts.push({k:'dot',x:f.x+rnd(-35,35),y:rnd(-200,-20),vx:0,vy:rnd(-90,-40),g:0,life:.5,max:.5,col:'#7dffae',w:rnd(2,4)});
+ if(f.hasteT>0&&Math.random()<dt*30)parts.push({k:'dot',x:f.x-f.face*rnd(20,50),y:rnd(-190,-30),vx:-f.face*rnd(150,260),vy:0,g:0,life:.2,max:.2,col:'#bff8ff',w:2});
+ if(f.slowT>0&&Math.random()<dt*12)parts.push({k:'dot',x:f.x+rnd(-40,40),y:rnd(-200,-30),vx:0,vy:rnd(-15,15),g:0,life:.8,max:.8,col:'#d9a6ff',w:3});
+}
 function drainHeal(f){f.hp=Math.min(f.sty.maxHp||100,f.hp+MOVES.drain.heal);floater(f.x,-230,'+'+MOVES.drain.heal,'#7dff8a',22);ring(f.x,-110,70,'#c04bff')}
 function quakeFx(){shake(18);sfx('boom');for(let x=WL;x<=WR;x+=45){dust(x,2);if(Math.random()<.5)parts.push({k:'spark',x,y:-4,vx:rnd(-60,60),vy:rnd(-500,-200),g:900,life:.4,max:.4,col:'#c98a3d',w:3})}}
 function meteorFx(x){sparks(x,-20,1,26,'#ffb347',6.3);ring(x,-20,80,'#ff6a3d');dust(x,10);shake(9);sfx('heavy')}
 function hazardAttacker(h,d){
  const src=fighters[h.slot];
- return{x:h.x-(h.kind==='bolt'?0:h.dir*30),face:h.kind==='bolt'||h.kind==='caltrops'?((d.x>=h.x)?1:-1):h.dir,move:h.kind==='caltrops'?'caltrop':h.storm?'stormbolt':h.kind,counterT:0,side:h.side,slot:h.slot,src,state:'hazard'};
+ return{x:h.x-(h.kind==='bolt'?0:h.dir*30),face:h.kind==='bolt'||h.kind==='caltrops'||h.kind==='spikes'||h.kind==='poison'||h.kind==='cyclone'?((d.x>=h.x)?1:-1):h.dir,move:h.kind==='caltrops'?'caltrop':h.storm?'stormbolt':h.kind,counterT:0,side:h.side,slot:h.slot,src,state:'hazard'};
 }
 // What happens to the hazard itself: fireballs vanish on contact (or bounce back when parried), others keep going.
 function hazardOutcome(h,r,dslot){
@@ -1263,10 +1325,15 @@ function hazardOutcome(h,r,dslot){
 }
 function stepHazards(dt,live){
  for(const h of hazards){
-  if(h.delay>0){h.delay-=dt;if(h.kind==='quake')shake(5);if(h.delay<=0&&h.kind==='bolt')boltFx(h.x);if(h.delay<=0&&h.kind==='meteor')meteorFx(h.x);if(h.delay<=0&&h.kind==='quake')quakeFx();continue}
+  if(h.delay>0){h.delay-=dt;if(h.kind==='quake')shake(5);if(h.delay<=0&&h.kind==='bolt')boltFx(h.x);if(h.delay<=0&&h.kind==='meteor')meteorFx(h.x);if(h.delay<=0&&h.kind==='quake')quakeFx();if(h.delay<=0&&h.kind==='spikes'){dust(h.x,8);shake(4);sfx('heavy')}if(h.delay<=0&&h.kind==='laser'){shake(7);flashA=Math.max(flashA,.2);sfx('boom')}continue}
   if(TICKING[h.kind]){h.tick=(h.tick||0)+dt;if(h.tick>=TICKING[h.kind]){h.tick=0;h.hit={}}}
   if(h.kind==='breath'){const src=fighters[h.slot];if(!src||src.state==='ko'||src.state==='hitstun'||src.state==='down'){h.life=0;continue}h.x=src.x;h.dir=src.face;
    for(let k=0;k<3;k++)parts.push({k:'dot',x:h.x+h.dir*rnd(30,250),y:-150+rnd(-40,40),vx:h.dir*rnd(80,200),vy:rnd(-60,20),g:0,life:rnd(.15,.3),max:.3,col:Math.random()<.5?'#ffb347':'#ff4d1a',w:rnd(3,7)})}
+  if(h.kind==='cyclone'){
+   for(const d of fighters)if(d.side!==h.side&&d.owner==='local'&&d.state!=='ko'&&d.state!=='dodge'&&Math.abs(d.x-h.x)<170)d.x+=Math.sign(h.x-d.x)*120*dt;
+   if(Math.random()<dt*50)parts.push({k:'dot',x:h.x+rnd(-45,45),y:rnd(-220,-10),vx:rnd(-160,160),vy:rnd(-120,-30),g:0,life:.35,max:.35,col:Math.random()<.5?'#e6fff9':'#9fc9c0',w:rnd(2,4)});
+  }
+  if(h.kind==='poison'&&Math.random()<dt*20)parts.push({k:'dot',x:h.x+rnd(-80,80),y:rnd(-200,-10),vx:rnd(-20,20),vy:rnd(-40,-10),g:0,life:.7,max:.7,col:Math.random()<.5?'#7dff5a':'#3fae3a',w:rnd(5,10)});
   if(h.kind==='hole'){
    for(const d of fighters)if(d.side!==h.side&&d.owner==='local'&&d.state!=='ko'&&d.state!=='dodge'&&Math.abs(d.x-h.x)<280)d.x+=Math.sign(h.x-d.x)*190*dt;
    if(Math.random()<dt*40){const a=rnd(0,6.3),r=rnd(60,130);parts.push({k:'dot',x:h.x+Math.cos(a)*r,y:h.y+Math.sin(a)*r*.6,vx:-Math.cos(a)*r*2,vy:-Math.sin(a)*r*1.2,g:0,life:.4,max:.4,col:'#b98cff',w:2.5})}
@@ -1285,7 +1352,8 @@ function stepHazards(dt,live){
    if(d.side===h.side||d.owner!=='local'||h.hit[d.slot]||d.state==='ko')continue;
    if(h.kind==='quake'){if(Math.abs(d.x-h.x)>2000)continue}
    else if(h.kind==='breath'){const fwd=(d.x-h.x)*h.dir;if(fwd<0||fwd>260)continue}
-   else{const reach=h.kind==='bolt'?55:h.kind==='meteor'?50:h.kind==='hole'?70:h.kind==='shuriken'||h.kind==='spark'?30:40;if(Math.abs(d.x-h.x)>reach)continue}
+   else if(h.kind==='laser'){const fwd=(d.x-h.x)*h.dir;if(fwd<-20||fwd>900)continue}
+   else{const reach=h.kind==='bolt'?55:h.kind==='meteor'?50:h.kind==='hole'?70:h.kind==='poison'?95:h.kind==='cyclone'?55:h.kind==='spikes'?45:h.kind==='shuriken'||h.kind==='spark'?30:40;if(Math.abs(d.x-h.x)>reach)continue}
    const a=hazardAttacker(h,d),res=resolveHit(a,d);
    if(res&&h.kind==='caltrops'&&res.r!=='jump'&&res.r!=='dodge')h.life=0;
    h.hit[d.slot]=1;
@@ -1335,6 +1403,29 @@ function drawHazards(t){
    ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,2,x,y,30*s);g.addColorStop(0,'#fff1c9');g.addColorStop(.4,'#ff8a3d');g.addColorStop(1,'rgba(255,60,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,30*s,0,6.3);ctx.fill();
    ctx.strokeStyle='rgba(255,150,60,.5)';ctx.lineWidth=10*s;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-20*s,y-70*s);ctx.stroke();ctx.globalCompositeOperation='source-over';
    continue;
+  }
+  if(h.kind==='spikes'){
+   if(h.delay>0){ctx.fillStyle='rgba(90,60,30,.5)';ctx.fillRect(x-22*s,floorY-3*s,44*s,4*s);continue}
+   const k=Math.min(1,(.3-h.life)/.07+.2)*Math.min(1,h.life/.1);ctx.fillStyle='#8a6a45';ctx.strokeStyle='#3d2a18';ctx.lineWidth=2;
+   for(const [dx,hh] of [[-18,.7],[0,1],[18,.75]]){ctx.beginPath();ctx.moveTo(x+(dx-11)*s,floorY);ctx.lineTo(x+dx*s,floorY-110*hh*k*s);ctx.lineTo(x+(dx+11)*s,floorY);ctx.closePath();ctx.fill();ctx.stroke()}
+   continue;
+  }
+  if(h.kind==='cyclone'){
+   ctx.save();ctx.globalAlpha=Math.min(1,h.life*2);ctx.strokeStyle='rgba(220,250,245,.75)';ctx.lineWidth=3*s;
+   for(let k=0;k<7;k++){const yy=floorY-k*32*s,rr=(14+k*9)*s,ph=t*14+k;ctx.beginPath();ctx.ellipse(x+Math.sin(ph)*6*s,yy,rr,rr*.28,0,0,6.3);ctx.stroke()}
+   ctx.restore();continue;
+  }
+  if(h.kind==='poison'){
+   ctx.save();ctx.globalAlpha=Math.min(1,h.life*1.5)*.55;
+   for(let k=0;k<6;k++){const cx=x+Math.sin(t*1.5+k*1.7)*60*s,cy=wy(-40-k*28)+Math.cos(t*2+k)*8*s,R=(48+(k%3)*10)*s;const g=ctx.createRadialGradient(cx,cy,2,cx,cy,R);g.addColorStop(0,'rgba(140,255,90,.8)');g.addColorStop(1,'rgba(40,140,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,6.3);ctx.fill()}
+   ctx.restore();continue;
+  }
+  if(h.kind==='laser'){
+   const y=wy(h.y),x2=wx(h.x+h.dir*900);ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+   if(h.delay>0){const k=clamp(1-h.delay/(h.d0||.38),0,1);ctx.strokeStyle=`rgba(255,60,90,${.25+.35*Math.abs(Math.sin(t*30))})`;ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y);ctx.stroke();
+    const g=ctx.createRadialGradient(x,y,1,x,y,30*s*k+4);g.addColorStop(0,'#ffffff');g.addColorStop(1,'rgba(255,40,80,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,30*s*k+4,0,6.3);ctx.fill()}
+   else{const w=Math.min(1,h.life/.08);ctx.strokeStyle=`rgba(255,40,80,${.6*w})`;ctx.lineWidth=26*s*w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y);ctx.stroke();ctx.strokeStyle=`rgba(255,240,245,${w})`;ctx.lineWidth=8*s*w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y);ctx.stroke()}
+   ctx.restore();continue;
   }
   if(h.kind==='quake'&&h.delay>0){ctx.fillStyle=`rgba(201,138,61,${.12+.1*Math.sin(t*40)})`;ctx.fillRect(0,floorY-6*s,W,H-floorY+6*s);continue}
   if(h.kind==='drain'){const y=wy(h.y),R=26*s;ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,2,x,y,R);g.addColorStop(0,'#f3d2ff');g.addColorStop(.4,'#c04bff');g.addColorStop(1,'rgba(120,20,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,6.3);ctx.fill();ctx.globalCompositeOperation='source-over';continue}
@@ -1636,7 +1727,7 @@ function aiThink(ai,f,o,dt){
  if(powersOn){
   for(const h of hazards){
    if(h.side===f.side||h.hit[f.slot]||ai.hzSeen===h.id)continue;
-   const near=Math.abs(h.x-f.x),coming=h.kind==='caltrops'?near<120&&(f.x<h.x)===(f.face>0):h.kind==='bolt'?near<70:(h.vx>0?h.x<f.x:h.x>f.x)&&near<190;
+   const near=Math.abs(h.x-f.x),coming=h.kind==='laser'?(f.x-h.x)*h.dir>0&&near<900:h.kind==='spikes'||h.kind==='poison'||h.kind==='cyclone'?near<(h.kind==='cyclone'?200:120):h.kind==='caltrops'?near<120&&(f.x<h.x)===(f.face>0):h.kind==='bolt'?near<70:(h.vx>0?h.x<f.x:h.x>f.x)&&near<190;
    if(!coming)continue;
    ai.hzSeen=h.id;
    if(Math.random()>L.dodge*2+L.parry)continue;
@@ -1645,6 +1736,10 @@ function aiThink(ai,f,o,dt){
    else if(h.kind==='boomerang')ai.guardT=.5;
    else if(h.kind==='caltrops'){if(f.st>=8)inp.jumpP=true;else{ai.dir=f.x>h.x?1:-1;ai.dirT=.5}}
    else if(h.kind==='bolt'||h.kind==='meteor'||h.kind==='hole'){ai.dir=f.x>h.x?1:-1;ai.dirT=.5;ai.guardT=0;if(h.kind==='hole'&&f.st>=DODGE.cost){inp.dodgeP=true;inp.left=f.x<h.x;inp.right=f.x>h.x}}
+   else if(h.kind==='laser'){if(Math.random()<.6)ai.duckT=.6;else ai.guardT=.6}
+   else if(h.kind==='spikes'){if(f.st>=8)inp.jumpP=true;else ai.guardT=.4}
+   else if(h.kind==='cyclone')ai.guardT=.8;
+   else if(h.kind==='poison'){ai.dir=f.x>h.x?1:-1;ai.dirT=.8;ai.guardT=0}
    else if(h.kind==='breath'){if(Math.random()<.5)ai.guardT=1;else{ai.dir=f.x>h.x?1:-1;ai.dirT=.6}}
    else if(h.kind==='quake'){ai.quakeAt=h.id}
    else if(f.st>=DODGE.cost)inp.dodgeP=true;
@@ -1654,7 +1749,7 @@ function aiThink(ai,f,o,dt){
   if(qk&&ai.quakeDodged!==qk.id&&f.st>=DODGE.cost&&Math.random()<L.dodge*2.5+L.parry){ai.quakeDodged=qk.id;if(Math.random()<.5)inp.jumpP=true;else inp.dodgeP=true}
   const P=POWERS[f.power];
   if(P&&f.pw>=P.cost&&freeS&&Math.random()<dt*(.6+L.aggro)){
-   const use=f.power==='fireball'||f.power==='triple'?dist>200:f.power==='freeze'?dist>150:f.power==='shock'?dist>110&&dist<320:f.power==='tele'?dist>170:f.power==='rage'?dist<220:f.power==='breath'?dist<230:f.power==='shield'?f.hp<70:f.power==='drain'?dist>150:true;
+   const use=f.power==='fireball'||f.power==='triple'?dist>200:f.power==='freeze'?dist>150:f.power==='shock'?dist>110&&dist<320:f.power==='tele'?dist>170:f.power==='rage'?dist<220:f.power==='breath'?dist<230:f.power==='shield'?f.hp<70:f.power==='drain'?dist>150:f.power==='spikes'?dist>140&&dist<430:f.power==='cyclone'||f.power==='laser'?dist>160:f.power==='heal'?f.hp<60:f.power==='stone'||f.power==='slow'?dist<260:true;
    if(use)inp.powerP=true;
   }
  }
@@ -1880,7 +1975,7 @@ function targetPose(f){
   case 'duck':b=clonePose(POSES.duck);break;
   case 'jump':b=clonePose(POSES.jumpPose);break;
   case 'held':{b=clonePose(POSES.held);const w=Math.sin(now*3)*3;b.head[0]+=w;b.chest[0]+=w*.5;break}
-  case 'cast':{const P=POWERS[f.power]||POWERS.fireball,c=POSES[{fireball:'castfire',shock:'castshock',bolt:'castbolt',quake:'castshock',hole:'castbolt',meteor:'castbolt',shield:'block',rage:'win'}[f.power]||'castfire'];
+  case 'cast':{const P=POWERS[f.power]||POWERS.fireball,c=POSES[{fireball:'castfire',shock:'castshock',bolt:'castbolt',quake:'castshock',hole:'castbolt',meteor:'castbolt',shield:'block',rage:'win',spikes:'castshock',cyclone:'castfire',laser:'castfire',poison:'castbolt',heal:'win',haste:'win',stone:'block',slow:'castbolt'}[f.power]||'castfire'];
    b=mixPose(POSES.idle,c,f.t<P.dur*.75?easeOut(f.t/.14):1-easeOut((f.t-P.dur*.75)/(P.dur*.25)));break}
   case 'blockstun':b=mixPose(POSES.block,POSES.hit,.3*(1-f.t/Math.max(.01,f.stunT)));break;
   case 'dodge':b=mixPose(POSES.idle,f.dodgeDir===f.face?POSES.dash:POSES.dodge,Math.sin(clamp(f.t/DODGE.dur,0,1)*Math.PI));break;
@@ -2221,6 +2316,8 @@ function drawFighter(f,opt={}){
  }
  glove(aF.e,tg('fh')||parryGlow||(f.counterT>0?'rgba(255,210,90,.7)':null),aF);
  ctx.restore();
+ if(f.stoneT>0&&!tint&&!opt.reflect)drawFighter(f,{tint:'#8d939c',alpha:.55});
+ if(f.slowT>0&&!tint&&!opt.reflect)drawFighter(f,{tint:'#b48cff',alpha:.25});
  if(f.frozenT>0&&!tint&&!opt.reflect){drawFighter(f,{tint:'#c9f6ff',alpha:.5});if(Math.random()<.3)parts.push({k:'dot',x:f.x+rnd(-30,30),y:rnd(-180,-20),vx:0,vy:rnd(-30,-10),g:0,life:.4,max:.4,col:'#e6fbff',w:2})}
  if(f.flash>0&&!tint&&!opt.reflect)drawFighter(f,{tint:'#ffffff',alpha:f.flash/.12*.75});
 }
@@ -2653,7 +2750,7 @@ function netTick(){
   if(!changed&&now-f.netT<33)continue;
   f.netKey=key;f.netT=now;
   const snap={k:f.slot,x:Math.round(f.x*10)/10,hp:f.hp,st:Math.round(f.st),s:f.state,t:f.t,m:f.move,su:f.su,id:f.atkId,f:f.face,sn:f.stunT,
-   pc:f.counterT>0?1:0,ex:f.exhausted?1:0,dd:f.dodgeDir,pf:f.parryFx,pt:f.parryT>0?1:0,w:f.win?1:0,pw:Math.round(f.pw),fz:f.frozenT>0?Math.round(f.frozenT*10)/10:0,rg:f.rageT>0?Math.round(f.rageT*10)/10:0,sh:f.shieldT>0?f.shieldHits:0,jy:Math.round(f.jy),ij:f.injT>0?f.inj:0,sp:f.spinT>0?Math.round(f.spinT*10)/10:0,dz:f.dizzyT>0?Math.round(f.dizzyT*10)/10:0};
+   pc:f.counterT>0?1:0,ex:f.exhausted?1:0,dd:f.dodgeDir,pf:f.parryFx,pt:f.parryT>0?1:0,w:f.win?1:0,pw:Math.round(f.pw),fz:f.frozenT>0?Math.round(f.frozenT*10)/10:0,rg:f.rageT>0?Math.round(f.rageT*10)/10:0,sh:f.shieldT>0?f.shieldHits:0,jy:Math.round(f.jy),ij:f.injT>0?f.inj:0,sp:f.spinT>0?Math.round(f.spinT*10)/10:0,dz:f.dizzyT>0?Math.round(f.dizzyT*10)/10:0,bf:[f.hasteT,f.stoneT,f.slowT,f.healT].map(v=>v>0?Math.round(v*10)/10:0)};
   (changed?net.sock:net.sock.volatile).emit('s',snap);
  }
 }
@@ -2662,13 +2759,13 @@ function onSnap(d){
  const f=fighters[d.k];
  if(!f||f.owner==='local')return;
  f.tx=d.x;f.hp=d.hp;f.st=d.st;f.face=d.f;f.exhausted=!!d.ex;f.counterT=d.pc?1:0;f.dodgeDir=d.dd;
- f.parryFx=Math.max(f.parryFx,d.pf||0);f.parryT=d.pt?PARRY_WIN:0;f.win=!!d.w;f.stunT=d.sn;f.pw=d.pw||0;f.frozenT=d.fz||0;f.rageT=d.rg||0;f.jy=d.jy||0;f.dizzyT=d.dz||0;f.spinT=d.sp||0;if(d.ij){f.inj=d.ij;f.injT=Math.max(f.injT,.3)}else f.injT=0;f.shieldHits=d.sh||0;f.shieldT=d.sh?1:0;
+ f.parryFx=Math.max(f.parryFx,d.pf||0);f.parryT=d.pt?PARRY_WIN:0;f.win=!!d.w;f.stunT=d.sn;f.pw=d.pw||0;f.frozenT=d.fz||0;f.rageT=d.rg||0;f.jy=d.jy||0;f.dizzyT=d.dz||0;f.spinT=d.sp||0;if(d.ij){f.inj=d.ij;f.injT=Math.max(f.injT,.3)}else f.injT=0;f.shieldHits=d.sh||0;f.shieldT=d.sh?1:0;if(d.bf){f.hasteT=d.bf[0];f.stoneT=d.bf[1];f.slowT=d.bf[2];f.healT=d.bf[3]}
  if(d.s==='attack'){
   if(d.id!==f.atkId){f.atkId=d.id;f.state='attack';f.move=d.m;f.su=d.su;f.t=d.t;f.hasHit=false;f.trail=[]}
  }else if(d.s!==f.state){f.state=d.s;f.t=d.t}
 }
 function stepPuppet(f,dt){
- f.t+=f.state==='attack'?dt*atkRate(f):dt;f.injT=Math.max(0,f.injT-dt);f.flash=Math.max(0,f.flash-dt);f.parryFx=Math.max(0,f.parryFx-dt);f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);
+ f.t+=f.state==='attack'?dt*atkRate(f):dt;f.injT=Math.max(0,f.injT-dt);f.flash=Math.max(0,f.flash-dt);f.parryFx=Math.max(0,f.parryFx-dt);f.frozenT=Math.max(0,f.frozenT-dt);f.rageT=Math.max(0,f.rageT-dt);f.shieldT=Math.max(0,f.shieldT-dt);f.dizzyT=Math.max(0,f.dizzyT-dt);stepBuffs(f,dt);
  if(f.tx!=null)f.x=Math.abs(f.tx-f.x)>140?f.tx:lerp(f.x,f.tx,1-Math.exp(-dt*20)); // teleports snap
  if(f.state==='cast'&&f.t>(POWERS[f.power]||POWERS.fireball).dur)setState(f,'idle');
  if(f.state==='attack'){const m=MOVES[f.move];if(f.t>f.su+m.active+m.recovery)setState(f,'idle')}
@@ -2699,6 +2796,7 @@ function onMsg(m){
   case 'pw':
    if(m.k==='tele')teleFx(m.x,m.tx);
    else if(m.k==='rage'){const f=fighters[m.s];if(f){ring(f.x,-110,120,'#ff2d4b');floater(f.x,-250,'RAGE!','#ff2d4b',26)}}
+   else if(m.k==='buff')applyBuff(fighters[m.s],m.b,true);
    else if(m.k==='fx'&&m.fx==='smoke'){smokePuff(m.x0);smokePuff(m.x)}
    else if(m.k==='fx'&&m.fx==='overload')overloadFx(m.x);
    else if(m.k==='hz'&&m.h&&!hazards.some(h=>h.id===m.h.id)){const h=Object.assign({},m.h,{hit:{},t:0});hazards.push(h);if(h.kind==='shock'){shake(8);dust(h.x,14)}}
@@ -3045,7 +3143,7 @@ async function openRanked(){
  try{await connect()}catch(err){$('rankedNote').textContent='Ranked needs a connection to the game server so your rank can be saved.';$('rankedNote').classList.add('err')}
 }
 // Ranked bots pick better powers the higher the rating.
-function powerForRating(r){const pool=r<400?['fireball','shock']:r<900?['fireball','shock','tele','bolt','shield','triple']:r<1350?POWER_IDS.filter(p=>!['rage','hole','breath'].includes(p)):POWER_IDS;return pool[Math.floor(Math.random()*pool.length)]}
+function powerForRating(r){const pool=r<400?['fireball','shock']:r<900?['fireball','shock','tele','bolt','shield','triple']:r<1350?POWER_IDS.filter(p=>!['rage','hole','breath','laser','slow'].includes(p)):POWER_IDS;return pool[Math.floor(Math.random()*pool.length)]}
 async function rankedBot(){
  const list=rankList;tourney=null;
  if(list==='abilities'&&needLoadout(rankedBot))return;
@@ -3142,6 +3240,42 @@ async function install(){
 }
 
 // ---------------------------------------------------------------- menus
+// ---------------------------------------------------------------- party portraits
+// Your fighter (and everyone in your room) drawn at the top of the menu and the lobby.
+function drawPortrait(c,look,team,face){
+ const cw=c.clientWidth||112,ch=c.clientHeight||140,dp=Math.min(devicePixelRatio||1,2);
+ if(c.width!==Math.round(cw*dp)){c.width=Math.round(cw*dp);c.height=Math.round(ch*dp)}
+ let f=c._f;
+ if(!f||c._key!==JSON.stringify(look)){const sv=roster;roster=[];f=makeFighter({slot:0,name:'',owner:'none',look:look||{}});roster=sv;c._f=f;c._key=JSON.stringify(look)}
+ f.team=team;f.face=face;f.state='idle';f.x=500;f.jy=0;f.hp=100;f.flash=0;f.win=false;
+ f.pose=targetPose(f);
+ const sv={ctx,W,H,floorY,cx:cam.x,cs:cam.s};
+ try{
+  ctx=c.getContext('2d');ctx.setTransform(dp,0,0,dp,0,0);ctx.clearRect(0,0,cw,ch);
+  W=cw;H=ch;cam.x=500;cam.s=ch/250;floorY=ch*.97;
+  drawFighter(f);
+ }catch(e){}
+ finally{ctx=sv.ctx;W=sv.W;H=sv.H;floorY=sv.floorY;cam.x=sv.cx;cam.s=sv.cs}
+}
+function partyMembers(){
+ const L=net.lobby;
+ if(L&&L.players&&L.players.length>1)return L.players.map(p=>({name:p.name,look:p.slot===L.you?profile.equip:(p.look||{}),you:p.slot===L.you,host:p.slot===L.host,side:sideOfFmt(p.slot,L.fmt)===sideOfFmt(L.you,L.fmt)})).sort((a,b)=>b.you-a.you);
+ return[{name:myName(),look:profile.equip,you:true,side:true}];
+}
+const sideOfFmt=(slot,f)=>slot<teamsOf(f)[0]?0:1;
+let partyKey='';
+function renderParty(){
+ const list=partyMembers();
+ for(const id of ['partyMain','partyLobby']){
+  const box=$(id);if(!box||box.offsetParent===null)continue;
+  const key=JSON.stringify(list);
+  if(box._key!==key){box._key=key;
+   box.innerHTML=list.map((m,i)=>`<div class="pm${m.you?' you':''}">${m.host?'<span class="crown">👑</span>':''}<canvas></canvas><b></b><small></small></div>`).join('');
+   [...box.children].forEach((el,i)=>{const m=list[i];el.querySelector('b').textContent=m.name+(m.you?' (you)':'');const st=FSTYLES[m.look&&m.look.fstyle];el.querySelector('small').textContent=st?st.name.toUpperCase():'FIGHTER'})}
+  [...box.children].forEach((el,i)=>{const m=list[i];drawPortrait(el.querySelector('canvas'),m.look,m.you?'a':m.side?'a2':'b',1)});
+ }
+}
+setInterval(()=>{if(!$('overlay').hidden)renderParty()},60);
 function showScreen(id){
  for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney','scrSettings','scrLoadout','scrGym'])$(s).hidden=s!==id;
  $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');
@@ -3328,7 +3462,10 @@ const SHOP={
   {id:'pw_tele',power:'tele',tier:'Rare',price:800},{id:'pw_bolt',power:'bolt',tier:'Rare',price:1000},{id:'pw_triple',power:'triple',tier:'Rare',price:1200},
   {id:'pw_shield',power:'shield',tier:'Rare',price:900},
   {id:'pw_freeze',power:'freeze',tier:'Epic',price:1800},{id:'pw_drain',power:'drain',tier:'Epic',price:2000},{id:'pw_meteor',power:'meteor',tier:'Epic',price:2200},{id:'pw_quake',power:'quake',tier:'Epic',price:2400},
-  {id:'pw_rage',power:'rage',tier:'Legendary',price:3000},{id:'pw_hole',power:'hole',tier:'Legendary',price:3200},{id:'pw_breath',power:'breath',tier:'Legendary',price:3500}],
+  {id:'pw_rage',power:'rage',tier:'Legendary',price:3000},{id:'pw_hole',power:'hole',tier:'Legendary',price:3200},{id:'pw_breath',power:'breath',tier:'Legendary',price:3500},
+  {id:'pw_haste',power:'haste',tier:'Rare',price:1100},{id:'pw_spikes',power:'spikes',tier:'Rare',price:1300},
+  {id:'pw_stone',power:'stone',tier:'Epic',price:1900},{id:'pw_cyclone',power:'cyclone',tier:'Epic',price:2100},{id:'pw_poison',power:'poison',tier:'Epic',price:2300},{id:'pw_heal',power:'heal',tier:'Epic',price:2500},
+  {id:'pw_laser',power:'laser',tier:'Legendary',price:3300},{id:'pw_slow',power:'slow',tier:'Legendary',price:3800}],
  celebration:[
   {id:'ce_flex',name:'Arms Up',price:0,icon:'🙌'},{id:'ce_dance',name:'Victory Dance',price:400,icon:'🕺'},{id:'ce_bow',name:'Bow',price:450,icon:'🙇'},
   {id:'ce_taunt',name:'Come At Me',price:500,icon:'👉'},{id:'ce_shadow',name:'Shadowbox',price:550,icon:'🥊'},{id:'ce_flip',name:'Backflip',price:900,icon:'🤸'}],

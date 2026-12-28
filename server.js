@@ -93,7 +93,7 @@ function cleanLook(raw) {
   return out;
 }
 const STYLE_IDS = ["light", "heavy", "ninja", "tanker", "boxer", "vampire", "cowboy", "electric"];
-const POWER_IDS = ["fireball", "shock", "bolt", "tele", "triple", "freeze", "meteor", "rage", "shield", "drain", "quake", "hole", "breath"];
+const POWER_IDS = ["fireball", "shock", "bolt", "tele", "triple", "freeze", "meteor", "rage", "shield", "drain", "quake", "hole", "breath", "spikes", "cyclone", "laser", "poison", "heal", "haste", "stone", "slow"];
 const cleanPower = v => (POWER_IDS.includes(v) ? v : "fireball");
 function getOrCreate(pid, name) {
   let p = players.get(pid);
@@ -360,7 +360,7 @@ function addPlayer(room, socket, slot) {
 }
 function broadcastLobby(room) {
   const host = room.players.get(room.host);
-  const list = [...room.players.values()].map(p => ({ slot: p.slot, name: p.name }));
+  const list = [...room.players.values()].map(p => { const s = io.sockets.sockets.get(p.sid); return { slot: p.slot, name: p.name, look: s ? s.data.look : {} }; });
   for (const p of room.players.values()) {
     const s = io.sockets.sockets.get(p.sid);
     if (s) s.emit("lobby", { code: room.code, fmt: room.fmt, powers: !!room.powers, you: p.slot, host: host ? host.slot : 0, players: list });
@@ -571,6 +571,7 @@ io.on("connection", socket => {
     socket.data.name = name;
     socket.data.look = cleanLook(info && info.look);
     socket.data.power = cleanPower(info && info.power);
+    { const room = rooms.get(socket.data.room); if (room && room.players && !room.started && !room.quick) broadcastLobby(room); }
     let stats = null;
     if (pid) {
       const p = getOrCreate(pid, name);
