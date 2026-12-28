@@ -185,24 +185,57 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .rkBar>div{height:100%;border-radius:4px}
 .rk.big b{font-size:24px}.rk.big span{font-size:13px}
 #myRank{margin-top:10px}
-/* wide main menu: brand + party on top, three columns below */
-.card.wide{width:min(1180px,100%);min-width:0}
-#overlay{grid-template-columns:minmax(0,1fr)}
-.mainTop{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.mainTop .brand{flex:none}.mainTop .logo{font-size:clamp(38px,6vw,64px)}
-.mainCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
-.mainCols .mcol>.secRow:first-child,.mainCols .mcol>.sec:first-child{margin-top:16px}
-.party{flex:1;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;min-width:0}
-#scrLobby .party{justify-content:center;margin-bottom:10px}
 .pm{width:122px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(ellipse at 50% 85%,#2ef2d822,#0000 70%),#0a1124cc;padding:4px 4px 6px;text-align:center;position:relative}
 .pm.you{border-color:#2ef2d888}
 .pm canvas{position:static;inset:auto;width:112px;height:140px;display:block;margin:0 auto;touch-action:auto}
 .pm b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pm small{display:block;font-size:10px;color:var(--mute);font-weight:700;letter-spacing:.06em}
 .pm .crown{position:absolute;top:4px;left:6px;font-size:13px}
-.pm.empty canvas{opacity:.18}
-@media (max-width:900px){.mainCols{grid-template-columns:repeat(2,minmax(0,1fr))}.mainCols .mcol:last-child{grid-column:1/-1}}
-@media (max-width:620px){.mainCols{grid-template-columns:minmax(0,1fr)}.mainCols .mcol:last-child{grid-column:auto}.mainTop{justify-content:center}.party{justify-content:center}.pm{width:92px}.pm canvas{width:84px;height:104px}}
+.party{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-width:0}
+#scrLobby .party{margin-bottom:10px}
+/* lobby-style main menu: tabs on top, your party on a stage in the middle, mode + PLAY bottom-right */
+#overlay.lobbyOpen{padding:0;place-items:stretch;background:radial-gradient(ellipse 70% 60% at 50% 75%,#17406a 0%,#0b1838 50%,#05070d 100%)}
+.lobbyUI{width:100%;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(260px,330px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "left stage play";gap:14px 18px;padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.lTop{grid-area:top;display:flex;align-items:center;gap:16px;min-width:0}
+.lLogo{font-weight:900;font-style:italic;font-size:26px;letter-spacing:-.01em;white-space:nowrap}.lLogo span{color:var(--teal)}
+.lTabs{flex:1;display:flex;gap:2px;justify-content:center;overflow-x:auto;scrollbar-width:none;min-width:0}.lTabs::-webkit-scrollbar{display:none}
+.lTab{position:relative;flex:none;background:none;border:0;color:var(--mute);font-weight:900;font-size:15px;letter-spacing:.1em;padding:10px 14px;border-radius:10px}
+.lTab:hover{color:var(--ink);background:#ffffff0d}.lTab.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--teal)}
+.lTab .badge{top:0;right:0}
+.lRight{display:flex;gap:8px;align-items:center;flex:none}
+.lIcon{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#0a1124;font-size:18px;display:grid;place-items:center}
+.lStage{grid-area:stage;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;min-width:0}
+.stageGlow{position:absolute;left:8%;right:8%;bottom:0;height:20%;border-radius:50%;background:radial-gradient(ellipse at center,#2ef2d84d,#2ef2d814 45%,transparent 70%);pointer-events:none}
+.party.big{position:relative;flex-wrap:nowrap;align-items:flex-end;gap:0;height:100%}
+.party.big .pm{width:auto;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.party.big .pm b{font-size:15px;background:#0a1124d9;border:1px solid var(--line);padding:5px 14px;border-radius:999px;margin-top:-4px;max-width:180px}
+.party.big .pm.you b{border-color:var(--teal);color:var(--teal)}
+.party.big .pm small{margin-top:4px}
+.party.big .pm .crown{top:auto;bottom:52px;left:50%;transform:translateX(-50%)}
+.lLeft{grid-area:left;align-self:start;max-height:100%;min-height:0;overflow:auto;background:linear-gradient(160deg,#111a33dd,#070b17e6);border:1px solid var(--line);border-radius:18px;padding:16px}
+.lLeft .sec{margin:16px 0 8px}
+.lPlay{grid-area:play;align-self:end;display:flex;flex-direction:column;gap:12px}
+.lPlay .note:empty{display:none}
+.modeCard{text-align:left;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#1d2d5c,#0c1530);color:var(--ink);display:flex;flex-direction:column;gap:3px}
+.modeCard:hover{border-color:var(--teal)}
+.modeCard small{font-size:10px;letter-spacing:.2em;color:var(--mute);font-weight:800}
+.modeCard b{font-size:24px;font-style:italic;font-weight:900;letter-spacing:.02em}
+.modeCard span{color:var(--teal);font-weight:800;font-size:13px;letter-spacing:.06em}
+.playBig{border:0;border-radius:16px;padding:20px;font-size:36px;font-weight:900;font-style:italic;letter-spacing:.1em;color:#2a1600;background:linear-gradient(180deg,#ffe596,#ffb52e);box-shadow:0 7px 0 #b06e00,0 18px 40px #ffb52e40;transition:transform .08s,box-shadow .08s}
+.playBig:active{transform:translateY(4px);box-shadow:0 3px 0 #b06e00,0 10px 30px #ffb52e40}
+.modePanel{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#05070dcc;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.mpBox{width:min(760px,100%);max-height:100%;overflow:auto;background:linear-gradient(160deg,#111a33f5,#070b17fa);border:1px solid var(--line);border-radius:20px;padding:22px}
+.mpTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.mpTab{border:1px solid var(--line);border-radius:14px;padding:12px;background:#0a1124;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:4px}
+.mpTab b{font-size:14px;font-weight:900}.mpTab span{font-size:11px;color:var(--mute)}
+.mpTab.sel{border-color:var(--teal);background:#0e3236;box-shadow:inset 0 0 0 1px var(--teal)}
+@media (max-width:820px),(orientation:portrait) and (max-width:1000px){
+ .lobbyUI{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"top" "stage" "play" "left"}
+ .lTop{flex-wrap:wrap}.lTabs{order:3;flex-basis:100%;justify-content:flex-start}
+ .lStage{height:min(52vh,420px)}
+ .lLeft{max-height:none}
+ .mpTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .btn.rankedBtn{width:100%;padding:15px;font-size:16px;font-weight:900;border:0;color:#2a1600;background:linear-gradient(90deg,#ffb52e,#ffe08a)}
 .ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;margin-top:14px;text-align:center}
 .ladder div{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--mute);line-height:1.3}
@@ -368,62 +401,35 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 </div>
 <div id="toast" hidden><span id="toastText"></span><button class="btn mini" id="toastJoin" style="background:var(--teal);color:#03201d;border:0">JOIN</button><button class="btn mini ghost" id="toastClose">✕</button></div>
 
-<div id="overlay">
- <div class="card wide" id="scrMain">
-  <div class="mainTop">
-   <div class="brand"><h1 class="logo">IRON<br><span>CLASH</span></h1><div class="tagline">SKILL WINS FIGHTS</div></div>
-   <div class="party" id="partyMain"></div>
-  </div>
-  <div class="mainCols">
-  <div class="mcol">
-  <div class="secRow"><div class="sec">YOUR FIGHTER NAME</div><span class="coins" id="coinsMenu" style="margin-bottom:6px">🪙 0</span></div>
-  <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
-  <div id="myRank"></div>
-  <div class="sec">FIGHTING STYLE</div>
-  <button class="btn" id="styleBtn" style="width:100%"></button>
-  <div class="sec">YOUR SUPER POWER <span style="letter-spacing:0;text-transform:none;font-weight:600">(Powers mode)</span></div>
-  <div class="seg" id="powerSeg"></div>
-  <div class="note" id="powerTip" style="margin-top:6px"></div>
-  </div>
-  <div class="mcol">
-  <div class="sec">RANKED</div>
-  <button class="btn rankedBtn" id="openRanked">🏅 RANKED</button>
-
-  <div class="sec">CASUAL ONLINE</div>
-  <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
-  <div class="seg" id="fmtSeg"><button class="btn sel" data-f="1v1">1 VS 1</button><button class="btn" data-f="2v2">2 VS 2</button></div>
-  <div class="seg" id="quickMode" style="margin-top:6px"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS</button><button class="btn" data-m="abil">🎒 5 ABILITIES</button></div>
-  <button class="btn blue" id="quick" style="width:100%;padding:15px;font-size:16px;font-weight:900;margin-top:8px">⚡ QUICK MATCH</button>
-  <div class="row2" style="margin-top:8px">
-   <button class="btn" id="create">CREATE ROOM</button>
-  </div>
-  <div class="row2" style="margin-top:8px">
-   <input class="field" id="codeInput" placeholder="CODE" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
-   <button class="btn" id="join" style="flex:0 0 110px">JOIN</button>
-  </div>
-  <div class="note" id="mainNote"></div>
-  </div>
-  <div class="mcol">
-  <div class="sec">VS COMPUTER</div>
-  <div class="seg" id="diff"><button class="btn" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">CONTENDER</button><button class="btn" data-d="2">ELITE</button></div>
-  <div class="seg" id="cpuMode" style="margin-top:6px"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS MODE</button><button class="btn" data-m="loadout">🎒 5 ABILITIES</button></div>
-  <div class="row2" style="margin-top:10px"><button class="btn go" id="playCpu">FIGHT CPU</button><button class="btn go" id="playCpu2" style="flex:0 0 38%;font-size:14px">2v2 + CPU ALLY</button></div>
-  <div class="row3">
-   <button class="btn" id="openQuests">📜 QUESTS<span class="badge" id="questBadge" hidden>0</span></button>
-   <button class="btn" id="openShop">🛒 SHOP</button>
-   <button class="btn" id="openTourney">🎖️ TOURNEYS</button>
-   <button class="btn" id="openGym">🏋️ GYM</button>
-  </div>
-  <div class="row3">
-   <button class="btn" id="openFriends">👥 FRIENDS<span class="badge" id="friendsBadge" hidden>0</span></button>
-   <button class="btn" id="openBoard">🏆 RANKS</button>
-   <button class="btn" id="openSettings">⚙️ SETTINGS</button>
-   <button class="btn" id="installBtn" hidden>⬇ INSTALL</button>
-  </div>
-  </div>
+<div id="overlay" class="lobbyOpen">
+ <div id="scrMain" class="lobbyUI">
+  <div class="lTop">
+   <div class="lLogo">IRON <span>CLASH</span></div>
+   <nav class="lTabs">
+    <button class="lTab on" id="tabPlay">PLAY</button>
+    <button class="lTab" id="openShop">SHOP</button>
+    <button class="lTab" id="openQuests">QUESTS<span class="badge" id="questBadge" hidden>0</span></button>
+    <button class="lTab" id="openGym">GYM</button>
+    <button class="lTab" id="openTourney">TOURNEYS</button>
+    <button class="lTab" id="openBoard">RANKS</button>
+    <button class="lTab" id="openFriends">FRIENDS<span class="badge" id="friendsBadge" hidden>0</span></button>
+    <button class="lTab" id="installBtn" hidden>⬇ INSTALL</button>
+   </nav>
+   <div class="lRight"><span class="coins" id="coinsMenu">🪙 0</span><button class="lIcon" id="openSettings" title="Settings">⚙️</button></div>
   </div>
 
-  <details>
+  <div class="lStage"><div class="stageGlow"></div><div class="party big" id="partyMain"></div></div>
+
+  <div class="lLeft">
+   <div class="sec" style="margin-top:0">YOUR FIGHTER</div>
+   <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
+   <div id="myRank"></div>
+   <div class="sec">FIGHTING STYLE</div>
+   <button class="btn" id="styleBtn" style="width:100%"></button>
+   <div class="sec">SUPER POWER <span style="letter-spacing:0;text-transform:none;font-weight:600">(Powers modes)</span></div>
+   <div class="seg" id="powerSeg"></div>
+   <div class="note" id="powerTip" style="margin-top:6px"></div>
+   <details>
    <summary>HOW TO FIGHT</summary>
    <div class="how">
     <b>Jab</b><span>Fast and short. Land one and you can chain <i>Jab → Jab → Heavy</i>, but only if your timing is tight.</span>
@@ -480,6 +486,55 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    </div>
    <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd> / <kbd>↑</kbd> jump · <kbd>9</kbd> flying elbow · <kbd>0</kbd> pin · <kbd>Z</kbd> haymaker · <kbd>X</kbd> push kick · <kbd>C</kbd> clothesline · <kbd>V</kbd> body slam · <kbd>Shift</kbd>+<kbd>J</kbd> flurry · <kbd>K</kbd>/<kbd>I</kbd> in the air dropkick · <kbd>1</kbd> shuriken · <kbd>2</kbd> chain whip · <kbd>3</kbd> boomerang · <kbd>4</kbd> stun palm · <kbd>5</kbd> smoke bomb · <kbd>6</kbd> kunai dash · <kbd>7</kbd> spin slash · <kbd>8</kbd> caltrops (Ninja: 1–8) · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>Y</kbd> double punch · <kbd>H</kbd> hammer fist · <kbd>N</kbd> tornado kick · <kbd>E</kbd> elbow · <kbd>G</kbd> flying knee · <kbd>B</kbd> spinning backfist · <kbd>M</kbd> body hook · <kbd>Q</kbd> leg kick · <kbd>R</kbd> superman punch · <kbd>T</kbd> axe kick · <kbd>F</kbd> shoulder charge · <kbd>P</kbd> headbutt · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
   </details>
+  </div>
+
+  <div class="lPlay">
+   <div class="note" id="mainNote"></div>
+   <button class="modeCard" id="modeCard"><small>GAME MODE · TAP TO CHANGE</small><b id="modeName">QUICK MATCH</b><span id="modeSub">1 VS 1 · CLASSIC</span></button>
+   <button class="playBig" id="playBtn">PLAY</button>
+  </div>
+
+  <div class="modePanel" id="modePanel" hidden>
+   <div class="mpBox">
+    <div class="secRow"><div class="logo" style="font-size:30px">GAME <span>MODES</span></div><button class="btn mini ghost" id="modeClose">✕</button></div>
+    <div class="mpTabs" id="mpTabs">
+     <button class="mpTab" data-m="quick"><b>⚡ QUICK MATCH</b><span>Jump into an online fight</span></button>
+     <button class="mpTab" data-m="ranked"><b>🏅 RANKED</b><span>Climb the ranks, every win counts</span></button>
+     <button class="mpTab" data-m="cpu"><b>🤖 VS CPU</b><span>Practise against the computer</span></button>
+     <button class="mpTab" data-m="room"><b>🚪 ROOMS</b><span>Private fights with friends</span></button>
+    </div>
+    <div class="mpBody" data-m="quick">
+     <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
+     <div class="sec">TEAM SIZE</div>
+     <div class="seg" id="fmtSeg"><button class="btn sel" data-f="1v1">1 VS 1</button><button class="btn" data-f="2v2">2 VS 2</button></div>
+     <div class="sec">RULES</div>
+     <div class="seg" id="quickMode"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS</button><button class="btn" data-m="abil">🎒 5 ABILITIES</button></div>
+     <button class="btn blue" id="quick" hidden>⚡ QUICK MATCH</button>
+    </div>
+    <div class="mpBody" data-m="ranked">
+     <div class="note">Ranked has four playlists (1s, 2s, ⚡ Powers and 🎒 5 Abilities), each with its own rank. Press PLAY to pick one and search.</div>
+     <button class="btn rankedBtn" id="openRanked" hidden>🏅 RANKED</button>
+    </div>
+    <div class="mpBody" data-m="cpu">
+     <div class="sec">DIFFICULTY</div>
+     <div class="seg" id="diff"><button class="btn" data-d="0">ROOKIE</button><button class="btn sel" data-d="1">CONTENDER</button><button class="btn" data-d="2">ELITE</button></div>
+     <div class="sec">RULES</div>
+     <div class="seg" id="cpuMode"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS MODE</button><button class="btn" data-m="loadout">🎒 5 ABILITIES</button></div>
+     <div class="sec">TEAMS</div>
+     <div class="seg" id="cpuTeams"><button class="btn sel" data-t="1">1 VS 1</button><button class="btn" data-t="2">2v2 + CPU ALLY</button></div>
+     <button class="btn go" id="playCpu" hidden>FIGHT CPU</button><button class="btn go" id="playCpu2" hidden>2v2 + CPU ALLY</button>
+    </div>
+    <div class="mpBody" data-m="room">
+     <button class="btn blue" id="create" style="width:100%;padding:14px;font-weight:900">CREATE ROOM</button>
+     <div class="row2" style="margin-top:8px">
+      <input class="field" id="codeInput" placeholder="CODE" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn" id="join" style="flex:0 0 110px">JOIN</button>
+     </div>
+     <div class="note" style="margin-top:8px">Rooms can be any size from 1 vs 1 to 4 vs 4. Empty spots become CPU fighters.</div>
+    </div>
+    <button class="btn go" id="modeDone" style="width:100%;margin-top:16px">DONE</button>
+   </div>
+  </div>
  </div>
 
  <div class="card" id="scrLobby" hidden>
@@ -3268,17 +3323,31 @@ function renderParty(){
  const list=partyMembers();
  for(const id of ['partyMain','partyLobby']){
   const box=$(id);if(!box||box.offsetParent===null)continue;
+  if(id==='partyMain'&&list.length>1){const [you,...rest]=list;list.length=0;rest.forEach((m,i)=>i%2?list.push(m):list.unshift(m));list.splice(Math.ceil(rest.length/2),0,you)}
   const key=JSON.stringify(list);
   if(box._key!==key){box._key=key;
    box.innerHTML=list.map((m,i)=>`<div class="pm${m.you?' you':''}">${m.host?'<span class="crown">👑</span>':''}<canvas></canvas><b></b><small></small></div>`).join('');
    [...box.children].forEach((el,i)=>{const m=list[i];el.querySelector('b').textContent=m.name+(m.you?' (you)':'');const st=FSTYLES[m.look&&m.look.fstyle];el.querySelector('small').textContent=st?st.name.toUpperCase():'FIGHTER'})}
+  if(id==='partyMain')sizeStage(box);
   [...box.children].forEach((el,i)=>{const m=list[i];drawPortrait(el.querySelector('canvas'),m.look,m.you?'a':m.side?'a2':'b',1)});
+ }
+}
+// fit everyone on the stage: you biggest in the middle, the rest of the party smaller either side
+function sizeStage(box){
+ const st=box.parentElement,aw=st.clientWidth,ah=Math.max(120,st.clientHeight-56),n=box.children.length;
+ for(const el of box.children){
+  const you=el.classList.contains('you');
+  let w=n===1?aw:you?aw*.36:aw*.64/(n-1);w=Math.min(w,you?270:200);
+  const h=Math.min(w/.5,ah*(you?1:.78));w=Math.min(w,h*.56);
+  const c=el.querySelector('canvas'),sw=Math.round(w)+'px',sh=Math.round(h)+'px';
+  if(c.style.width!==sw){c.style.width=sw;c.style.height=sh}
  }
 }
 setInterval(()=>{if(!$('overlay').hidden)renderParty()},60);
 function showScreen(id){
  for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney','scrSettings','scrLoadout','scrGym'])$(s).hidden=s!==id;
- $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');
+ $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');$('overlay').classList.toggle('lobbyOpen',id==='scrMain');
+ if(id==='scrMain')try{updateModeCard()}catch(e){}
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
 function startDemo(){
@@ -3344,6 +3413,37 @@ segment('powerSeg','pw',v=>{
 });
 segment('fmtSeg','f',v=>{onlineFmt=v;store('ic_fmt',v)});
 segment('quickMode','m',v=>{quickModeSel=v;store('ic_quickMode',v)});
+// ---------------------------------------------------------------- lobby: game mode card + PLAY
+let lobbyMode=['quick','ranked','cpu','room'].includes(store('ic_lobbyMode'))?store('ic_lobbyMode'):'quick',cpuTeams=store('ic_cpuTeams')==='2'?'2':'1';
+for(const b of $('cpuTeams').children)b.classList.toggle('sel',b.dataset.t===cpuTeams);
+segment('cpuTeams','t',v=>{cpuTeams=v;store('ic_cpuTeams',v)});
+const RULE_NAME={classic:'CLASSIC',powers:'⚡ POWERS',abil:'🎒 5 ABILITIES',loadout:'🎒 5 ABILITIES'};
+function updateModeCard(){
+ const [n,sub]=lobbyMode==='ranked'?['RANKED',(LIST_INFO[rankList]||LIST_INFO.ones).long]
+  :lobbyMode==='cpu'?['VS CPU',['ROOKIE','CONTENDER','ELITE'][difficulty]+' · '+RULE_NAME[cpuModeSel]+(cpuTeams==='2'?' · 2v2':'')]
+  :lobbyMode==='room'?['ROOMS','CREATE OR JOIN A PRIVATE ROOM']
+  :['QUICK MATCH',(onlineFmt==='2v2'?'2 VS 2':'1 VS 1')+' · '+RULE_NAME[quickModeSel]];
+ $('modeName').textContent=n;$('modeSub').textContent=sub;
+ $('playBtn').textContent=lobbyMode==='room'?'ROOMS':'PLAY';
+}
+function pickLobbyMode(m){
+ lobbyMode=m;store('ic_lobbyMode',m);
+ for(const b of $('mpTabs').children)b.classList.toggle('sel',b.dataset.m===m);
+ for(const el of document.querySelectorAll('.mpBody'))el.hidden=el.dataset.m!==m;
+ updateModeCard();
+}
+function openModes(){pickLobbyMode(lobbyMode);$('modePanel').hidden=false}
+function closeModes(){$('modePanel').hidden=true;updateModeCard()}
+$('modeCard').onclick=openModes;$('modeDone').onclick=closeModes;$('modeClose').onclick=closeModes;$('tabPlay').onclick=closeModes;
+$('modePanel').addEventListener('click',ev=>{if(ev.target===$('modePanel'))closeModes()});
+$('mpTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(b)pickLobbyMode(b.dataset.m)});
+for(const id of ['create','join'])$(id).addEventListener('click',()=>{$('modePanel').hidden=true});
+$('playBtn').onclick=()=>{
+ if(lobbyMode==='ranked')$('openRanked').click();
+ else if(lobbyMode==='cpu')$(cpuTeams==='2'?'playCpu2':'playCpu').click();
+ else if(lobbyMode==='room')openModes();
+ else $('quick').click();
+};
 // the host picks each team's size (1-4); a format that can't fit everyone already in the room is ignored by the server
 segment('lobbyA','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',v+'v'+teamsOf(L.fmt)[1])});
 segment('lobbyB','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',teamsOf(L.fmt)[0]+'v'+v)});
