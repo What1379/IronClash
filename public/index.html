@@ -188,7 +188,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .ladder svg{display:block;margin:0 auto 3px}
 .listTabs .btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;font-size:12px}
 .listTabs .btn svg{display:block}.listTabs .btn small{font-size:9px;letter-spacing:.08em;color:var(--mute);font-weight:800}
-.myRanks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.myRanks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .myRanks div{display:flex;align-items:center;gap:6px;background:#0a1124;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:11px;font-weight:800;line-height:1.2;min-width:0}
 .myRanks div span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.myRanks small{display:block;color:var(--mute);font-size:9px;letter-spacing:.12em}
 .board td.rk2{white-space:nowrap}.board td.rk2 svg{vertical-align:middle;margin-right:6px}
@@ -308,7 +308,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div id="banner"><div class="big" id="bigText"></div><div class="sub" id="subText"></div></div>
  <div class="combo" id="combo1"><b></b><span></span></div>
  <div class="combo" id="combo2"><b></b><span></span></div>
- <div id="keys"><b>A D</b> move · <b>W</b> jump · <b>9</b> flying elbow · <b>0</b> pin · <b>Z</b> haymaker · <b>X</b> push kick · <b>C</b> clothesline · <b>V</b> body slam · <b>Shift+J</b> flurry · <b>K/I in air</b> dropkick · <b>1</b> shuriken · <b>2</b> whip · <b>3</b> boomerang · <b>4</b> stun palm · <b>5</b> smoke · <b>6</b> kunai · <b>7</b> spin slash · <b>8</b> caltrops · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>Y</b> double · <b>H</b> hammer · <b>N</b> tornado · <b>E</b> elbow · <b>G</b> knee · <b>B</b> backfist · <b>M</b> body · <b>Q</b> leg kick · <b>R</b> superman · <b>T</b> axe kick · <b>F</b> charge · <b>P</b> headbutt · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge<span id="keysPower" hidden> · <b>O</b> power</span></div>
+ <div id="keys"><span id="keysAll"><b>A D</b> move · <b>W</b> jump · <b>9</b> flying elbow · <b>0</b> pin · <b>Z</b> haymaker · <b>X</b> push kick · <b>C</b> clothesline · <b>V</b> body slam · <b>Shift+J</b> flurry · <b>K/I in air</b> dropkick · <b>1</b> shuriken · <b>2</b> whip · <b>3</b> boomerang · <b>4</b> stun palm · <b>5</b> smoke · <b>6</b> kunai · <b>7</b> spin slash · <b>8</b> caltrops · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>Y</b> double · <b>H</b> hammer · <b>N</b> tornado · <b>E</b> elbow · <b>G</b> knee · <b>B</b> backfist · <b>M</b> body · <b>Q</b> leg kick · <b>R</b> superman · <b>T</b> axe kick · <b>F</b> charge · <b>P</b> headbutt · <b>I</b> kick (+fwd roundhouse, +back sweep) · <b>L</b> guard/parry · <b>Space</b> dodge</span><span id="keysLo" hidden></span><span id="keysPower" hidden> · <b>O</b> power</span></div>
  <div id="pad" hidden>
   <div class="dpad"><button class="tb" data-k="t_left">◀</button><span class="vpad"><button class="tb jump" data-k="t_jump">JUMP</button><button class="tb duck" data-k="t_duck">DUCK</button></span><button class="tb" data-k="t_right">▶</button></div>
   <div class="rightPad"><button class="tb power" data-k="t_power" id="powerBtn" hidden>⚡ POWER</button>
@@ -361,6 +361,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
   <div class="sec">CASUAL ONLINE</div>
   <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
   <div class="seg" id="fmtSeg"><button class="btn sel" data-f="1v1">1 VS 1</button><button class="btn" data-f="2v2">2 VS 2</button></div>
+  <div class="seg" id="quickMode" style="margin-top:6px"><button class="btn sel" data-m="classic">CLASSIC</button><button class="btn" data-m="powers">⚡ POWERS</button><button class="btn" data-m="abil">🎒 5 ABILITIES</button></div>
   <button class="btn blue" id="quick" style="width:100%;padding:15px;font-size:16px;font-weight:900;margin-top:8px">⚡ QUICK MATCH</button>
   <div class="row2" style="margin-top:8px">
    <button class="btn" id="create">CREATE ROOM</button>
@@ -2698,10 +2699,12 @@ function onMsg(m){
 }
 function onStart(d){
  mode='online';fmt=d.fmt;net.code=d.code;net.you=d.you;net.host=d.host;net.isHost=d.you===d.host;net.quick=!!d.quick;net.lobby=null;
- net.ranked=!!d.ranked;rankedGame=d.ranked?{type:'online',done:false,list:d.list||'ones'}:null;net.rated=null;powersOn=!!d.powers;loadoutOn=false;net.gym=d.gym||null;
+ net.ranked=!!d.ranked;rankedGame=d.ranked?{type:'online',done:false,list:d.list||'ones'}:null;net.rated=null;powersOn=!!d.powers;loadoutOn=!!d.loadout;net.gym=d.gym||null;
  if(d.ranked)d.slots.forEach(s=>{if(s.slot!==d.you&&s.mmr!=null)s.name+=' · '+rankOf(s.mmr).name});
  // The host's game runs the CPU fighters; everyone else sees them as remote players.
  roster=d.slots.map(s=>({slot:s.slot,power:s.slot===d.you?myPower:s.power,name:s.slot===d.you?myName():s.name,human:!s.bot,look:s.slot===d.you?profile.equip:s.bot?randomLook(s.look&&s.look.fstyle):s.look,owner:s.slot===d.you||(s.bot&&net.isHost)?'local':'remote',ai:s.bot&&net.isHost?1:null}));
+ if(loadoutOn)for(const r of roster){if(r.slot===d.you)r.loadout=myLoadout();else if(!r.human)r.loadout=randomLoadout(r.look)}
+ applyTouch();
  showScreen(null);$('hud').hidden=false;hideToast();
  if(net.isHost)startMatch();
  else{match={round:1,wins:{0:0,1:0},phase:'wait',phaseT:0,time:ROUND_TIME};startRound();match.phase='wait';banner('GET READY','',1)}
@@ -2847,14 +2850,18 @@ function renderLobbyFriends(){
 }
 
 // ---------------------------------------------------------------- quick match
-let onlineFmt='1v1';
+let onlineFmt='1v1',quickModeSel='classic';
+const QUICK_MODE_NAME={classic:'',powers:' POWERS',abil:' 5 ABILITIES'};
+// modes with 5 abilities need a full pick first: open the picker, then carry on
+function needLoadout(go){if(myLoadout().length===LOADOUT_SIZE)return false;openLoadout(null,go);return true}
 async function quickMatch(){
+ if(quickModeSel==='abil'&&needLoadout(quickMatch))return;
  note('Connecting…');
  try{
   await connect();
-  await emitAck('quick',onlineFmt);
+  await emitAck('quick',onlineFmt+':'+quickModeSel);
   note('');showScreen('scrQueue');$('queueBot').hidden=true;
-  $('queueTitle').textContent='FINDING A '+onlineFmt.toUpperCase().replace('V',' VS ')+' MATCH';
+  $('queueTitle').textContent='FINDING A '+onlineFmt.toUpperCase().replace('V',' VS ')+QUICK_MODE_NAME[quickModeSel]+' MATCH';
   $('queueNote').textContent='Looking for players…';
  }catch(err){note(err.message,true)}
 }
@@ -2952,8 +2959,8 @@ async function openBoard(from){
 const TIERS=[['Bronze','#d08a50','#5a2f12'],['Silver','#d3dae3','#55606e'],['Gold','#ffcf3f','#7a5200'],['Platinum','#6fe3dc','#0f5f63'],['Diamond','#5fb4ff','#123f8a'],['Champion','#bf7bff','#3f1580'],['Grand Champion','#ff4766','#6e0b22'],['Supersonic Legend','#ffffff','#5b2a8f']];
 const DIVS=[0,50,100, 150,210,270, 330,400,470, 540,620,700, 780,870,960, 1050,1150,1250, 1350,1470,1590, 1720];
 // Ranked playlists, each with its own rank.
-const LISTS=['ones','twos','powers'];
-const LIST_INFO={ones:{name:'1s',long:'1 VS 1'},twos:{name:'2s',long:'2 VS 2 DUOS'},powers:{name:'⚡ Powers',long:'1 VS 1 WITH SUPER POWERS'}};
+const LISTS=['ones','twos','powers','abilities'];
+const LIST_INFO={ones:{name:'1s',long:'1 VS 1'},twos:{name:'2s',long:'2 VS 2 DUOS'},powers:{name:'⚡ Powers',long:'1 VS 1 WITH SUPER POWERS'},abilities:{name:'🎒 5 Abilities',long:'1 VS 1 WITH 5 PICKED ABILITIES'}};
 let myRanks={},rankList='ones',rankedGame=null,badgeSeq=0;
 function rankOf(mmr){
  mmr=Math.max(0,mmr|0);let i=0;
@@ -3031,22 +3038,26 @@ async function openRanked(){
 function powerForRating(r){const pool=r<400?['fireball','shock']:r<900?['fireball','shock','tele','bolt','shield','triple']:r<1350?POWER_IDS.filter(p=>!['rage','hole','breath'].includes(p)):POWER_IDS;return pool[Math.floor(Math.random()*pool.length)]}
 async function rankedBot(){
  const list=rankList;tourney=null;
+ if(list==='abilities'&&needLoadout(rankedBot))return;
  try{
   await connect();
   const r=await emitAck('rankedBot',list);
   if(!r||r.error)throw new Error((r&&r.error)||"Couldn't start a ranked game.");
-  mode='cpu';fmt=list==='twos'?'2v2':'1v1';net.rated=null;net.ranked=false;powersOn=list==='powers';loadoutOn=false;
+  mode='cpu';fmt=list==='twos'?'2v2':'1v1';net.rated=null;net.ranked=false;powersOn=list==='powers';loadoutOn=list==='abilities';
   rankedGame={type:'bot',token:r.token,done:false,list};
   const bot=(slot,name,rating)=>({slot,name,owner:'local',ai:aiForRating(rating),look:randomLook(),power:powerForRating(rating)});
   const tier=rankOf(r.botRating).name;
   roster=list==='twos'
    ?[{slot:0,name:myName(),owner:'local',human:true,look:profile.equip,power:myPower},bot(1,'Partner · '+rankOf(r.mmr||r.botRating).name,r.mmr||r.botRating),bot(2,'CPU 1 · '+tier,r.botRating),bot(3,'CPU 2 · '+tier,r.botRating)]
    :[{slot:0,name:myName(),owner:'local',human:true,look:profile.equip,power:myPower},bot(1,'CPU · '+tier,r.botRating)];
+  if(loadoutOn){roster[0].loadout=myLoadout();for(const b of roster.slice(1))b.loadout=randomLoadout(b.look)}
+  applyTouch();
   startMatch();
  }catch(err){showScreen('scrRanked');$('rankedNote').textContent=err.message;$('rankedNote').classList.add('err')}
 }
 async function rankedSearch(){
  const list=rankList;
+ if(list==='abilities'&&needLoadout(rankedSearch))return;
  try{
   await connect();
   const r=await emitAck('ranked',list);
@@ -3188,6 +3199,7 @@ segment('powerSeg','pw',v=>{
  myPower=v;profile.equip.power='pw_'+v;saveProfile();renderPowerPicker();hello();
 });
 segment('fmtSeg','f',v=>{onlineFmt=v;store('ic_fmt',v)});
+segment('quickMode','m',v=>{quickModeSel=v;store('ic_quickMode',v)});
 // the host picks each team's size (1-4); a format that can't fit everyone already in the room is ignored by the server
 segment('lobbyA','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',v+'v'+teamsOf(L.fmt)[1])});
 segment('lobbyB','n',v=>{const L=net.lobby;if(L)net.sock.emit('setFmt',teamsOf(L.fmt)[0]+'v'+v)});
@@ -3678,8 +3690,20 @@ function applyTouch(){
  const acts=pad.querySelector('.rightPad .acts'),left=$('specL'),dest=T.where==='left'?left:acts;
  const mine=loadoutOn&&roster.find(r=>r.human&&r.owner==='local'),lo=mine&&mine.loadout;
  for(const btn of SPECIALS){dest.appendChild(btn);btn.classList.toggle('uhide',lo?!lo.includes(btn.dataset.k.slice(2)):T.hide.includes(btn.dataset.k))}
+ updateKeysStrip(lo);
  left.style.setProperty('--cols',T.cols);acts.style.setProperty('--cols',T.where==='left'?3:T.cols);
  left.style.display=T.where==='left'?'':'none';
+}
+// keyboard key strip: in 5 Abilities mode only the basics and your 5 abilities are listed
+const ABILITY_KEY={double:'Y',hammer:'H',tornado:'N',elbow:'E',knee:'G',backfist:'B',body:'M',legkick:'Q',superman:'R',axe:'T',charge:'F',headbutt:'P',flyelbow:'9',pin:'0',
+ haymaker:'Z',pushkick:'X',clothes:'C',slam:'V',flurry:'Shift+J',dropkick:'K in the air',zapbolt:'1',thunderdash:'2',overload:'3',thunderstorm:'4',lasso:'1',
+ throwstar:'1',whip:'2',throwboom:'3',stunpalm:'4',smoke:'5',kunai:'6',spinslash:'7',caltrops:'8'};
+function updateKeysStrip(lo){
+ $('keysAll').hidden=!!lo;$('keysLo').hidden=!lo;
+ if(!lo)return;
+ const name=id=>{const b=SPECIALS.find(x=>x.dataset.k==='t_'+id);return b?b.textContent.replace(/\u00ad/g,'').toLowerCase():id};
+ $('keysLo').innerHTML='<b>A D</b> move · <b>W</b> jump · <b>S</b> duck · <b>J</b> jab · <b>K</b> heavy · <b>U</b> uppercut · <b>I</b> kick · <b>L</b> guard/parry · <b>Space</b> dodge'+
+  lo.map(id=>` · <b>${ABILITY_KEY[id]||'?'}</b> ${name(id)}`).join('');
 }
 function saveTouch(){store('ic_touch',JSON.stringify(touchSet));applyTouch();renderTouch();if($('tsSaved'))$('tsSaved').textContent=''}
 function renderTouch(){
@@ -3776,8 +3800,8 @@ $('gymBattle').onclick=async()=>{
 const abilityIds=look=>SPECIALS.map(b=>b.dataset.k.slice(2)).filter(id=>MOVES[id]&&canUse({look},id));
 function myLoadout(){let l=[];try{l=JSON.parse(store('ic_loadout')||'[]')}catch(e){}return l.filter(id=>abilityIds(profile.equip).includes(id)).slice(0,LOADOUT_SIZE)}
 function randomLoadout(look){return abilityIds(look).sort(()=>Math.random()-.5).slice(0,LOADOUT_SIZE)}
-let loFormat='1v1',loPick=[];
-function openLoadout(format){loFormat=format;loPick=myLoadout();showScreen('scrLoadout');renderLoadout()}
+let loFormat='1v1',loPick=[],loGo=null;
+function openLoadout(format,go){loFormat=format;loGo=go||null;loPick=myLoadout();showScreen('scrLoadout');$('loFight').textContent=go?'SAVE & SEARCH':'FIGHT';renderLoadout()}
 function renderLoadout(){
  const box=$('loList');box.innerHTML='';
  for(const id of abilityIds(profile.equip)){
@@ -3789,8 +3813,8 @@ function renderLoadout(){
  $('loCount').textContent=`${loPick.length} / ${LOADOUT_SIZE}`;$('loFight').disabled=loPick.length!==LOADOUT_SIZE;
 }
 $('loClear').onclick=()=>{loPick=[];store('ic_loadout','[]');renderLoadout()};
-$('loBack').onclick=()=>showScreen('scrMain');
-$('loFight').onclick=()=>{if(loPick.length===LOADOUT_SIZE)startCpu(loFormat)};
+$('loBack').onclick=()=>{if(loGo===rankedSearch||loGo===rankedBot)openRanked();else showScreen('scrMain')};
+$('loFight').onclick=()=>{if(loPick.length!==LOADOUT_SIZE)return;if(loGo)loGo();else startCpu(loFormat)};
 $('openSettings').onclick=()=>{showScreen('scrSettings');renderCombos();renderTouch()};
 $('closeSettings').onclick=()=>showScreen('scrMain');
 addEventListener('resize',applyTouch);
@@ -3824,6 +3848,7 @@ rankList=LISTS.includes(store('ic_rankList'))?store('ic_rankList'):'ones';
 cpuModeSel=store('ic_cpuMode')||(store('ic_cpuPowers')==='1'?'powers':'classic');if(!['classic','powers','loadout'].includes(cpuModeSel))cpuModeSel='classic';
 cpuPowers=cpuModeSel==='powers';for(const b of $('cpuMode').children)b.classList.toggle('sel',b.dataset.m===cpuModeSel);
 for(const b of $('fmtSeg').children)b.classList.toggle('sel',b.dataset.f===onlineFmt);
+quickModeSel=['classic','powers','abil'].includes(store('ic_quickMode'))?store('ic_quickMode'):'classic';for(const b of $('quickMode').children)b.classList.toggle('sel',b.dataset.m===quickModeSel);
 $('installBtn').hidden=isStandalone()||!(isIOS||installPrompt);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 resize();

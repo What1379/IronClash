@@ -107,8 +107,9 @@ function getOrCreate(pid, name) {
 }
 
 // ---------------------------------------------------------------- ranked & leaderboard
-// Three ranked playlists, each with its own MMR: 1s (classic 1v1), 2s (classic 2v2) and Powers (1v1 with super powers).
-const LISTS = ["ones", "twos", "powers"];
+// Ranked playlists, each with its own MMR: 1s (classic 1v1), 2s (classic 2v2), Powers (1v1 with super powers)
+// and 5 Abilities (1v1 where everyone picks 5 abilities).
+const LISTS = ["ones", "twos", "powers", "abilities"];
 const listOf = v => (LISTS.includes(v) ? v : "ones");
 function rk(p, list) {
   if (!p.ranks) p.ranks = {};
@@ -383,7 +384,7 @@ function startRoom(room) {
   for (const p of room.players.values()) {
     const s = io.sockets.sockets.get(p.sid);
     if (!s) continue;
-    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, list: room.list || null, powers: !!room.powers && (!room.quick || room.ranked), gym: room.gym ? room.gym.names : null, you: p.slot, host: hostSlot, slots });
+    s.emit("start", { code: room.code, fmt: room.fmt, quick: room.quick, ranked: !!room.ranked, list: room.list || null, powers: !!room.powers, loadout: !!room.loadout, gym: room.gym ? room.gym.names : null, you: p.slot, host: hostSlot, slots });
     setStatus(s, "playing");
   }
 }
@@ -423,7 +424,11 @@ function leaveRoom(socket) {
 }
 
 // ---------------------------------------------------------------- quick match
-const queues = { "1v1": [], "2v2": [], r_ones: [], r_twos: [], r_powers: [] };
+// Quick Match has a queue per format and mode (classic, powers, 5 abilities); ranked has one per playlist.
+const QUICK_MODES = ["classic", "powers", "abil"];
+const quickKey = (fmt, mode) => (mode === "classic" ? fmt : fmt + "_" + mode);
+const queues = { r_ones: [], r_twos: [], r_powers: [], r_abilities: [] };
+for (const f of ["1v1", "2v2"]) for (const m of QUICK_MODES) queues[quickKey(f, m)] = [];
 const sideOfSlot = (slot, fmt) => (slot < teamsOf(fmt)[0] ? 0 : 1);
 const QUICK_FILL_MS = 15000; // a 2v2 search fills with CPUs after this long if at least 2 people are waiting
 const QUICK_FILL3_MS = 10000; // ...and with 3 of 4 people found, a bot takes the last spot after 10 seconds
@@ -440,11 +445,12 @@ function leaveQueue(socket) {
     if (i >= 0) q.splice(i, 1);
   }
 }
-function startQuick(fmt, entries, list) {
+function startQuick(fmt, entries, list, qmode) {
   const room = makeRoom(fmt, true);
   room.ranked = !!list;
   room.list = list || null;
-  room.powers = list === "powers";
+  room.powers = list === "powers" || qmode === "powers";
+  room.loadout = list === "abilities" || qmode === "abil";
   // ranked entries arrive already arranged into balanced teams
   const slots = list ? [...Array(capOf(fmt)).keys()] : [...Array(capOf(fmt)).keys()].sort(() => Math.random() - 0.5);
   entries.forEach((e, i) => {
@@ -456,7 +462,7 @@ function startQuick(fmt, entries, list) {
     rooms.delete(room.code);
     for (const p of room.players.values()) {
       const s = io.sockets.sockets.get(p.sid);
-      if (s) { s.data.room = null; s.leave(room.code); if (!list) queues[fmt].unshift({ sid: s.id, t: Date.now() }); }
+      if (s) { s.data.room = null; s.leave(room.code); if (!list) queues[quickKey(fmt, qmode || "classic")].unshift({ sid: s.id, t: Date.now() }); }
     }
     return;
   }
@@ -533,12 +539,12 @@ function settleGym(room, w) {
 function tryMatch() {
   tryGym();
   for (const l of LISTS) tryRanked(l);
-  for (const fmt of ["1v1", "2v2"]) {
-    const q = queues[fmt];
+  for (const fmt of ["1v1", "2v2"]) for (const qmode of QUICK_MODES) {
+    const q = queues[quickKey(fmt, qmode)];
     for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
     const need = capOf(fmt);
-    while (q.length >= need) startQuick(fmt, q.splice(0, need));
-    if (fmt === "2v2" && q.length >= 2 && quickFillLeft(q) <= 0) startQuick(fmt, q.splice(0, q.length));
+    while (q.length >= need) startQuick(fmt, q.splice(0, need), null, qmode);
+    if (fmt === "2v2" && q.length >= 2 && quickFillLeft(q) <= 0) startQuick(fmt, q.splice(0, q.length), null, qmode);
     for (const e of q) {
       const s = io.sockets.sockets.get(e.sid);
       if (s) s.emit("queue", { fmt, n: q.length, need, fillIn: fmt === "2v2" && q.length ? Math.max(0, Math.ceil(quickFillLeft(q) / 1000)) : null });
@@ -760,10 +766,10 @@ io.on("connection", socket => {
   });
 
   socket.on("quick", (raw, cb) => {
-    const fmt = quickFmt(raw);
+    const [f, m] = String(raw || "").split(":"), fmt = quickFmt(f), qmode = QUICK_MODES.includes(m) ? m : "classic";
     leaveRoom(socket);
     leaveQueue(socket);
-    queues[fmt].push({ sid: socket.id, t: Date.now() });
+    queues[quickKey(fmt, qmode)].push({ sid: socket.id, t: Date.now() });
     setStatus(socket, "queue");
     if (typeof cb === "function") cb({ ok: true });
     tryMatch();
