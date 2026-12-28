@@ -423,6 +423,55 @@ function leaveRoom(socket) {
   }
 }
 
+// ---------------------------------------------------------------- parties
+// A party is up to 4 friends who stay together between matches. The leader picks the mode:
+// Quick Match (a pair searches 2v2 as teammates; 3-4 fight a CPU team), VS CPU (party vs a CPU team) or a private room.
+const PARTY_MAX = 4;
+const parties = new Map(); // id -> { id, leader: socketId, members: [socketId], invited: Set<pid> }
+let partySeq = 0;
+const partyOf = socket => parties.get(socket.data.party) || null;
+function pushParty(party) {
+  const list = party.members.map(sid => io.sockets.sockets.get(sid)).filter(Boolean);
+  for (const s of list) {
+    s.emit("party", {
+      id: party.id, leader: party.leader === s.id,
+      members: list.map((m, i) => ({ i, name: m.data.name, look: m.data.look || {}, leader: party.leader === m.id, you: m.id === s.id, code: m.data.pid && players.get(m.data.pid) ? players.get(m.data.pid).code : "" })),
+    });
+  }
+}
+function leaveParty(socket) {
+  const party = partyOf(socket);
+  socket.data.party = null;
+  if (!party) return;
+  party.members = party.members.filter(sid => sid !== socket.id && io.sockets.sockets.get(sid));
+  // whoever was searching with this party stops too
+  for (const sid of party.members) { const s = io.sockets.sockets.get(sid); if (s) leavePartyQueue(s, party); }
+  socket.emit("party", null);
+  if (party.members.length <= 1) {
+    for (const sid of party.members) { const s = io.sockets.sockets.get(sid); if (s) { s.data.party = null; s.emit("party", null); } }
+    parties.delete(party.id);
+    return;
+  }
+  if (party.leader === socket.id) party.leader = party.members[0];
+  pushParty(party);
+}
+// take a whole party out of any queue it is in, and tell the members their search stopped
+function leavePartyQueue(socket, party) {
+  let was = false;
+  for (const q of Object.values(queues)) for (let i = q.length - 1; i >= 0; i--) if (q[i].party === party.id) { q.splice(i, 1); was = true; }
+  if (was) for (const sid of party.members) { const s = io.sockets.sockets.get(sid); if (s) { s.emit("partyQueueOff"); setStatus(s, "menu"); } }
+}
+// a party of 3-4 (or any party choosing VS CPU) fights a CPU team of the same size
+function startPartyBrawl(party, rules) {
+  const members = party.members.map(sid => io.sockets.sockets.get(sid)).filter(Boolean), n = members.length;
+  const room = makeRoom(`${n}v${n}`, true);
+  room.powers = rules === "powers";
+  room.loadout = rules === "abil" || rules === "loadout";
+  members.forEach((s, i) => addPlayer(room, s, i));
+  room.host = io.sockets.sockets.get(party.leader) ? party.leader : members[0].id; // the leader runs the CPUs
+  startRoom(room);
+}
+
 // ---------------------------------------------------------------- quick match
 // Quick Match has a queue per format and mode (classic, powers, 5 abilities); ranked has one per playlist.
 const QUICK_MODES = ["classic", "powers", "abil"];
@@ -445,14 +494,39 @@ function leaveQueue(socket) {
     if (i >= 0) q.splice(i, 1);
   }
 }
+function quickSlots(fmt, entries) {
+  const cap = capOf(fmt), slots = new Array(entries.length);
+  if (fmt !== "2v2") return [...Array(cap).keys()].sort(() => Math.random() - 0.5);
+  const teams = [[0, 1], [2, 3]].sort(() => Math.random() - 0.5);
+  entries.forEach((e, i) => {
+    if (!e.party || slots[i] != null) return;
+    const j = entries.findIndex((o, k) => k !== i && o.party === e.party);
+    if (j < 0) return;
+    const t = teams.find(t => t.length === 2);
+    if (!t) return;
+    slots[i] = t.shift(); slots[j] = t.shift();
+  });
+  const rest = teams.flat().sort(() => Math.random() - 0.5);
+  return slots.map(v => (v == null ? rest.shift() : v)).concat(rest);
+}
+// take whole groups (a party pair is one group) from the front of a queue until `need` fighters are found
+function takeGroups(q, need) {
+  const groups = [];
+  for (const e of q) { const g = e.party && groups.find(g => g[0].party === e.party); if (g) g.push(e); else groups.push([e]); }
+  const picked = [];
+  for (const g of groups) if (picked.length + g.length <= need) picked.push(...g);
+  if (picked.length < need) return null;
+  for (const e of picked) q.splice(q.indexOf(e), 1);
+  return picked;
+}
 function startQuick(fmt, entries, list, qmode) {
   const room = makeRoom(fmt, true);
   room.ranked = !!list;
   room.list = list || null;
   room.powers = list === "powers" || qmode === "powers";
   room.loadout = list === "abilities" || qmode === "abil";
-  // ranked entries arrive already arranged into balanced teams
-  const slots = list ? [...Array(capOf(fmt)).keys()] : [...Array(capOf(fmt)).keys()].sort(() => Math.random() - 0.5);
+  // ranked entries arrive already arranged into balanced teams; party pairs share a team
+  const slots = list ? [...Array(capOf(fmt)).keys()] : quickSlots(fmt, entries);
   entries.forEach((e, i) => {
     const s = io.sockets.sockets.get(e.sid);
     if (s) addPlayer(room, s, slots[i]);
@@ -543,7 +617,7 @@ function tryMatch() {
     const q = queues[quickKey(fmt, qmode)];
     for (let i = q.length - 1; i >= 0; i--) if (!io.sockets.sockets.get(q[i].sid)) q.splice(i, 1);
     const need = capOf(fmt);
-    while (q.length >= need) startQuick(fmt, q.splice(0, need), null, qmode);
+    for (let g; q.length >= need && (g = takeGroups(q, need)); ) startQuick(fmt, g, null, qmode);
     if (fmt === "2v2" && q.length >= 2 && quickFillLeft(q) <= 0) startQuick(fmt, q.splice(0, q.length), null, qmode);
     for (const e of q) {
       const s = io.sockets.sockets.get(e.sid);
@@ -572,6 +646,7 @@ io.on("connection", socket => {
     socket.data.look = cleanLook(info && info.look);
     socket.data.power = cleanPower(info && info.power);
     { const room = rooms.get(socket.data.room); if (room && room.players && !room.started && !room.quick) broadcastLobby(room); }
+    { const party = partyOf(socket); if (party) pushParty(party); }
     let stats = null;
     if (pid) {
       const p = getOrCreate(pid, name);
@@ -775,7 +850,7 @@ io.on("connection", socket => {
     if (typeof cb === "function") cb({ ok: true });
     tryMatch();
   });
-  socket.on("quickCancel", () => { leaveQueue(socket); setStatus(socket, "menu"); });
+  socket.on("quickCancel", () => { const party = partyOf(socket); if (party) leavePartyQueue(socket, party); leaveQueue(socket); setStatus(socket, "menu"); });
 
   socket.on("ranked", (a, b) => {
     const cb = typeof a === "function" ? a : b, reply = typeof cb === "function" ? cb : () => {};
@@ -850,9 +925,78 @@ io.on("connection", socket => {
     if (code && snap && typeof snap === "object") socket.to(code).emit("s", snap);
   });
 
+  // ---- parties
+  socket.on("partyInvite", (raw, cb) => {
+    if (typeof cb !== "function") return;
+    const pid = socket.data.pid, fid = codes.get(String(raw || "").trim().toUpperCase());
+    if (!pid || !fid || !players.get(pid).friends.includes(fid)) return cb({ error: "You can only invite friends." });
+    let party = partyOf(socket);
+    if (party && party.members.length >= PARTY_MAX) return cb({ error: "Your party is full (4 max)." });
+    const set = online.get(fid);
+    if (!set || !set.size) return cb({ error: `${players.get(fid).name} is offline.` });
+    if (!party) {
+      party = { id: "p" + ++partySeq, leader: socket.id, members: [socket.id], invited: new Set() };
+      parties.set(party.id, party);
+      socket.data.party = party.id;
+      pushParty(party);
+    }
+    party.invited.add(fid);
+    for (const s of set) s.emit("partyInvited", { from: socket.data.name, party: party.id });
+    cb({ ok: true });
+  });
+  socket.on("partyAccept", (raw, cb) => {
+    const reply = typeof cb === "function" ? cb : () => {};
+    const party = parties.get(String(raw || "")), pid = socket.data.pid;
+    if (!party || !pid || !party.invited.has(pid)) return reply({ error: "That party has gone." });
+    if (party.members.includes(socket.id)) return reply({ ok: true });
+    if (party.members.length >= PARTY_MAX) return reply({ error: "That party is full." });
+    leaveParty(socket);
+    leaveRoom(socket);
+    leaveQueue(socket);
+    party.invited.delete(pid);
+    party.members.push(socket.id);
+    socket.data.party = party.id;
+    setStatus(socket, "menu");
+    pushParty(party);
+    reply({ ok: true });
+  });
+  socket.on("partyLeave", () => leaveParty(socket));
+  socket.on("partyKick", raw => {
+    const party = partyOf(socket), sid = party && party.members[Number(raw)];
+    if (!party || party.leader !== socket.id || !sid || sid === socket.id) return;
+    const s = io.sockets.sockets.get(sid);
+    if (s) { leaveParty(s); s.emit("partyKicked"); }
+  });
+  socket.on("partyPlay", (info, cb) => {
+    const reply = typeof cb === "function" ? cb : () => {};
+    const party = partyOf(socket);
+    if (!party || party.members.length < 2) return reply({ error: "You're not in a party." });
+    if (party.leader !== socket.id) return reply({ error: "Only the party leader can start." });
+    const kind = info && info.kind, rules = String((info && info.rules) || "classic");
+    const members = party.members.map(sid => io.sockets.sockets.get(sid)).filter(Boolean);
+    for (const s of members) { leaveRoom(s); leaveQueue(s); }
+    if (kind === "room") {
+      const n = Math.ceil(members.length / 2), room = makeRoom(`${n}v${n}`, false);
+      members.forEach((s, i) => { addPlayer(room, s, i % 2 ? n + (i >> 1) : i >> 1); setStatus(s, "lobby"); });
+      room.host = socket.id;
+      broadcastLobby(room);
+      return reply({ ok: true, room: room.code });
+    }
+    if (kind === "quick" && members.length === 2) {
+      const qmode = QUICK_MODES.includes(rules) ? rules : "classic", t = Date.now();
+      for (const s of members) { queues[quickKey("2v2", qmode)].push({ sid: s.id, t, party: party.id }); setStatus(s, "queue"); s.emit("partyQueue", { fmt: "2v2", mode: qmode }); }
+      reply({ ok: true, queued: true });
+      return tryMatch();
+    }
+    startPartyBrawl(party, rules);
+    reply({ ok: true });
+  });
+  socket.on("partyQueueCancel", () => { const party = partyOf(socket); if (party) leavePartyQueue(socket, party); });
+
   socket.on("latency", cb => { if (typeof cb === "function") cb(); });
   socket.on("leave", () => { leaveRoom(socket); setStatus(socket, "menu"); });
   socket.on("disconnect", () => {
+    leaveParty(socket);
     leaveRoom(socket);
     leaveQueue(socket);
     const pid = socket.data.pid, set = pid && online.get(pid);

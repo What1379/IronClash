@@ -185,6 +185,14 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .rkBar>div{height:100%;border-radius:4px}
 .rk.big b{font-size:24px}.rk.big span{font-size:13px}
 #myRank{margin-top:10px}
+.ctlGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.ctlRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 6px 5px 10px;border:1px solid var(--line);border-radius:10px;background:#0a1124aa;font-size:13px;font-weight:700}
+.ctlRow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctlKey{flex:none;min-width:58px;padding:6px 10px;border-radius:8px;border:1px solid #ffffff33;border-bottom-width:3px;background:#141d38;color:var(--ink);font-weight:900;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.ctlKey.changed{border-color:var(--teal);color:var(--teal)}
+.ctlKey.wait{background:var(--gold);color:#2a1600;border-color:#b06e00;animation:ctlBlink .8s infinite}
+@keyframes ctlBlink{50%{opacity:.6}}
+@media (max-width:640px){.ctlGrid{grid-template-columns:1fr}}
 .pm{width:122px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(ellipse at 50% 85%,#2ef2d822,#0000 70%),#0a1124cc;padding:4px 4px 6px;text-align:center;position:relative}
 .pm.you{border-color:#2ef2d888}
 .pm canvas{position:static;inset:auto;width:112px;height:140px;display:block;margin:0 auto;touch-action:auto}
@@ -221,6 +229,12 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .lNavI .badge{top:50%;right:10px;transform:translateY(-50%)}
 .lPop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#05070dcc;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .lPopBox{width:min(640px,100%);max-height:100%;overflow:auto;background:linear-gradient(160deg,#111a33f5,#070b17fa);border:1px solid var(--line);border-radius:20px;padding:22px}
+.partyChip{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:1;border:1px solid #2ef2d866;background:#0a1124d9;color:var(--ink);font-weight:900;font-size:12.5px;letter-spacing:.08em;padding:8px 16px;border-radius:999px;white-space:nowrap}
+.partyChip:hover{border-color:var(--teal)}
+.pRow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#0a1124aa;margin-bottom:6px;font-weight:800}
+.pRow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pRow small{color:var(--mute);font-weight:700;font-size:11px}
+.playBig.wait{filter:grayscale(.7) brightness(.8);font-size:20px}
 .lPop .seg{flex-wrap:wrap}.lPop #powerSeg .btn{flex:0 0 auto;min-width:52px;font-size:20px;padding:8px}
 .lPlay{grid-area:play;align-self:end;display:flex;flex-direction:column;gap:12px}
 .lPlay .note:empty{display:none}
@@ -415,7 +429,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    <div class="lRight"><span class="coins" id="coinsMenu">🪙 0</span></div>
   </div>
 
-  <div class="lStage"><div class="stageGlow"></div><div class="party big" id="partyMain"></div></div>
+  <div class="lStage"><button class="partyChip" id="partyChip">🎉 PARTY 1/4 · ＋ INVITE</button><div class="stageGlow"></div><div class="party big" id="partyMain"></div></div>
 
   <div class="lLeft">
    <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
@@ -425,6 +439,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
    </div>
    <nav class="lNav">
     <button class="lNavI on" id="tabPlay"><i>🎮</i><b>PLAY</b></button>
+    <button class="lNavI" id="navParty"><i>🎉</i><b>PARTY</b><span id="navPartyInfo">INVITE FRIENDS</span></button>
     <button class="lNavI" id="styleBtn"><i>🥋</i><b>FIGHTING STYLE</b><span></span></button>
     <button class="lNavI" id="navPower"><i>⚡</i><b>SUPER POWER</b><span id="navPowerName"></span></button>
     <button class="lNavI" id="openShop"><i>🛒</i><b>SHOP</b></button>
@@ -446,6 +461,14 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
      <div class="note" style="margin:6px 0 10px">Used in ⚡ Powers modes. Fill the purple meter, then press O / POWER.</div>
      <div class="seg" id="powerSeg"></div>
      <div class="note" id="powerTip" style="margin-top:8px"></div>
+    </div>
+    <div data-pop="party">
+     <div class="note" style="margin:6px 0 4px">Invite up to 3 friends. The party leader picks the mode and everyone plays together: a pair searches Quick Match 2v2 as teammates, bigger parties take on a CPU team, or open a private room.</div>
+     <div class="sec">IN YOUR PARTY</div>
+     <div id="partyList"></div>
+     <button class="btn ghost" id="partyLeaveBtn" style="width:100%;margin-top:8px" hidden>LEAVE PARTY</button>
+     <div class="sec">INVITE FRIENDS</div>
+     <div id="partyInvites"></div>
     </div>
     <div data-pop="how">
    <div class="how">
@@ -641,8 +664,13 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 
  <div class="card" id="scrSettings" hidden>
   <div class="secRow"><h1 class="logo" style="font-size:clamp(34px,8vw,50px)">SETTI<span>NGS</span></h1></div>
-  <div class="tabs" id="setTabs"><button class="btn sel" data-t="combos">🔥 COMBOS</button><button class="btn" data-t="touch">📱 TOUCH CONTROLS</button></div>
-  <div id="setCombos">
+  <div class="tabs" id="setTabs"><button class="btn sel" data-t="controls">🎮 CONTROLS</button><button class="btn" data-t="combos">🔥 COMBOS</button><button class="btn" data-t="touch">📱 TOUCH</button></div>
+  <div id="setControls">
+   <p class="note" style="font-size:13px">Every move and the key it uses. Tap a key, then press the new key you want (Esc cancels). If that key is already used, the two moves swap. Arrow keys and Shift (guard) always work too.</p>
+   <div id="ctlList"></div>
+   <button class="btn" id="ctlReset" style="width:100%;margin-top:12px">RESET ALL KEYS</button>
+  </div>
+  <div id="setCombos" hidden>
    <p class="note" style="font-size:13px">Land the first move, then the follow-up within 1.5 seconds. Each combo does bonus damage, a big effect and earns 10 coins.</p>
    <div id="cmbList"></div>
   </div>
@@ -2623,6 +2651,41 @@ function updateHUD(dt){
  $('timer').textContent=Math.ceil(match.time);
 }
 
+// ---------------------------------------------------------------- key bindings (Settings → Controls)
+// Every action has one keyboard key you can change. Arrow keys and Shift (guard) always work too.
+const BINDS=[
+ ['MOVEMENT & DEFENCE',[['left','Move left','a'],['right','Move right','d'],['jump','Jump','w'],['duck','Duck','s'],['guard','Guard / parry','l'],['dodge','Dodge','space'],['power','Super power','o']]],
+ ['ATTACKS',[['jab','Jab','j'],['heavy','Heavy punch','k'],['upper','Uppercut','u'],['kick','Kick · roundhouse · sweep','i'],['double','Double punch','y'],['hammer','Hammer fist','h'],['tornado','Tornado kick','n'],['elbow','Elbow','e'],['knee','Flying knee','g'],['backfist','Spinning backfist','b'],['body','Body hook','m'],['legkick','Leg kick','q'],['superman','Superman punch','r'],['axe','Axe kick','t'],['charge','Shoulder charge','f'],['headbutt','Headbutt','p'],['flyelbow','Flying elbow','9'],['pin','Pin','0'],['haymaker','Haymaker','z'],['pushkick','Push kick','x'],['clothes','Clothesline','c'],['slam','Body slam','v'],['flurry','Flurry','⇧j']]],
+ ['STYLE ABILITIES',[['slot1','Ability 1','1'],['slot2','Ability 2','2'],['slot3','Ability 3','3'],['slot4','Ability 4','4'],['smoke','Smoke bomb (Ninja)','5'],['kunai','Kunai dash (Ninja)','6'],['spinslash','Spin slash (Ninja)','7'],['caltrops','Caltrops (Ninja)','8']]]
+];
+const SLOT_NAMES={slot1:{ninja:'Shuriken',electric:'Lightning Bolt',cowboy:'Lasso'},slot2:{ninja:'Chain Whip',electric:'Thunder Dash',cowboy:'Whip'},slot3:{ninja:'Boomerang',electric:'Overload'},slot4:{ninja:'Stun Palm',electric:'Thunderstorm'}};
+const KEY_DEFAULTS={};for(const [,list] of BINDS)for(const [id,,k] of list)KEY_DEFAULTS[id]=k==='space'?' ':k;
+let keymap=Object.assign({},KEY_DEFAULTS);
+try{const saved=JSON.parse(localStorage.getItem('ic_keys')||'{}');for(const id in saved)if(id in KEY_DEFAULTS&&typeof saved[id]==='string')keymap[id]=saved[id]}catch(e){}
+const ARROWS={arrowleft:'←',arrowright:'→',arrowup:'↑',arrowdown:'↓'};
+function keyLabel(k){
+ if(!k)return'—';if(k===' ')return'Space';if(ARROWS[k])return ARROWS[k];
+ if(k[0]==='⇧')return'Shift+'+k.slice(1).toUpperCase();
+ return k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1);
+}
+const kl=id=>keyLabel(keymap[id]);
+// which key does each move (by move id) use
+const MOVE_BIND={zapbolt:'slot1',lasso:'slot1',throwstar:'slot1',spark:'slot1',thunderdash:'slot2',whip:'slot2',overload:'slot3',throwboom:'slot3',thunderstorm:'slot4',stunpalm:'slot4',double2:'double',flurry3:'flurry',flurry2:'flurry'};
+function moveKey(id){
+ if(id==='dropkick')return kl('heavy')+'/'+kl('kick')+' in the air';
+ if(id==='jumpkick')return kl('jump')+' then '+kl('jab');
+ if(id==='sweep')return'back + '+kl('kick');
+ const b=MOVE_BIND[id]||id;return b in keymap?kl(b):'';
+}
+function refreshKeyLabels(){
+ for(const id of Object.keys(ABILITY_KEY))ABILITY_KEY[id]=moveKey(id);
+ $('keysAll').innerHTML=`<b>${kl('left')} ${kl('right')}</b> move · <b>${kl('jump')}</b> jump · <b>${kl('duck')}</b> duck · <b>${kl('guard')}</b> guard/parry · <b>${kl('dodge')}</b> dodge · `+
+  BINDS[1][1].concat(BINDS[2][1]).map(([id,name])=>`<b>${kl(id)}</b> ${(id.startsWith('slot')?slotName(id):name).replace(/ \(.*\)$/,'').toLowerCase()}`).join(' · ');
+ $('keysPower').innerHTML=` · <b>${kl('power')}</b> power`;
+}
+function slotName(id){const st=profile&&profile.equip&&profile.equip.fstyle,n=SLOT_NAMES[id]||{};return n[st]||Object.values(n).join(' / ')||'—'}
+function saveKeys(){const diff={};for(const id in keymap)if(keymap[id]!==KEY_DEFAULTS[id])diff[id]=keymap[id];store('ic_keys',JSON.stringify(diff));refreshKeyLabels()}
+
 // ---------------------------------------------------------------- input
 const held={},pressed={};
 addEventListener('keydown',ev=>{
@@ -2652,20 +2715,21 @@ document.addEventListener('touchend',ev=>{const now=Date.now();if(inFight()&&now
 document.addEventListener('touchmove',ev=>{if(inFight()||ev.touches.length>1)ev.preventDefault()},{passive:false});
 function readInput(){
  const h=k=>!!held[k],p=k=>!!pressed[k];
+ const K=keymap,kp=a=>p(K[a]);
  const r={
-  left:h('a')||h('arrowleft')||h('t_left'),right:h('d')||h('arrowright')||h('t_right'),
-  guard:h('l')||h('shift')||h('t_guard'),
-  guardP:p('l')||p('shift')||p('t_guard'),
-  duck:h('s')||h('arrowdown')||h('t_duck'),powerP:p('o')||p('t_power'),
-  jabP:p('j')||p('t_jab'),heavyP:p('k')||p('t_heavy'),
-  upperP:p('u')||p('t_upper'),kickP:p('i')||p('t_kick'),
-  doubleP:p('y')||p('t_double'),hammerP:p('h')||p('t_hammer'),tornadoP:p('n')||p('t_tornado'),
-  elbowP:p('e')||p('t_elbow'),kneeP:p('g')||p('t_knee'),backfistP:p('b')||p('t_backfist'),bodyP:p('m')||p('t_body'),
-  jumpP:p('w')||p('arrowup')||p('t_jump'),
-  throwstarP:p('1')||p('t_throwstar')||p('t_zapbolt'),whipP:p('2')||p('t_whip')||p('t_thunderdash'),throwboomP:p('3')||p('t_throwboom')||p('t_overload'),stunpalmP:p('4')||p('t_stunpalm')||p('t_thunderstorm'),
-  flyelbowP:p('9')||p('t_flyelbow'),haymakerP:p('z')||p('t_haymaker'),pushkickP:p('x')||p('t_pushkick'),clothesP:p('c')||p('t_clothes'),slamP:p('v')||p('t_slam'),flurryP:p('⇧j')||p('t_flurry'),dropkickP:p('t_dropkick'),lassoP:p('t_lasso'),pinP:p('0')||p('t_pin'),
-  smokeP:p('5')||p('t_smoke'),kunaiP:p('6')||p('t_kunai'),spinslashP:p('7')||p('t_spinslash'),caltropsP:p('8')||p('t_caltrops'),
-  legkickP:p('q')||p('t_legkick'),supermanP:p('r')||p('t_superman'),axeP:p('t')||p('t_axe'),chargeP:p('f')||p('t_charge'),headbuttP:p('p')||p('t_headbutt'),dodgeP:p(' ')||p('t_dodge')
+  left:h(K.left)||h('arrowleft')||h('t_left'),right:h(K.right)||h('arrowright')||h('t_right'),
+  guard:h(K.guard)||h('shift')||h('t_guard'),
+  guardP:kp('guard')||p('shift')||p('t_guard'),
+  duck:h(K.duck)||h('arrowdown')||h('t_duck'),powerP:kp('power')||p('t_power'),
+  jabP:kp('jab')||p('t_jab'),heavyP:kp('heavy')||p('t_heavy'),
+  upperP:kp('upper')||p('t_upper'),kickP:kp('kick')||p('t_kick'),
+  doubleP:kp('double')||p('t_double'),hammerP:kp('hammer')||p('t_hammer'),tornadoP:kp('tornado')||p('t_tornado'),
+  elbowP:kp('elbow')||p('t_elbow'),kneeP:kp('knee')||p('t_knee'),backfistP:kp('backfist')||p('t_backfist'),bodyP:kp('body')||p('t_body'),
+  jumpP:kp('jump')||p('arrowup')||p('t_jump'),
+  throwstarP:kp('slot1')||p('t_throwstar')||p('t_zapbolt'),whipP:kp('slot2')||p('t_whip')||p('t_thunderdash'),throwboomP:kp('slot3')||p('t_throwboom')||p('t_overload'),stunpalmP:kp('slot4')||p('t_stunpalm')||p('t_thunderstorm'),
+  flyelbowP:kp('flyelbow')||p('t_flyelbow'),haymakerP:kp('haymaker')||p('t_haymaker'),pushkickP:kp('pushkick')||p('t_pushkick'),clothesP:kp('clothes')||p('t_clothes'),slamP:kp('slam')||p('t_slam'),flurryP:kp('flurry')||p('t_flurry'),dropkickP:p('t_dropkick'),lassoP:p('t_lasso'),pinP:kp('pin')||p('t_pin'),
+  smokeP:kp('smoke')||p('t_smoke'),kunaiP:kp('kunai')||p('t_kunai'),spinslashP:kp('spinslash')||p('t_spinslash'),caltropsP:kp('caltrops')||p('t_caltrops'),
+  legkickP:kp('legkick')||p('t_legkick'),supermanP:kp('superman')||p('t_superman'),axeP:kp('axe')||p('t_axe'),chargeP:kp('charge')||p('t_charge'),headbuttP:kp('headbutt')||p('t_headbutt'),dodgeP:kp('dodge')||p('t_dodge')
  };
  for(const k in pressed)delete pressed[k];
  return r;
@@ -2791,7 +2855,7 @@ function sim(dt){
 }
 
 // ---------------------------------------------------------------- online
-const net={sock:null,url:'',rtt:0,code:'',you:0,host:0,isHost:false,quick:false,lobby:null,matchNo:0,rated:null,friends:[],myCode:'',grace:0};
+const net={party:null,sock:null,url:'',rtt:0,code:'',you:0,host:0,isHost:false,quick:false,lobby:null,matchNo:0,rated:null,friends:[],myCode:'',grace:0};
 function send(m){if(mode==='online'&&net.sock&&net.sock.connected)net.sock.emit('m',m)}
 const connected=()=>!!(net.sock&&net.sock.connected);
 // Each player sends snapshots of the fighters their game runs: their own, plus CPUs if they're the host.
@@ -2917,6 +2981,11 @@ async function connect(){
  s.on('roomExpired',()=>{if(!$('scrLobby').hidden){net.lobby=null;showScreen('scrMain');note('Your room expired. Create a new one.',true)}});
  s.on('friends',list=>{net.friends=list;renderFriends()});
  s.on('invited',showInvite);
+ s.on('party',d=>{net.party=d;renderPartyPanel();updateModeCard()});
+ s.on('partyInvited',showPartyInvite);
+ s.on('partyKicked',()=>note('The leader removed you from the party.',true));
+ s.on('partyQueue',d=>{if(mode==='online'&&!$('hud').hidden)return;showScreen('scrQueue');$('queueBot').hidden=true;$('queueTitle').textContent='PARTY · FINDING A 2 VS 2'+QUICK_MODE_NAME[d.mode]+' MATCH';$('queueNote').textContent='You and your partner are on the same team. Looking for rivals…'});
+ s.on('partyQueueOff',()=>{if(!$('scrQueue').hidden){showScreen('scrMain');note('The party search stopped.')}});
  s.on('gym',d=>{net.gymInfo=d;renderGym()});
  s.on('gymInvited',d=>{
   if(mode==='online'&&!$('hud').hidden)return;
@@ -2926,6 +2995,7 @@ async function connect(){
  s.on('gymResult',d=>{$('resGym').textContent=`🏋️ ${d.gym}: ${d.delta>=0?'+':''}${d.delta} trophies (${d.pts} total)`});
  s.on('rated',r=>{net.rated=r;showStat(r);if(!$('scrResult').hidden)showRated()});
  s.on('disconnect',()=>{
+  net.party=null;renderPartyPanel();
   net.friends.forEach(f=>{f.online=false;f.status='offline'});renderFriends();
   if(mode==='online'||!$('scrLobby').hidden||!$('scrQueue').hidden){net.lobby=null;showMenu();note('Lost connection to the server.',true)}
  });
@@ -3314,6 +3384,8 @@ function drawPortrait(c,look,team,face){
 function partyMembers(){
  const L=net.lobby;
  if(L&&L.players&&L.players.length>1)return L.players.map(p=>({name:p.name,look:p.slot===L.you?profile.equip:(p.look||{}),you:p.slot===L.you,host:p.slot===L.host,side:sideOfFmt(p.slot,L.fmt)===sideOfFmt(L.you,L.fmt)})).sort((a,b)=>b.you-a.you);
+ const P=net.party;
+ if(P&&P.members.length>1)return P.members.map(m=>({name:m.name,look:m.you?profile.equip:m.look,you:m.you,host:m.leader,side:true})).sort((a,b)=>b.you-a.you);
  return[{name:myName(),look:profile.equip,you:true,side:true}];
 }
 const sideOfFmt=(slot,f)=>slot<teamsOf(f)[0]?0:1;
@@ -3336,7 +3408,7 @@ function sizeStage(box){
  const st=box.parentElement,aw=st.clientWidth,ah=Math.max(120,st.clientHeight-56),n=box.children.length;
  for(const el of box.children){
   const you=el.classList.contains('you');
-  let w=n===1?aw:you?aw*.36:aw*.64/(n-1);w=Math.min(w,you?270:200);
+  const youW=Math.min(n===1?aw:n===2?aw*.5:aw*.36,270);let w=you?youW:Math.min(aw*.64/(n-1),youW*.72);
   const h=Math.min(w/.5,ah*(you?1:.78));w=Math.min(w,h*.56);
   const c=el.querySelector('canvas'),sw=Math.round(w)+'px',sh=Math.round(h)+'px';
   if(c.style.width!==sw){c.style.width=sw;c.style.height=sh}
@@ -3424,16 +3496,67 @@ function updateModeCard(){
  for(const b of $('mTiles').children)b.classList.toggle('sel',b.dataset.m===lobbyMode);
  for(const el of document.querySelectorAll('.mBody'))el.hidden=el.dataset.m!==lobbyMode;
  for(const b of $('rankSeg').children)b.classList.toggle('sel',b.dataset.l===rankList);
- $('playBtn').textContent=PLAY_LABEL[lobbyMode];
+ const lead=inParty()&&net.party.leader,wait=inParty()&&!lead;
+ $('playBtn').textContent=wait?'LEADER STARTS':inParty()?{quick:net.party.members.length===2?'PLAY 2v2':'PARTY vs CPU',ranked:'SOLO ONLY',cpu:'PARTY vs CPU',room:'PARTY ROOM'}[lobbyMode]:PLAY_LABEL[lobbyMode];
+ $('playBtn').classList.toggle('wait',wait);
 }
 $('mTiles').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;lobbyMode=b.dataset.m;store('ic_lobbyMode',lobbyMode);updateModeCard()});
 $('tabPlay').onclick=()=>{};
+// ---------------------------------------------------------------- parties
+const inParty=()=>!!(net.party&&net.party.members.length>1);
+function showPartyInvite(d){
+ if(mode==='online'&&!$('hud').hidden)return;
+ $('toastText').textContent=`${d.from} invited you to their party 🎉`;$('toast').hidden=false;
+ $('toastJoin').onclick=async()=>{hideToast();const r=await emitAck('partyAccept',d.party);if(r&&r.error)note(r.error,true);else if($('scrMain').hidden&&mode!=='online')showMenu()};
+ clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,30000);sfx('bell');
+}
+function renderPartyPanel(){
+ const P=net.party,n=P?P.members.length:1;
+ $('navPartyInfo').textContent=inParty()?`${n}/4 · ${P.leader?'YOU LEAD':'IN A PARTY'}`:'INVITE FRIENDS';
+ $('partyChip').textContent=inParty()?`🎉 PARTY ${n}/4`+(P.leader&&n<4?' · ＋ INVITE':''):'🎉 PARTY 1/4 · ＋ INVITE';
+ const list=$('partyList');list.innerHTML='';
+ const members=P?P.members:[{name:myName(),you:true,leader:true}];
+ for(const m of members){
+  const row=document.createElement('div');row.className='pRow';
+  row.innerHTML='<span></span><small></small>';row.firstChild.textContent=(m.leader?'👑 ':'')+m.name+(m.you?' (you)':'');row.children[1].textContent=m.leader?'LEADER':'';
+  if(P&&P.leader&&!m.you){const k=document.createElement('button');k.className='btn mini ghost';k.textContent='KICK';k.onclick=()=>net.sock.emit('partyKick',m.i);row.appendChild(k)}
+  list.appendChild(row);
+ }
+ $('partyLeaveBtn').hidden=!inParty();
+ const inv=$('partyInvites');inv.innerHTML='';
+ if(!connected()){inv.innerHTML='<div class="note">Connecting to the server…</div>';return}
+ if(P&&n>=4){inv.innerHTML='<div class="note">Your party is full.</div>';return}
+ const codes=new Set((P?P.members:[]).map(m=>m.code)),fr=net.friends.filter(f=>f.online&&!codes.has(f.code));
+ if(!fr.length){inv.innerHTML=`<div class="note">${net.friends.length?'None of your friends are online right now.':'No friends yet. Add some in 👥 FRIENDS with their friend code.'}</div>`;return}
+ for(const f of fr){
+  const row=document.createElement('div');row.className='pRow';row.innerHTML='<span></span><small></small>';
+  row.firstChild.textContent=f.name;row.children[1].textContent=f.status==='playing'?'IN A MATCH':f.status.toUpperCase();
+  const b=document.createElement('button');b.className='btn mini';b.textContent='INVITE';
+  b.onclick=async()=>{b.disabled=true;const r=await emitAck('partyInvite',f.code);b.textContent=r&&r.ok?'SENT ✓':'FAILED';if(r&&r.error)note(r.error,true)};
+  row.appendChild(b);inv.appendChild(row);
+ }
+}
+async function openParty(){openPop('party','PARTY');renderPartyPanel();if(!connected()){try{await connect();renderPartyPanel()}catch(e){$('partyInvites').innerHTML='<div class="note err"></div>';$('partyInvites').firstChild.textContent=e.message}}}
+$('navParty').onclick=openParty;$('partyChip').onclick=openParty;
+$('partyLeaveBtn').onclick=()=>{if(connected())net.sock.emit('partyLeave');net.party=null;renderPartyPanel();updateModeCard()};
+async function partyPlay(kind,rules){
+ note('Starting…');
+ const r=await emitAck('partyPlay',{kind,rules});
+ if(r&&r.error)note(r.error,true);else note('');
+}
 function openPop(k,title){$('lPopTitle').textContent=title;for(const el of $('lPop').querySelectorAll('[data-pop]'))el.hidden=el.dataset.pop!==k;$('lPop').hidden=false}
 $('navPower').onclick=()=>openPop('power','SUPER POWER');
 $('navHow').onclick=()=>openPop('how','HOW TO FIGHT');
 $('lPopClose').onclick=()=>{$('lPop').hidden=true};
 $('lPop').addEventListener('click',ev=>{if(ev.target===$('lPop'))$('lPop').hidden=true});
 $('playBtn').onclick=()=>{
+ if(inParty()){
+  if(!net.party.leader)return note('Your party leader picks the mode and starts.',false);
+  if(lobbyMode==='ranked')return note('Ranked is solo. Leave your party to play ranked.',true);
+  if(lobbyMode==='quick')return partyPlay('quick',quickModeSel);
+  if(lobbyMode==='cpu')return partyPlay('brawl',cpuModeSel);
+  return partyPlay('room');
+ }
  if(lobbyMode==='ranked')openRanked();
  else if(lobbyMode==='cpu')$(cpuTeams==='2'?'playCpu2':'playCpu').click();
  else if(lobbyMode==='room')$('create').click();
@@ -3913,7 +4036,7 @@ const MOVE_NAMES={tornado:['Tornado Kick','N'],double:['Double Punch','Y'],doubl
 function moveOnly(id){const m=MOVES[id==='spark'?'zapbolt':id];return m&&m.only?m.only.map(k=>FSTYLES[k].name[0]+FSTYLES[k].name.slice(1).toLowerCase()).join('/'):''}
 function renderCombos(){
  const box=$('cmbList');box.innerHTML='';
- const nm=list=>[...new Set(list.map(id=>(MOVE_NAMES[id]||[id])[0]))].map(n=>{const id=list.find(x=>(MOVE_NAMES[x]||[x])[0]===n),k=(MOVE_NAMES[id]||[])[1];return n+(k?` <kbd>${k}</kbd>`:'')}).join(' or ');
+ const nm=list=>[...new Set(list.map(id=>(MOVE_NAMES[id]||[id])[0]))].map(n=>{const id=list.find(x=>(MOVE_NAMES[x]||[x])[0]===n),k=moveKey(id)||(MOVE_NAMES[id]||[])[1];return n+(k?` <kbd>${k}</kbd>`:'')}).join(' or ');
  for(const c of COMBOS){
   const only=[...new Set([...c.a,...c.b].map(moveOnly).filter(Boolean))];
   const d=document.createElement('div');d.className='cmbCard';
@@ -3966,7 +4089,7 @@ function updateKeysStrip(lo){
  $('keysAll').hidden=!!lo;$('keysLo').hidden=!lo;
  if(!lo)return;
  const name=id=>{const b=padBtn(id);return b?b.textContent.replace(/\u00ad/g,'').toLowerCase():id};
- $('keysLo').innerHTML='<b>A D</b> move · <b>W</b> jump · <b>S</b> duck · <b>L</b> block/parry · <b>Space</b> dodge'+
+ $('keysLo').innerHTML=`<b>${kl('left')} ${kl('right')}</b> move · <b>${kl('jump')}</b> jump · <b>${kl('duck')}</b> duck · <b>${kl('guard')}</b> block/parry · <b>${kl('dodge')}</b> dodge`+
   lo.map(id=>` · <b>${ABILITY_KEY[id]||'?'}</b> ${name(id)}`).join('');
 }
 function saveTouch(){store('ic_touch',JSON.stringify(touchSet));applyTouch();renderTouch();if($('tsSaved'))$('tsSaved').textContent=''}
@@ -3994,7 +4117,37 @@ $('tsAll').onclick=()=>{touchSet.hide=[];saveTouch()};
 $('tsNone').onclick=()=>{touchSet.hide=SPECIALS.map(b=>b.dataset.k);saveTouch()};
 $('tsSave').onclick=()=>{saveTouch();$('tsSaved').textContent='Saved! Your fight controls will look exactly like the preview.';sfx('bell')};
 $('tsReset').onclick=()=>{touchSet=Object.assign({},TS_DEF,{hide:[]});saveTouch()};
-$('setTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;for(const x of $('setTabs').children)x.classList.toggle('sel',x===b);$('setCombos').hidden=b.dataset.t!=='combos';$('setTouch').hidden=b.dataset.t!=='touch';if(b.dataset.t==='touch')renderTouch()});
+$('setTabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-t]');if(!b)return;for(const x of $('setTabs').children)x.classList.toggle('sel',x===b);$('setCombos').hidden=b.dataset.t!=='combos';$('setTouch').hidden=b.dataset.t!=='touch';$('setControls').hidden=b.dataset.t!=='controls';if(b.dataset.t==='touch')renderTouch();if(b.dataset.t==='controls')renderControls()});
+// Controls page: one row per action; tap the key to rebind it
+let ctlWait=null;
+function renderControls(){
+ const box=$('ctlList');box.innerHTML='';
+ for(const [group,list] of BINDS){
+  const h=document.createElement('div');h.className='sec';h.textContent=group;box.appendChild(h);
+  const g=document.createElement('div');g.className='ctlGrid';box.appendChild(g);
+  for(const [id,name] of list){
+   const row=document.createElement('div');row.className='ctlRow';
+   const label=id.startsWith('slot')?`${name} · ${slotName(id)}`:name;
+   row.innerHTML=`<span></span><button class="ctlKey${ctlWait===id?' wait':''}"></button>`;
+   row.firstChild.textContent=label;
+   const kb=row.lastChild;kb.textContent=ctlWait===id?'PRESS A KEY…':kl(id);if(keymap[id]!==KEY_DEFAULTS[id])kb.classList.add('changed');
+   kb.onclick=()=>{ctlWait=ctlWait===id?null:id;renderControls()};
+   g.appendChild(row);
+  }
+ }
+}
+addEventListener('keydown',ev=>{
+ if(!ctlWait)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ let k=ev.key.toLowerCase();
+ if(k==='escape'){ctlWait=null;renderControls();return}
+ if(k==='shift'||k==='control'||k==='alt'||k==='meta'||k==='tab'||k==='enter')return; // wait for a real key (Shift+letter is fine)
+ if(ev.shiftKey&&k.length===1&&k!==' ')k='⇧'+k;
+ const id=ctlWait,other=Object.keys(keymap).find(o=>o!==id&&keymap[o]===k);
+ if(other)keymap[other]=keymap[id]; // swap
+ keymap[id]=k;ctlWait=null;saveKeys();renderControls();sfx('parry');
+},true);
+$('ctlReset').onclick=()=>{keymap=Object.assign({},KEY_DEFAULTS);ctlWait=null;saveKeys();renderControls()};
 // ---- gyms
 function gymMsg(t,err){$('gymNote').textContent=t||'';$('gymNote').classList.toggle('err',!!err)}
 function gymCall(ev,arg){return new Promise(res=>{if(!connected())return res({error:'Not connected to the game server.'});if(arg===undefined)net.sock.emit(ev,res);else net.sock.emit(ev,arg,res)})}
@@ -4081,7 +4234,7 @@ function renderLoadout(){
 $('loClear').onclick=()=>{loPick=[];store('ic_loadout','[]');renderLoadout()};
 $('loBack').onclick=()=>{if(loGo===rankedSearch||loGo===rankedBot)openRanked();else showScreen('scrMain')};
 $('loFight').onclick=()=>{if(loPick.length!==LOADOUT_SIZE)return;if(loGo)loGo();else startCpu(loFormat)};
-$('openSettings').onclick=()=>{showScreen('scrSettings');renderCombos();renderTouch()};
+$('openSettings').onclick=()=>{showScreen('scrSettings');renderCombos();renderTouch();renderControls()};
 $('closeSettings').onclick=()=>showScreen('scrMain');
 addEventListener('resize',applyTouch);
 applyTouch();
@@ -4090,6 +4243,7 @@ function renderStyleBtn(){
  const st=FSTYLES[profile.equip.fstyle];
  $('styleBtn').querySelector('i').textContent=st?st.icon:'🥋';$('styleBtn').querySelector('span').textContent=st?st.name.toUpperCase():'CHOOSE ONE';
  for(const b of document.querySelectorAll('.tb.ranged')){const m=MOVES[b.dataset.k.slice(2)];b.style.display=st&&m.only&&!m.only.includes(profile.equip.fstyle)?'none':''}
+ refreshKeyLabels();
 }
 function openStylePick(){
  const box=$('spCards');box.innerHTML='';
