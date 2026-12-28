@@ -198,12 +198,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .lobbyUI{width:100%;height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(260px,330px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top top" "left stage play";gap:14px 18px;padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 .lTop{grid-area:top;display:flex;align-items:center;gap:16px;min-width:0}
 .lLogo{font-weight:900;font-style:italic;font-size:26px;letter-spacing:-.01em;white-space:nowrap}.lLogo span{color:var(--teal)}
-.lTabs{flex:1;display:flex;gap:2px;justify-content:center;overflow-x:auto;scrollbar-width:none;min-width:0}.lTabs::-webkit-scrollbar{display:none}
-.lTab{position:relative;flex:none;background:none;border:0;color:var(--mute);font-weight:900;font-size:15px;letter-spacing:.1em;padding:10px 14px;border-radius:10px}
-.lTab:hover{color:var(--ink);background:#ffffff0d}.lTab.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--teal)}
-.lTab .badge{top:0;right:0}
 .lRight{display:flex;gap:8px;align-items:center;flex:none}
-.lIcon{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#0a1124;font-size:18px;display:grid;place-items:center}
 .lStage{grid-area:stage;position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:0;min-width:0}
 .stageGlow{position:absolute;left:8%;right:8%;bottom:0;height:20%;border-radius:50%;background:radial-gradient(ellipse at center,#2ef2d84d,#2ef2d814 45%,transparent 70%);pointer-events:none}
 .party.big{position:relative;flex-wrap:nowrap;align-items:flex-end;gap:0;height:100%}
@@ -212,8 +207,21 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .party.big .pm.you b{border-color:var(--teal);color:var(--teal)}
 .party.big .pm small{margin-top:4px}
 .party.big .pm .crown{top:auto;bottom:52px;left:50%;transform:translateX(-50%)}
-.lLeft{grid-area:left;align-self:start;max-height:100%;min-height:0;overflow:auto;background:linear-gradient(160deg,#111a33dd,#070b17e6);border:1px solid var(--line);border-radius:18px;padding:16px}
-.lLeft .sec{margin:16px 0 8px}
+.lTop{justify-content:space-between}
+.lLeft{grid-area:left;align-self:stretch;max-height:100%;min-height:0;overflow:auto;background:linear-gradient(160deg,#111a33dd,#070b17e6);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.lProfile #myRank{margin-top:8px}
+.lNav{display:flex;flex-direction:column;gap:4px}
+.lNavI{position:relative;display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;border:1px solid transparent;border-radius:12px;padding:8px 10px;background:none;color:var(--ink)}
+.lNavI i{grid-row:1/3;font-style:normal;font-size:19px}
+.lNavI:not(:has(span:not(.badge))) b{grid-row:1/3}
+.lNavI b{font-size:13px;font-weight:900;letter-spacing:.08em}
+.lNavI span:not(.badge){font-size:11px;color:var(--teal);font-weight:700;letter-spacing:.03em}
+.lNavI:hover{background:#ffffff0d;border-color:var(--line)}
+.lNavI.on{background:#0e3236;border-color:#2ef2d888}
+.lNavI .badge{top:50%;right:10px;transform:translateY(-50%)}
+.lPop{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#05070dcc;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.lPopBox{width:min(640px,100%);max-height:100%;overflow:auto;background:linear-gradient(160deg,#111a33f5,#070b17fa);border:1px solid var(--line);border-radius:20px;padding:22px}
+.lPop .seg{flex-wrap:wrap}.lPop #powerSeg .btn{flex:0 0 auto;min-width:52px;font-size:20px;padding:8px}
 .lPlay{grid-area:play;align-self:end;display:flex;flex-direction:column;gap:12px}
 .lPlay .note:empty{display:none}
 .playBig{border:0;border-radius:16px;padding:18px;font-size:34px;font-weight:900;font-style:italic;letter-spacing:.1em;color:#2a1600;background:linear-gradient(180deg,#ffe596,#ffb52e);box-shadow:0 7px 0 #b06e00,0 18px 40px #ffb52e40;transition:transform .08s,box-shadow .08s}
@@ -231,7 +239,7 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
 .seg.sm{gap:5px}.seg.sm .btn{padding:9px 4px;font-size:11.5px;letter-spacing:.02em;white-space:nowrap}
 @media (max-width:820px),(orientation:portrait) and (max-width:1000px){
  .lobbyUI{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"top" "stage" "play" "left"}
- .lTop{flex-wrap:wrap}.lTabs{order:3;flex-basis:100%;justify-content:flex-start}
+ .lNav{display:grid;grid-template-columns:1fr 1fr}
  .lStage{height:min(52vh,420px)}
  .lLeft{max-height:none}
 }
@@ -404,33 +412,42 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
  <div id="scrMain" class="lobbyUI">
   <div class="lTop">
    <div class="lLogo">IRON <span>CLASH</span></div>
-   <nav class="lTabs">
-    <button class="lTab on" id="tabPlay">PLAY</button>
-    <button class="lTab" id="openShop">SHOP</button>
-    <button class="lTab" id="openQuests">QUESTS<span class="badge" id="questBadge" hidden>0</span></button>
-    <button class="lTab" id="openGym">GYM</button>
-    <button class="lTab" id="openTourney">TOURNEYS</button>
-    <button class="lTab" id="openBoard">RANKS</button>
-    <button class="lTab" id="openFriends">FRIENDS<span class="badge" id="friendsBadge" hidden>0</span></button>
-    <button class="lTab" id="installBtn" hidden>⬇ INSTALL</button>
-   </nav>
-   <div class="lRight"><span class="coins" id="coinsMenu">🪙 0</span><button class="lIcon" id="openSettings" title="Settings">⚙️</button></div>
+   <div class="lRight"><span class="coins" id="coinsMenu">🪙 0</span></div>
   </div>
 
   <div class="lStage"><div class="stageGlow"></div><div class="party big" id="partyMain"></div></div>
 
   <div class="lLeft">
    <div id="serverWrap" hidden><input class="field url" id="serverInput" placeholder="Game server address, e.g. https://iron-clash.onrender.com" autocomplete="off" spellcheck="false" style="margin-bottom:8px"></div>
-   <div class="sec" style="margin-top:0">YOUR FIGHTER</div>
-   <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
-   <div id="myRank"></div>
-   <div class="sec">FIGHTING STYLE</div>
-   <button class="btn" id="styleBtn" style="width:100%"></button>
-   <div class="sec">SUPER POWER <span style="letter-spacing:0;text-transform:none;font-weight:600">(Powers modes)</span></div>
-   <div class="seg" id="powerSeg"></div>
-   <div class="note" id="powerTip" style="margin-top:6px"></div>
-   <details>
-   <summary>HOW TO FIGHT</summary>
+   <div class="lProfile">
+    <input class="field url" id="nameInput" placeholder="Pick a name" maxlength="16" autocomplete="off" spellcheck="false" style="font-weight:800;font-size:15px">
+    <div id="myRank"></div>
+   </div>
+   <nav class="lNav">
+    <button class="lNavI on" id="tabPlay"><i>🎮</i><b>PLAY</b></button>
+    <button class="lNavI" id="styleBtn"><i>🥋</i><b>FIGHTING STYLE</b><span></span></button>
+    <button class="lNavI" id="navPower"><i>⚡</i><b>SUPER POWER</b><span id="navPowerName"></span></button>
+    <button class="lNavI" id="openShop"><i>🛒</i><b>SHOP</b></button>
+    <button class="lNavI" id="openQuests"><i>📜</i><b>QUESTS</b><span class="badge" id="questBadge" hidden>0</span></button>
+    <button class="lNavI" id="openGym"><i>🏋️</i><b>GYM</b></button>
+    <button class="lNavI" id="openTourney"><i>🎖️</i><b>TOURNEYS</b></button>
+    <button class="lNavI" id="openBoard"><i>🏆</i><b>RANKS</b></button>
+    <button class="lNavI" id="openFriends"><i>👥</i><b>FRIENDS</b><span class="badge" id="friendsBadge" hidden>0</span></button>
+    <button class="lNavI" id="openSettings"><i>⚙️</i><b>SETTINGS</b></button>
+    <button class="lNavI" id="navHow"><i>📖</i><b>HOW TO FIGHT</b></button>
+    <button class="lNavI" id="installBtn" hidden><i>⬇</i><b>INSTALL</b></button>
+   </nav>
+  </div>
+
+  <div class="lPop" id="lPop" hidden>
+   <div class="lPopBox">
+    <div class="secRow"><div class="logo" id="lPopTitle" style="font-size:28px"></div><button class="btn mini ghost" id="lPopClose">✕</button></div>
+    <div data-pop="power">
+     <div class="note" style="margin:6px 0 10px">Used in ⚡ Powers modes. Fill the purple meter, then press O / POWER.</div>
+     <div class="seg" id="powerSeg"></div>
+     <div class="note" id="powerTip" style="margin-top:8px"></div>
+    </div>
+    <div data-pop="how">
    <div class="how">
     <b>Jab</b><span>Fast and short. Land one and you can chain <i>Jab → Jab → Heavy</i>, but only if your timing is tight.</span>
     <b>Heavy</b><span>Slow with long reach, and it crushes guards. The glove glows orange before it lands, so you can react.</span>
@@ -485,9 +502,9 @@ ol.steps{padding-left:22px;line-height:1.7;color:#c7d3ea;font-size:14px}
     <b>2 vs 2</b><span>Four fighters at once. You can only block attacks from the rival you're facing, so team up and hit from both sides. A team wins the round when both rivals are down.</span>
    </div>
    <div class="keys"><kbd>A</kbd><kbd>D</kbd> / arrows move · <kbd>W</kbd> / <kbd>↑</kbd> jump · <kbd>9</kbd> flying elbow · <kbd>0</kbd> pin · <kbd>Z</kbd> haymaker · <kbd>X</kbd> push kick · <kbd>C</kbd> clothesline · <kbd>V</kbd> body slam · <kbd>Shift</kbd>+<kbd>J</kbd> flurry · <kbd>K</kbd>/<kbd>I</kbd> in the air dropkick · <kbd>1</kbd> shuriken · <kbd>2</kbd> chain whip · <kbd>3</kbd> boomerang · <kbd>4</kbd> stun palm · <kbd>5</kbd> smoke bomb · <kbd>6</kbd> kunai dash · <kbd>7</kbd> spin slash · <kbd>8</kbd> caltrops (Ninja: 1–8) · <kbd>S</kbd> / <kbd>↓</kbd> duck · <kbd>O</kbd> power (Powers mode) · <kbd>J</kbd> jab · <kbd>K</kbd> heavy · <kbd>U</kbd> uppercut · <kbd>Y</kbd> double punch · <kbd>H</kbd> hammer fist · <kbd>N</kbd> tornado kick · <kbd>E</kbd> elbow · <kbd>G</kbd> flying knee · <kbd>B</kbd> spinning backfist · <kbd>M</kbd> body hook · <kbd>Q</kbd> leg kick · <kbd>R</kbd> superman punch · <kbd>T</kbd> axe kick · <kbd>F</kbd> shoulder charge · <kbd>P</kbd> headbutt · <kbd>I</kbd> kick (hold toward = roundhouse, away = sweep) · <kbd>L</kbd> or <kbd>Shift</kbd> guard · <kbd>Space</kbd> dodge (hold a direction to dash that way). On touch, hold ◀/▶ while tapping KICK.</div>
-  </details>
+    </div>
+   </div>
   </div>
-
   <div class="lPlay">
    <div class="note" id="mainNote"></div>
    <div class="mTiles" id="mTiles">
@@ -3328,7 +3345,7 @@ function sizeStage(box){
 setInterval(()=>{if(!$('overlay').hidden)renderParty()},60);
 function showScreen(id){
  for(const s of ['scrMain','scrLobby','scrResult','scrBoard','scrFriends','scrQueue','scrInstall','scrRanked','scrQuests','scrShop','scrTourney','scrSettings','scrLoadout','scrGym'])$(s).hidden=s!==id;
- $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');$('overlay').classList.toggle('lobbyOpen',id==='scrMain');
+ $('overlay').hidden=!id;$('overlay').classList.toggle('shopOpen',id==='scrShop');$('lPop').hidden=true;$('overlay').classList.toggle('lobbyOpen',id==='scrMain');
  if(id==='scrMain')try{updateModeCard()}catch(e){}
 }
 function note(msg,err){const n=$('mainNote');n.textContent=msg;n.classList.toggle('err',!!err)}
@@ -3387,6 +3404,7 @@ segment('lobbyPowers','p',v=>{net.sock.emit('setPowers',v==='1')});
 function renderPowerPicker(){
  const owned=SHOP.power.filter(it=>profile.owned.includes(it.id));
  $('powerSeg').innerHTML=owned.map(it=>`<button class="btn${it.power===myPower?' sel':''}" data-pw="${it.power}" title="${POWERS[it.power].name}">${POWERS[it.power].icon}</button>`).join('')+(owned.length<SHOP.power.length?`<button class="btn" data-pw="shop" title="Buy more powers">🔒 ${SHOP.power.length-owned.length}</button>`:'');
+ $('navPowerName').textContent=POWERS[myPower].icon+' '+POWERS[myPower].name.toUpperCase();
  $('powerTip').textContent=POWERS[myPower].name+': '+POWERS[myPower].tip+' Costs '+POWERS[myPower].cost+'% meter.'+(owned.length<SHOP.power.length?' Unlock stronger powers in the shop.':'');
 }
 segment('powerSeg','pw',v=>{
@@ -3410,6 +3428,11 @@ function updateModeCard(){
 }
 $('mTiles').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;lobbyMode=b.dataset.m;store('ic_lobbyMode',lobbyMode);updateModeCard()});
 $('tabPlay').onclick=()=>{};
+function openPop(k,title){$('lPopTitle').textContent=title;for(const el of $('lPop').querySelectorAll('[data-pop]'))el.hidden=el.dataset.pop!==k;$('lPop').hidden=false}
+$('navPower').onclick=()=>openPop('power','SUPER POWER');
+$('navHow').onclick=()=>openPop('how','HOW TO FIGHT');
+$('lPopClose').onclick=()=>{$('lPop').hidden=true};
+$('lPop').addEventListener('click',ev=>{if(ev.target===$('lPop'))$('lPop').hidden=true});
 $('playBtn').onclick=()=>{
  if(lobbyMode==='ranked')openRanked();
  else if(lobbyMode==='cpu')$(cpuTeams==='2'?'playCpu2':'playCpu').click();
@@ -4065,7 +4088,7 @@ applyTouch();
 $('nameInput').value=store('ic_name')||'';
 function renderStyleBtn(){
  const st=FSTYLES[profile.equip.fstyle];
- $('styleBtn').textContent=st?`${st.icon} ${st.name} · ${st.tag.toUpperCase()} · CHANGE`:'CHOOSE A FIGHTING STYLE';
+ $('styleBtn').querySelector('i').textContent=st?st.icon:'🥋';$('styleBtn').querySelector('span').textContent=st?st.name.toUpperCase():'CHOOSE ONE';
  for(const b of document.querySelectorAll('.tb.ranged')){const m=MOVES[b.dataset.k.slice(2)];b.style.display=st&&m.only&&!m.only.includes(profile.equip.fstyle)?'none':''}
 }
 function openStylePick(){
